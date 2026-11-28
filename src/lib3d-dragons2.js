@@ -9,7 +9,7 @@ const DG_VH = 124;
 const dgC = {};
 function dgColInit() {
   if (dgC.back) return;
-  Object.assign(dgC, { back: lc('#151a10'), body: lc('#5a4424'), belly: lc('#7c6434'), bellyD: lc('#9a7e42'), mem0: lc('#1f1c10'), mem1: lc('#54421f'), memEdge: lc('#a08a50'), jawIn: lc('#2e2010'), hornB: lc('#3a2c16'), hornT: lc('#bba064') });   // antik bronz
+  Object.assign(dgC, { back: lc('#151a10'), body: lc('#5a4424'), belly: lc('#7c6434'), bellyD: lc('#9a7e42'), mem0: lc('#34290f'), mem1: lc('#86692f'), memEdge: lc('#b89c58'), jawIn: lc('#2e2010'), hornB: lc('#3a2c16'), hornT: lc('#bba064') });   // antik bronz
 }
 const dgMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const dgSm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -255,6 +255,15 @@ function dgHeadRig(M, cs, P, key, head) {
   });
   return { head: head, jaw: jaw, mo: mo, tg: tg, nostrils: nostrils, eyes: eyes, brows: brows };
 }
+/* a fekvő sárkány szárnya: a test felületéhez simuló összehajtott póz (A) és a kitárt, felemelt póz (B); a z-t a test SDF-éből számoljuk (az ujjak a hátra és az oldalra fekszenek) */
+function dgSurfZ(f, x, y, z0) { for (let z = 44; z > 0; z -= 0.5) if (f(x, y, z) < 0) return z; return z0 == null ? 7 : z0; }
+function dgLieWingSpec(side) {
+  const sz = (x, y) => dgSurfZ(dgLieBody, x, y, 8), amp = 5.6, zs = sz(-10, 66) - 3, S = [-10, 66, zs];
+  const P = (x, y, dz) => [x, y, sz(x, y) + (dz || 0)], R = p => [p[0] - S[0], p[1] - S[1], (p[2] - S[2]) * side];
+  const A = { E: R([10, 84, zs + 9]), W: R([-8, 104, zs + 7]), tips: [P(61, 85, amp + 1), P(57, 73, amp + 1.2), P(50, 62, amp + 1.4), P(43, 51, amp + 1.6)].map(R), B: R(P(34, 52, amp * 0.5 + 0.8)), n: [0, 0.25, side], bend: [[0, -8, 0], [0, -6, 0], [0, -4, 0], [0, -3, 0]], hb: 2, ub: 1.5 };
+  const Bp = { E: R([12, 94, zs + 24]), W: R([0, 128, zs + 38]), tips: [[62, 126, zs + 56], [52, 112, zs + 62], [42, 99, zs + 62], [32, 88, zs + 56]].map(R), B: R([30, 64, zs + 8]), n: [0, 0.78, side * 0.62] };
+  return { S: [S[0], S[1], S[2] * side], fwd: [-1, 0, 0], A: A, B: Bp, amp: amp, sag: 0.4 };
+}
 function dgLieBuild(it) {
   dgColInit(); const T = THREE, K = kRoot(it, DG_VH), root = K.r; parts = [];
   const M = dgMats();
@@ -279,10 +288,10 @@ function dgLieBuild(it) {
   // karmok és lábujjak
   const toe = (px, py, pz, sx, sz, ry) => { const g = new T.Group(); g.position.set(px, py, pz); g.rotation.y = ry; const t = new T.Mesh(new T.SphereGeometry(1, 10, 8), M.skin); t.scale.set(sx, 2.7, sz); t.castShadow = true; g.add(t); const c = new T.Mesh(new T.ConeGeometry(1.25, 4.4, 6), M.claw); c.rotation.x = Math.PI / 2 + 0.35; c.position.set(0, -0.3, sz + 1.5); c.castShadow = true; g.add(c); dg.add(g); };
   [-1, 0, 1].forEach(k => { toe(-45 + k * 4.6, 37.6, 49.5 - Math.abs(k) * 1.0, 2.6, 4.2, -k * 0.3); toe(-10 + k * 4.2, 37.6, 40.6 - Math.abs(k) * 1.0, 2.4, 3.9, -k * 0.3); toe(33 + k * 4.8, 37.6, 42.6 - Math.abs(k) * 1.0, 2.7, 4.2, -k * 0.28); });
-  // szárnyak: a közelebbi a háton, a távolabbi mögötte, kissé elfordítva
+  // szárnyak (v17): csontos, ráncolt hártyájú, a váll mögött a háton összehajtva; a távolabbi kicsit kisebb és lejjebb ül
   const wings = [1, -1].map(side => {
-    const g = dgWing(M, side < 0); g.position.set(-14, 68, side > 0 ? 12 : -8); if (side < 0) { g.rotation.y = -0.2; g.rotation.z = -0.42; g.scale.setScalar(0.9); g.position.set(-4, 66, -9); }
-    dg.add(g); g.userData.side = side; return g;
+    const rig = dgWingRig(M, dgC, dgLieWingSpec(side)); if (side < 0) rig.g.scale.setScalar(0.9);
+    rig.g.traverse(o => { if (o.isMesh) { o.userData.part = 'wing'; parts.push(o); } }); dg.add(rig.g); rig.side = side; return rig;
   });
   // fej
   const HP = [-52, 99, 21], head = new T.Group(); head.position.set(HP[0], HP[1], HP[2]); head.rotation.y = -0.55; dg.add(head);
@@ -296,7 +305,7 @@ function dgLieBuild(it) {
     brows.forEach(b => { b.rotation.z = b.userData.sx * (-0.28 - S.brow * 0.45); b.position.y = 8.0 - S.brow * 1.5; });
     dg.scale.set(1 + S.breath * 0.006, 1 + S.breath * 0.016, 1 + S.breath * 0.006); dg.position.x = S.vib * 0.3;
     tailG.rotation.y = S.tail; tailG.rotation.z = S.tailZ; tipG.rotation.y = S.tipw;
-    wings.forEach(g => { g.userData.w.scale.set(1 + S.wing * 0.25, 1 + S.wing * 0.25, 1); g.rotation.z = (g.userData.side < 0 ? -0.42 : 0) - S.wing * 0.3; g.rotation.x = S.wing * 0.5 * g.userData.side; });
+    wings.forEach(w => w.pose(S.wing * 0.9));
   });
   S.__apply();
   const smokeAt = (n, big) => { for (let i = 0; i < n; i++) setTimeout(() => { if (!L3.on) return; [0, 1].forEach(k => { const lp = root.worldToLocal(nostrils[k].getWorldPosition(new T.Vector3())); drParticle(root, 'smoke', lp, { vx: (k ? 4 : -4) + (Math.random() - 0.5) * 4, vy: 9 + Math.random() * 5, vz: 8 + Math.random() * 5, life: 1.5, big: big || 1 }); }); }, i * 170); };

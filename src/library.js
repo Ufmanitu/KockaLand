@@ -93,7 +93,16 @@ function titleFit(b, L, lh) {   // betűméret + szerző-sáv magassága, hogy a
   return { fs: fs, ah: Math.round(aH), showA: showA };
 }
 const spineBgCss = (b, L, lh) => { const u = spineBgUrl(b, L, L.w, Math.round(L.k * (lh - 40))); return u ? 'url(' + u + ')' : 'none'; };
-function slotEl(b, picked, lh) {
+/* v17: a „támasztó” díszek (DECOR[típus].lean = {n, ang}) után álló legfeljebb n könyv megdől és nekitámaszkodik (a 3D elrendezés ugyanígy: l3Layout) → id → dőlésszög (rad) */
+function leanMap(ids) {
+  const m = new Map();
+  for (let i = 0; i < ids.length; i++) {
+    const d = isDecorId(ids[i]) && decorById(ids[i]), T = d && DECOR[d.type], cf = T && T.lean; if (!cf) continue;
+    for (let j = i + 1, n = 0; j < ids.length && n < cf.n && !isDecorId(ids[j]) && bookById(ids[j]); j++, n++) m.set(ids[j], cf.ang);
+  }
+  return m;
+}
+function slotEl(b, picked, lh, lean) {
   const L = spineLook(b), F = titleFit(b, L, lh || libLH());
   const cls = 'lb-sp s' + L.style + (L.pat ? ' pt' : '') + (picked ? ' picked' : '') + (b.status === 'olvasom' ? ' reading' : b.status === 'elolvastam' ? ' done' : '');
   const sp = h('button', { type: 'button', class: cls, dataset: { id: b.id }, title: b.title + (b.author ? ' – ' + b.author : '') + (picked ? ' (a dobásból kiválasztva)' : ''), 'aria-label': b.title + (b.author ? ', ' + b.author : '') + (picked ? ' (kiválasztva)' : '') },
@@ -101,7 +110,9 @@ function slotEl(b, picked, lh) {
       h('span', { class: 'lb-t' }, b.title),
       F.showA ? h('span', { class: 'lb-a' }, b.author) : null,
       b.status !== 'olvasatlan' ? h('i', { class: 'lb-mark', 'aria-hidden': 'true' }) : null));
-  return h('div', { class: 'lb-slot', dataset: { id: b.id }, style: { '--c': L.color, '--ink': L.ink, '--tink': L.tink, '--bgimg': spineBgCss(b, L, lh || libLH()), '--w': L.w + 'px', '--k': String(L.k), '--fs': F.fs + 'px', '--ah': F.ah + 'px' } }, sp);
+  const st = { '--c': L.color, '--ink': L.ink, '--tink': L.tink, '--bgimg': spineBgCss(b, L, lh || libLH()), '--w': L.w + 'px', '--k': String(L.k), '--fs': F.fs + 'px', '--ah': F.ah + 'px' };
+  if (lean) { st['--ln'] = (lean * 180 / Math.PI).toFixed(1) + 'deg'; st['--sw'] = ((L.w + 1) / Math.cos(lean)).toFixed(1) + 'px'; }
+  return h('div', { class: 'lb-slot' + (lean ? ' lean' : ''), dataset: { id: b.id }, style: st }, sp);
 }
 function libStats() {
   const n = S.books.length, dc = S.decor.length;
@@ -159,10 +170,10 @@ function drawLibrary() {
       h('span', { class: 'spacer' }),
       SH.edit ? [iconBtn('up', 'Polc följebb', () => moveShelf(si, -1), 'sm' + (si === 0 ? ' off' : '')), iconBtn('down', 'Polc lejjebb', () => moveShelf(si, 1), 'sm' + (si === S.shelves.length - 1 ? ' off' : '')),
         iconBtn('trash', 'Polc törlése', () => deleteShelf(si), 'sm danger' + (S.shelves.length < 2 ? ' off' : ''))] : null);
-    const row = h('div', { class: 'lb-row' + (use3 ? ' a11y' : ''), dataset: { shelf: s.id } });
+    const row = h('div', { class: 'lb-row' + (use3 ? ' a11y' : ''), dataset: { shelf: s.id } }), lm = leanMap(s.ids);
     s.ids.forEach(id => {
       if (isDecorId(id)) { const d = decorById(id); if (d && DECOR[d.type]) row.appendChild(use3 ? l3DecorEl(d) : decorSlotEl(d)); return; }
-      const b = bookById(id); if (b) row.appendChild(use3 ? l3SlotEl(b, pkIds.has(id)) : slotEl(b, pkIds.has(id), lh));
+      const b = bookById(id); if (b) row.appendChild(use3 ? l3SlotEl(b, pkIds.has(id)) : slotEl(b, pkIds.has(id), lh, lm.get(id)));
     });
     const empty = !s.ids.length ? h('span', { class: 'lb-empty muted small' }, SH.edit ? 'Üres polc: húzz ide könyvet.' : 'Üres polc.') : null;
     if (empty && !use3) row.appendChild(empty);

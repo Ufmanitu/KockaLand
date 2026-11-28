@@ -39,13 +39,13 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(nAnim === 0, 'nyugalomban nincs futó animáció (' + nAnim + ')');
 
   // repülő sárkány: nagyot fúj → csapkod; füstoszlopra: puffan
-  await clickAt(page, '.dc-kis-sarkany', .6, .4); await page.waitForTimeout(110);
+  await clickAt(page, '.dc-kis-sarkany', .45, .4); await page.waitForTimeout(110);
   ok(await has(page, '.dc-kis-sarkany', 'is-blast'), 'repülő sárkány: első kattintás is-blast (tüzet fúj)');
   await page.waitForTimeout(1900);
-  await clickAt(page, '.dc-kis-sarkany', .6, .4); await page.waitForTimeout(110);
+  await clickAt(page, '.dc-kis-sarkany', .45, .4); await page.waitForTimeout(110);
   ok(await has(page, '.dc-kis-sarkany', 'is-flap'), 'repülő sárkány: második kattintás is-flap');
   await page.waitForTimeout(1800);
-  await clickAt(page, '.dc-kis-sarkany', .43, .73); await page.waitForTimeout(110);
+  await clickAt(page, '.dc-kis-sarkany', .83, .6); await page.waitForTimeout(110);
   ok(await has(page, '.dc-kis-sarkany', 'is-puff'), 'repülő sárkány: a füstoszlopra kattintva is-puff');
   await page.waitForTimeout(1700);
 

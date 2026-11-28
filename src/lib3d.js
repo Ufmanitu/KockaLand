@@ -104,15 +104,34 @@ function l3Paper() {   // közös textúrák: lapélek (finom vonalak) és köt�
 
 /* ---------- elrendezés (2D-vel azonos logika: balról jobbra, sortörés polcszintenként) ---------- */
 const l3CaseH = (levels, lh) => L3K.TOPH + levels * lh + L3K.PLINTH;
+/* v17: a „támasztó” díszek (T.lean = {n, ang}, pl. a füstoszlop) mellett a polcon utánuk álló legfeljebb n valódi KÖNYV megdől és nekitámaszkodik (a bal alsó élén áll, a teteje a dísz felé dől).
+   A ferde könyvek a talajon (w+1)/cos(ang) lépésközzel követik egymást; it.x = a bal alsó él x-e, it.ox/oy = a könyv alsó-középpontja ehhez képest (a csoport forgáspontja). */
 function l3Layout(sh, IW, lh) {
-  const out = []; let x = 0, lvl = 0;
+  const its = [];
   sh.ids.forEach(id => {
     let it;
     if (isDecorId(id)) { const d = decorById(id), T = d && DECOR[d.type]; if (!T) return; const hh = T.k * (lh - 40); it = { id: id, kind: 'decor', d: d, T: T, w: Math.round(hh * T.ar), h: hh }; }
     else { const b = bookById(id); if (!b) return; const L = spineLook(b); it = { id: id, kind: 'book', b: b, L: L, w: L.w, h: Math.round(L.k * (lh - 40)) }; }
+    it.ox = it.w / 2; it.oy = 0; its.push(it);
+  });
+  const out = []; let x = 0, lvl = 0;
+  for (let i = 0; i < its.length; i++) {
+    const it = its[i], cf = it.kind === 'decor' && it.T.lean;
+    if (cf) {
+      const bk = []; for (let j = i + 1; j < its.length && bk.length < cf.n && its[j].kind === 'book'; j++) bk.push(its[j]);
+      if (bk.length) {
+        const cs = Math.cos(cf.ang), sn = Math.sin(cf.ang); let gw = it.w + 1;
+        bk.forEach(b => { b.xr = gw; gw += (b.w + 1) / cs; });
+        const lb = bk[bk.length - 1]; gw = lb.xr + lb.w * cs;
+        if (x + gw > IW && x > 0) { lvl++; x = 0; }
+        it.x = x; it.lvl = lvl; out.push(it);
+        bk.forEach(b => { b.x = x + b.xr; b.lvl = lvl; b.lean = cf.ang; b.ox = b.w / 2 * cs; b.oy = b.w / 2 * sn; out.push(b); });
+        x += gw + 1; i += bk.length; continue;
+      }
+    }
     if (x + it.w > IW && x > 0) { lvl++; x = 0; }
     it.x = x; it.lvl = lvl; x += it.w + 1; out.push(it);
-  });
+  }
   return { items: out, levels: lvl + 1 };
 }
 function l3Fit(root) {   // a keretek magasságát a 3D szekrény méretére állítja (a DOM-elrendezés ehhez igazodik)
@@ -123,7 +142,7 @@ function l3Fit(root) {   // a keretek magasságát a 3D szekrény méretére ál
     fr.style.height = lay.H + 'px'; L3.lays[si] = lay;
     lay.items.forEach(it => {   // a láthatatlan gombok a könyvek helyén állnak (fókusz-görgetés, érintés-célpont)
       const bt = fr.querySelector('.lb-sp[data-id="' + it.id + '"]'); if (!bt) return;
-      bt.style.cssText = 'position:absolute;left:' + (L3K.SIDE + 2 + it.x) + 'px;top:' + (L3K.TOPH + (it.lvl + 1) * lh - L3K.BOARD - it.h) + 'px;width:' + it.w + 'px;height:' + it.h + 'px';
+      const ln = it.lean ? it.h * Math.sin(it.lean) : 0; bt.style.cssText = 'position:absolute;left:' + (L3K.SIDE + 2 + it.x - ln) + 'px;top:' + (L3K.TOPH + (it.lvl + 1) * lh - L3K.BOARD - it.h) + 'px;width:' + (it.lean ? it.w * Math.cos(it.lean) + ln : it.w) + 'px;height:' + it.h + 'px';
     });
   });
 }
@@ -276,9 +295,9 @@ function l3Sync() {
     const r = fr.getBoundingClientRect(), cg = new T.Group(); cg.position.set(r.left - cont.left, -(r.top - cont.top), 0); L3.rects[si] = { x: r.left - cont.left, y: r.top - cont.top, W: lay.W, H: lay.H }; L3.roots[si] = cg;
     cg.add(l3BuildCase(lay.W, lay.H, lay.levels, lay.lh));
     lay.items.forEach(it => {
-      const rec = 3 + ((hashStr(it.id) >>> 4) % 5), bx = K.SIDE + 2 + it.x + it.w / 2, by = -(K.TOPH + (it.lvl + 1) * lay.lh) + K.BOARD;
+      const rec = 3 + ((hashStr(it.id) >>> 4) % 5), bx = K.SIDE + 2 + it.x + it.ox, by = -(K.TOPH + (it.lvl + 1) * lay.lh) + K.BOARD + it.oy;
       const o = it.kind === 'book' ? l3BuildBook(it, lay.lh) : (DECOR3[it.d.type] && DECOR3[it.d.type].build && !flatDecor ? DECOR3[it.d.type].build(it, lay) : l3DecorBill(it));
-      const item = { id: it.id, kind: it.kind, b: it.b, d: it.d, T: it.T, w: it.w, h: it.h, grp: o.grp, parts: o.parts, mats: o.mats, ctl: o.ctl, bx: bx, by: by, bz: it.kind === 'book' ? -rec : 0, hv: 0, ht: 0, pk: 0, lf: 0, dim: 0, depth: o.d, shelf: si, lvl: it.lvl };
+      const item = { id: it.id, kind: it.kind, b: it.b, d: it.d, T: it.T, w: it.w, h: it.h, grp: o.grp, parts: o.parts, mats: o.mats, ctl: o.ctl, bx: bx, by: by, bz: it.kind === 'book' ? -rec : 0, ln: it.lean || 0, hv: 0, ht: 0, pk: 0, lf: 0, dim: 0, depth: o.d, shelf: si, lvl: it.lvl };
       o.grp.position.set(bx, by, item.bz); cg.add(o.grp); o.parts.forEach(p => { p.userData.item = item; L3.pick.push(p); });
       L3.items.set(it.id, item);
       if (it.kind === 'decor' && (L3.deg || 0) < 2) {   // v12: meleg "spotlámpa"-folt a díszek mögött a hátlapon (additív, olcsó)
@@ -308,7 +327,7 @@ function l3Pose(it) {   // könyv: kihúzódik és megdől hover/fókusz/kivála
   L3.sd = true; if (it.drag) return;
   const hv = it.hv, lift = it.lf || 0;
   it.grp.position.set(it.bx, it.by + lift * 0.35 + (it.kind === 'book' ? 4 * hv : 0), it.bz + (it.kind === 'book' ? 30 : 10) * hv + 15 * it.pk + lift);
-  it.grp.rotation.x = it.kind === 'book' ? 0.3 * hv + 0.03 * it.pk + 0.05 * (lift ? 1 : 0) : 0;
+  it.grp.rotation.x = it.kind === 'book' ? 0.3 * hv + 0.03 * it.pk + 0.05 * (lift ? 1 : 0) : 0; it.grp.rotation.z = it.ln || 0;
 }
 
 /* ---------- kamera, fény, kirajzolás ---------- */
@@ -344,7 +363,7 @@ function l3Frame(now) {
   const P = L3.par; if (Math.abs(P.tx - P.x) > 0.05 || Math.abs(P.ty - P.y) > 0.05) { const k = 1 - Math.pow(0.002, dt); P.x += (P.tx - P.x) * k; P.y += (P.ty - P.y) * k; busy = true; }
   if (L3.hq) { L3.hq = false; l3Hover(); }
   L3.items.forEach(it => {
-    if (it.tx != null) { const dx = it.tx - it.bx, dy = it.ty - it.by; if (Math.abs(dx) + Math.abs(dy) > 0.1) { const k = 1 - Math.pow(0.0004, dt); it.bx += dx * k; it.by += dy * k; busy = true; } else { it.bx = it.tx; it.by = it.ty; it.tx = null; } l3Pose(it); }
+    if (it.tx != null) { const dx = it.tx - it.bx, dy = it.ty - it.by, dl = (it.tln || 0) - (it.ln || 0); if (Math.abs(dx) + Math.abs(dy) + Math.abs(dl) * 80 > 0.1) { const k = 1 - Math.pow(0.0004, dt); it.bx += dx * k; it.by += dy * k; it.ln = (it.ln || 0) + dl * k; busy = true; } else { it.bx = it.tx; it.by = it.ty; it.ln = it.tln || 0; it.tx = null; } l3Pose(it); }
     const t = it.ht, lf = it.lt != null ? it.lt : 0;
     if (Math.abs(t - it.hv) > 0.004) { it.hv += (t - it.hv) * (1 - Math.pow(0.0005, dt)); busy = true; l3Pose(it); }
     else if (it.hv !== t) { it.hv = t; l3Pose(it); }
@@ -501,7 +520,7 @@ function l3Preview(s) {   // a szomszédok az új elrendezés szerint odébb cs�
     const lay = l3Layout({ ids: ids }, lay0.W - 2 * K.SIDE - 4, lay0.lh);
     if (lay.levels > lay0.levels) { if (si === s.si) s.bad = true; return; }
     if (si === s.si) s.bad = false;
-    lay.items.forEach(x => { const it = L3.items.get(x.id); if (!it) return; if (x.id === s.id) { s.slot = { si: si, x: K.SIDE + 2 + x.x + x.w / 2, y: -(K.TOPH + (x.lvl + 1) * lay0.lh) + K.BOARD }; return; } it.tx = K.SIDE + 2 + x.x + x.w / 2; it.ty = -(K.TOPH + (x.lvl + 1) * lay0.lh) + K.BOARD; it.tl = x.lvl; });
+    lay.items.forEach(x => { const it = L3.items.get(x.id); if (!it) return; if (x.id === s.id) { s.slot = { si: si, x: K.SIDE + 2 + x.x + x.ox, y: -(K.TOPH + (x.lvl + 1) * lay0.lh) + K.BOARD + x.oy }; return; } it.tx = K.SIDE + 2 + x.x + x.ox; it.ty = -(K.TOPH + (x.lvl + 1) * lay0.lh) + K.BOARD + x.oy; it.tln = x.lean || 0; it.tl = x.lvl; });
   });
   l3Inv();
 }

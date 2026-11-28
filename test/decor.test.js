@@ -77,6 +77,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await page.click('.toast:last-child button'); await page.waitForTimeout(300);
   ok((await page.evaluate(() => S.decor.length)) === after, 'visszavonás visszahozza');
   // húzás: a fej a 3. polcra
+  await page.setViewportSize({ width: 1280, height: 1800 }); await page.waitForTimeout(300);   // v17: a polcok magasabbak lettek (a repülő sárkány sora tördelődik) → a húzás útja végig látszódjon
   const rows = await page.$$('.lb-row'); const r3 = await rows[2].boundingBox();
   const hd = await (await page.$('.lb-case:nth-of-type(1) .lb-deco')).boundingBox(); const hid = await page.$eval('.lb-case:nth-of-type(1) .lb-deco', e => e.dataset.id);
   const sumBefore = await page.evaluate(() => S.shelves.reduce((n, s) => n + s.ids.length, 0));

@@ -143,22 +143,22 @@
 @keyframes glEmber { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
 
 /* --- repülő sárkány + füstoszlop (2D kép; a rétegek a rajz csoportjai) --- */
-.fd-svg .fd-wingF { transform-box: view-box; transform-origin: 62px 171px; }
-.fd-svg .fd-wingB { transform-box: view-box; transform-origin: 64px 169px; }
-.fd-svg .d-flame { transform-box: view-box; transform-origin: 92px 182px; }
-.fd-svg .d-pillar { transform-box: view-box; transform-origin: 118px 188px; }
-.fd-svg .d-pcap { transform-box: view-box; transform-origin: 230px 188px; }
-.fd-svg .d-body, .fd-svg .d-eyeg { transform-box: view-box; transform-origin: 50px 188px; }
+.fd-svg .fd-wingF { transform-box: view-box; transform-origin: 82.5px 94.5px; }
+.fd-svg .fd-wingB { transform-box: view-box; transform-origin: 82.5px 94.5px; }
+.fd-svg .d-flame { transform-box: view-box; transform-origin: 157px 95px; }
+.fd-svg .d-pillar { transform-box: view-box; transform-origin: 215px 188px; }
+.fd-svg .d-jaw { transform-origin: 0px 8px; }
+.fd-svg .d-body { transform-box: view-box; transform-origin: 92px 100px; }
 .fd-svg .d-wisp { transform-box: view-box; }
 .fd-svg .d-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
 .fd-svg .d-look { transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform .16s ease-out; }
-.fd-svg .d-puffs circle { fill: #fff2d8; stroke: rgba(190, 168, 120, .6); stroke-width: .8; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.fd-svg .d-puffs circle { fill: #d9d4cc; stroke: rgba(110, 104, 96, .6); stroke-width: .8; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .fd-svg .pf1 { --dx: -4px; --dy: -26px; } .fd-svg .pf2 { --dx: 12px; --dy: -30px; } .fd-svg .pf3 { --dx: -14px; --dy: -18px; }
 .is-blink .fd-svg .d-lid { animation: ghBlink .3s ease-in-out; }
 .is-blast .fd-svg .d-flame { animation: fdFlame 1.7s ease-in-out; }
 .is-blast .fd-svg .d-body, .is-blast .fd-svg .fd-wingF, .is-blast .fd-svg .fd-wingB { animation: fdShake 1.7s ease-in-out; }
 .is-blast .fd-svg .d-pillar { animation: fdSwell 1.7s ease-in-out; }
-.is-blast .fd-svg .d-pcap { animation: fdWob 1.6s ease-out; }
+.is-blast .fd-svg .d-jaw { animation: fdJaw 1.7s ease-in-out; }
 .is-blast .fd-svg .d-puffs circle { animation: fdPuff 1.2s .3s ease-out; }
 .is-blast .fd-svg .pf2 { animation-delay: .45s; } .is-blast .fd-svg .pf3 { animation-delay: .6s; }
 .is-flap .fd-svg .fd-wingF { animation: fdFlap 1.6s ease-in-out; }
@@ -171,7 +171,7 @@
 @keyframes fdShake { 0%, 100% { transform: none; } 10% { transform: translate(-1.5px, 1px) rotate(-3deg); } 22% { transform: translate(1px, 0) rotate(2deg); } 36% { transform: translate(-1px, .5px) rotate(-2deg); } 52% { transform: translate(.5px, 0); } }
 @keyframes fdSwell { 0%, 100% { transform: none; } 20%, 60% { transform: scale(1.18, 1.12); } }
 @keyframes fdFlap { 0%, 100% { transform: none; } 15% { transform: rotate(24deg); } 35% { transform: rotate(-10deg); } 55% { transform: rotate(22deg); } 75% { transform: rotate(-6deg); } }
-@keyframes fdWob { 0%, 100% { transform: none; } 12% { transform: rotate(.9deg); } 28% { transform: rotate(-.7deg); } 44% { transform: rotate(.5deg); } 62% { transform: rotate(-.3deg); } }
+@keyframes fdJaw { 0%, 100% { transform: none; } 14%, 62% { transform: rotate(17deg); } }
 @keyframes fdBob { 0%, 100% { transform: none; } 15%, 55% { transform: translateY(-2px); } 35%, 75% { transform: translateY(1px); } }
 @keyframes fdSquash { 0%, 100% { transform: none; } 15% { transform: scale(1.1, .92); } 30% { transform: scale(.94, 1.07); } 50% { transform: scale(1.05, .97); } 70% { transform: none; } }
 @keyframes fdPuff { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 20% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.4); } }

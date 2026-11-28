@@ -55,10 +55,20 @@ registerDecor({
       '<path d="M83 52C90 50 97 54 98 63.500L82 63.500C81 59 81 55 83 52Z" ' + fx + ' ' + O + '/><path d="M110 40C128 34 150 42 150 54C150 60 144 63.500 138 63.500L118 63.500C108 62 104 48 110 40Z" ' + fx + ' ' + O + '/><path d="M110 40C128 34 150 42 150 54" fill="none" stroke="rgba(255,220,150,.18)" stroke-width="1.600"/>' +
       [[62, 63], [67.500, 63.500], [73, 63.500], [89, 63.500], [93.500, 63.500], [98, 63], [126, 63.500], [132, 63.500], [138, 63.500]].map(q => claw(q[0] - 1.6, q[1])).join('') +
       '<path d="M198 49C203 49 206 52 205 56" fill="none" stroke="rgba(8,2,3,.35)" stroke-width="1"/><path d="M205 51l4 5l-4 .6z" fill="#15140a" ' + O + '/>' +
-      /* közeli szárny: összehajtva a háton — felkar fel a csuklóig, onnan 4 ujj hátra, íves élű hártya */
-      '<g class="d-wing"><path d="M96 31L90 -11L137 -2Q143 6 152 8Q154 15 161 19Q160 25 160 30Q154 28 148 33Q138 28 126 34Q114 28 100 31Z" fill="url(#lm' + u + ')" ' + O + '/>' +
-      '<path d="M90 -11L137 -2M90 -11L152 8M90 -11L161 19M90 -11L160 30" stroke="' + bone + '" stroke-width="1.400" stroke-linecap="round" fill="none"/><path d="M99 31C93 22 92 8 90 -11" fill="none" stroke="' + bone + '" stroke-width="2.600" stroke-linecap="round"/><path d="M99 31C93 22 92 8 90 -11" fill="none" stroke="rgba(255,225,160,.16)" stroke-width=".7"/>' +
-      '<path d="M90 -11L86 -17L93 -12Z" fill="#eadcc0" stroke="rgba(30,15,10,.7)" stroke-width=".4"/><path d="M102 30Q122 20 150 9M104 31Q128 24 158 22" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".6"/></g>' +
+      /* közeli szárny (v17, a 3D-vel azonos felépítés): váll → felkar → könyök → alkar → csukló; a csuklóból 4 megnyúlt ujj hátra, köztük íves, ráncolt hártya; hüvelykkarom a csuklón */
+      '<g class="d-wing">' + (() => {
+        const q = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1), Sh = [96, 31], E = [102, 12.5], W = [90, -11], T = [[137, -2], [152, 8], [161, 19], [160, 30]], Bp = [103, 32.5];
+        const sc = (a, b, k) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return [m[0] + (W[0] - m[0]) * k, m[1] + (W[1] - m[1]) * k]; };
+        let d = 'M' + q(W) + 'L' + q(T[0]), pl = '';
+        for (let k = 0; k < 3; k++) { const c = sc(T[k], T[k + 1], 0.3); d += 'Q' + q(c) + ' ' + q(T[k + 1]); pl += 'M' + q(W) + 'L' + q(sc(T[k], T[k + 1], 0.52)); }
+        const cB = sc(T[3], Bp, 0.3); d += 'Q' + q(cB) + ' ' + q(Bp) + 'L' + q(Sh) + 'L' + q(E) + 'Z'; pl += 'M' + q(W) + 'L' + q(sc(T[3], Bp, 0.55)) + 'M' + q(E) + 'L' + q([(Bp[0] + 118) / 2, 31]);
+        return '<path d="' + d + '" fill="url(#lm' + u + ')" ' + O + '/>' +
+          '<path d="' + pl + '" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".7" stroke-linecap="round"/><path d="' + pl + '" fill="none" stroke="rgba(255,225,160,.12)" stroke-width=".5" transform="translate(.6 .5)"/>' +
+          '<path d="' + T.map(t => 'M' + q(W) + 'L' + q(t)).join('') + '" stroke="' + bone + '" stroke-width="1.500" stroke-linecap="round" fill="none"/><path d="' + T.map(t => 'M' + q(W) + 'L' + q(t)).join('') + '" stroke="rgba(255,225,160,.18)" stroke-width=".4" fill="none"/>' +
+          '<path d="M' + q(Sh) + 'L' + q(E) + 'L' + q(W) + '" fill="none" stroke="' + bone + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M' + q(Sh) + 'L' + q(E) + 'L' + q(W) + '" fill="none" stroke="rgba(255,225,160,.2)" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>' +
+          [Sh, E, W].map((c, n) => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + [2.8, 2.4, 2.6][n] + '" fill="#4a3a2c" stroke="rgba(30,15,10,.7)" stroke-width=".4"/>').join('') +
+          '<path d="M89 -12l-5.500 -5.500l7.500 2.600z" fill="#eadcc0" stroke="rgba(30,15,10,.7)" stroke-width=".4"/>' + T.map(t => '<path d="M' + q(t) + 'l3.200 .9l-2.600 1.700z" fill="#eadcc0" stroke="rgba(30,15,10,.6)" stroke-width=".3"/>').join('');
+      })() + '</g>' +
       /* fej */
       '<g class="d-head">' +
       '<path d="M62 0C65 -6 71 -9 80 -10.500C74 -6 71 -3 70 3Z" fill="url(#lh' + u + ')" ' + O + '/><path d="M54 -0.500C55 -7 60 -12 69 -15C64 -11 62 -6 62 0Z" fill="url(#lh' + u + ')" ' + O + '/>' +

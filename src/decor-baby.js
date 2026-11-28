@@ -1,141 +1,154 @@
-/* ===== Díszek: repülő sárkány + füstoszlopa (2D rajz; a 3D polcon valódi 3D modell: lib3d-fly.js, v13) =====
-   A rajz a referenciakép (apró fekete sárkány, a szájából kiömlő füst krémszínű, tekergő felhőoszloppá dagad, ami a ferdén dőlő sötét könyveket tartja) alapján készült.
-   Rétegek (a 3D-ben külön síkok, a 2D-ben <g> csoportok; az animációkhoz): shadow · cloud (oszlop+alap) · stream (a szájtól az oszlopig) · books · wisp · wingB · dragon · wingF · puffs
-   Kattintás (sárkányra): nagyot fúj (a füstsugár megnő, az oszlop megduzzad, a könyvek megrezzennek). Következő kattintás: csapkod a szárnyával. A füstoszlopra kattintva megpuffan.
+/* ===== Díszek: repülő sárkány + füstoszlopa (2D rajz; a 3D polcon valódi 3D modell: lib3d-fly.js, v17) =====
+   v17: a rajz a 3D modell tartalmát követi: a sárkány a levegőben lebeg (felemelt denevér-szárnnyal), a szájából szürke füstsugár ömlik az oszlopba, az oszlop jobb oldala sík és ferde:
+   a polc tényleges könyvei (library.js: leanMap) dőlnek neki – a dísznek nincsenek saját könyvei. A koordinátákat a 3D modell adataiból képezzük le (FLM = sárkány, FLC = oszlop).
+   Rétegek (az animációkhoz külön <g>): shadow · cloud (oszlop) · stream (a szájtól az oszlopig) · wisp · wingB · dragon (test + fej + szem) · wingF · puffs
+   Kattintás (sárkányra): nagyot fúj (a füstsugár megnő, az oszlop megduzzad). Következő kattintás: csapkod a szárnyával. A füstoszlopra kattintva megpuffan.
    (Az id megmaradt: 'kis-sarkany', hogy a régi mentések díszei is átjöjjenek.) */
 'use strict';
 
-/* nézet: 240 × 200; a talaj y≈188; a sárkány balra (orra x≈92), a könyvek jobbra, ferdén balra dőlnek */
-const FLY = { W: 240, H: 200, G: 188, bw: 22, bx: 140, bstep: 22.5, bH: 158, tilt: 0.30, nose: [92, 181.5], shoulder: [62, 171], wB: [64, 169] };
-const flyEdge = y => FLY.bx - FLY.tilt * (FLY.G - y);          // az 1. könyv bal éle (y magasságban)
-const FLY_LOBES = [[173.5, 15], [163, 13.2], [153, 12.6], [143.5, 11.6], [134, 10.6], [125, 9.6], [116.5, 8.6], [108.5, 7.6], [101.5, 6.4], [95.5, 4.8]];
+/* nézet: 260 × 200; a talaj y = 188; a sárkány balra, a füstoszlop jobbra; az oszlop jobb oldala (a könyvek síkja) ferde: balra dől */
+const FLY = { W: 260, H: 200, G: 188, XR: 260, tilt: 0.30 };
+const FLM = (x, y) => [112.5 + 1.5 * x, 220.5 - 1.5 * y];     // a 3D sárkány-modell pontja → 2D
+const FLC = (x, y) => [130 + 1.25 * x, 188 - 1.25 * y];      // a 3D oszlop-modell pontja → 2D
+const flyEdge = y => FLY.XR - FLY.tilt * (FLY.G - y);          // a könyvek síkja (y magasságban)
+const fl1 = n => (+n).toFixed(1);
+const FLD = {
+  neck: [[-14, 80, 8.2], [-9, 86, 6.8], [-4, 90.5, 5.8], [0.5, 92.5, 5]],
+  torso: [[-14, 81, 9.2], [-25, 75.5, 10], [-35, 69.5, 9.3], [-42, 63, 7.4]],
+  tail: [[-42, 63, 7.4], [-49.6, 58, 6.2], [-57.3, 53.5, 5], [-63, 49.5, 4], [-67, 44.5, 3.2], [-67, 39, 2.5], [-63, 36.5, 1.9], [-59.4, 39, 1.3]],
+  hind: [[-37, 64, 5.2], [-43, 55.5, 3.9], [-39, 47.5, 2.8]], front: [[-21, 77, 4.6], [-23, 70.5, 3.3], [-18.5, 66.5, 2.5]],
+  shoulder: [-20, 84], head: [6.5, 94]
+};
+const FLY_BILL = (() => { const SA = Math.sin(Math.atan(0.3)), CA = Math.cos(Math.atan(0.3)), ys = [16, 38, 59, 78, 95, 110], Rs = [20.5, 17.8, 15.2, 12.6, 10.1, 7.6]; return ys.map((y, i) => ({ x: 97.5 - (Rs[i] * 0.74 + y * SA) / CA, y: y, R: Rs[i] })); })();
+const FLY_MOUTH = [156.6, 94.4];                                // a száj hegye (2D)
 
-function flySpiral(cx, cy, r, turns, rot, dir) {
-  const n = 30, p = [];
-  for (let i = 0; i <= n; i++) { const t = i / n, a = rot + dir * t * turns * Math.PI * 2, rr = r * (1 - t * 0.88); p.push((cx + Math.cos(a) * rr).toFixed(1) + ' ' + (cy + Math.sin(a) * rr).toFixed(1)); }
-  return 'M' + p.join('L');
+/* kapszula-lánc (vastagodó/fogyó vonalszakaszok): pts = [[x, y, r]] a 3D sárkány-koordinátában */
+function flyChain(pts, col, grow, op) {
+  let s = '';
+  for (let i = 0; i < pts.length - 1; i++) { const a = FLM(pts[i][0], pts[i][1]), b = FLM(pts[i + 1][0], pts[i + 1][1]); s += '<line x1="' + fl1(a[0]) + '" y1="' + fl1(a[1]) + '" x2="' + fl1(b[0]) + '" y2="' + fl1(b[1]) + '" stroke="' + col + '" stroke-width="' + fl1((pts[i][2] + pts[i + 1][2]) * 1.5 + grow) + '" stroke-linecap="round"' + (op ? ' opacity="' + op + '"' : '') + '/>'; }
+  return s;
+}
+/* a lánc egyik oldalán futó vonal (fénypászma / has): k a sugár többszöröse, + felfelé, − lefelé */
+function flyRail(pts, k, col, w, op) {
+  const q = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1, nx = -ty / l, ny = tx / l, sg = (ny > 0 || (ny === 0 && nx < 0)) ? 1 : -1; return FLM(p[0] + sg * nx * p[2] * k, p[1] + sg * ny * p[2] * k); });
+  return '<path d="M' + q.map(p => fl1(p[0]) + ' ' + fl1(p[1])).join('L') + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + (op || 1) + '"/>';
+}
+function flySpiral(cx, cy, r0, turns, a0, dir, rad0, rad1) {   // a 3D „felhő-tekercs” (archimédeszi spirál) → 2D szakaszok, fogyó vastagsággal
+  const n = 14, q = []; for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + dir * t * turns * Math.PI * 2, r = r0 * (1 - 0.8 * t), p = FLC(cx + Math.cos(a) * r, cy + Math.sin(a) * r); q.push([p[0], p[1], (rad0 + (rad1 - rad0) * t) * 1.25]); }
+  return q;
+}
+function flyWingPts(side) {   // a felemelt szárny pontjai (2D): váll, könyök, csukló, ujjhegyek, testhez rögzített pont
+  const S = FLD.shoulder, P = (x, y) => FLM(S[0] + x, S[1] + y);
+  return { S: P(0, 0), E: P(-8, 21), W: P(-12, 42), tips: [[-44, 56], [-46, 44], [-42, 32], [-36, 20]].map(t => P(t[0], t[1])), B: P(-22, -17) };
+}
+function flyWing(cls, u, k, dx, dy, dark) {
+  const w = flyWingPts(), S = w.S, tr = p => [S[0] + (p[0] - S[0]) * k + dx, S[1] + (p[1] - S[1]) * k + dy], E = tr(w.E), W = tr(w.W), T = w.tips.map(tr), B = tr(w.B), S2 = tr(S);
+  const mid = (a, b, sg) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c = [m[0] + (W[0] - m[0]) * 0.26, m[1] + (W[1] - m[1]) * 0.26]; return c; };
+  let d = 'M' + fl1(W[0]) + ' ' + fl1(W[1]) + 'L' + fl1(T[0][0]) + ' ' + fl1(T[0][1]);
+  for (let i = 0; i < 3; i++) { const c = mid(T[i], T[i + 1]); d += 'Q' + fl1(c[0]) + ' ' + fl1(c[1]) + ' ' + fl1(T[i + 1][0]) + ' ' + fl1(T[i + 1][1]); }
+  const cB = mid(T[3], B); d += 'Q' + fl1(cB[0]) + ' ' + fl1(cB[1]) + ' ' + fl1(B[0]) + ' ' + fl1(B[1]) + 'L' + fl1(S2[0]) + ' ' + fl1(S2[1]) + 'L' + fl1(E[0]) + ' ' + fl1(E[1]) + 'Z';
+  const f = p => fl1(p[0]) + ' ' + fl1(p[1]);
+  let s = '<g class="' + cls + ' d-wing"><path d="' + d + '" fill="url(#fwm' + u + ')" stroke="' + (dark ? '#3a3e50' : '#6a7298') + '" stroke-width=".9" stroke-linejoin="round"/>';
+  s += '<path d="' + T.map(t => 'M' + f(W) + 'L' + f(t)).join('') + '" stroke="' + (dark ? '#14151c' : '#0b0c11') + '" stroke-width="2" stroke-linecap="round" fill="none"/>';
+  s += '<path d="' + T.map(t => 'M' + f(W) + 'L' + f(t)).join('') + '" stroke="#6a7298" stroke-width=".45" stroke-linecap="round" fill="none" opacity="' + (dark ? .3 : .55) + '"/>';
+  s += '<path d="M' + f(S2) + 'L' + f(E) + 'L' + f(W) + '" fill="none" stroke="' + (dark ? '#14151c' : '#0b0c11') + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M' + f(S2) + 'L' + f(E) + 'L' + f(W) + '" fill="none" stroke="#4a5170" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>';
+  [S2, E, W].forEach((p, i) => { s += '<circle cx="' + fl1(p[0]) + '" cy="' + fl1(p[1]) + '" r="' + [3.6, 3, 3.3][i] + '" fill="#0d0e13" stroke="#3a3f55" stroke-width=".6"/>'; });
+  const t0 = T[0], dx0 = t0[0] - W[0], dy0 = t0[1] - W[1], l0 = Math.hypot(dx0, dy0) || 1;
+  s += '<path d="M' + fl1(t0[0]) + ' ' + fl1(t0[1]) + 'l' + fl1(dx0 / l0 * 5) + ' ' + fl1(dy0 / l0 * 5) + '" stroke="#d9c58a" stroke-width="1.6" stroke-linecap="round"/>';
+  s += '<path d="M' + fl1(W[0]) + ' ' + fl1(W[1]) + 'l' + fl1(-7 * k) + ' ' + fl1(5 * k) + '" stroke="#d9c58a" stroke-width="1.8" stroke-linecap="round"/>';
+  return s + '</g>';
 }
 function flyDefs(u) {
+  const w = flyWingPts();
   return '<defs>' +
-    '<radialGradient id="fcl' + u + '" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#f7ecd4"/><stop offset="1" stop-color="#dcc9a2"/></radialGradient>' +
-    '<linearGradient id="fbk' + u + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b382c"/><stop offset=".35" stop-color="#2d2119"/><stop offset="1" stop-color="#17110d"/></linearGradient>' +
-    '<linearGradient id="fdr' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3e48"/><stop offset=".45" stop-color="#1c1d23"/><stop offset="1" stop-color="#0b0b0e"/></linearGradient>' +
-    '<linearGradient id="fwm' + u + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0e0e12"/><stop offset="1" stop-color="#2a2c35"/></linearGradient>' +
-    '<linearGradient id="fsm' + u + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff9ea" stop-opacity=".25"/><stop offset=".35" stop-color="#fffaf0"/><stop offset="1" stop-color="#f4e8cf"/></linearGradient>' +
-    '<radialGradient id="fgl' + u + '" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a6" stop-opacity=".75"/><stop offset="1" stop-color="#ffd089" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="fcl' + u + '" cx=".34" cy=".28" r=".95"><stop offset="0" stop-color="#e2ddd5"/><stop offset=".5" stop-color="#b9b3ab"/><stop offset="1" stop-color="#7f7a74"/></radialGradient>' +
+    '<linearGradient id="fdr' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4e5e"/><stop offset=".4" stop-color="#232634"/><stop offset="1" stop-color="#0d0e14"/></linearGradient>' +
+    '<radialGradient id="fwm' + u + '" gradientUnits="userSpaceOnUse" cx="' + fl1(w.W[0]) + '" cy="' + fl1(w.W[1]) + '" r="62"><stop offset="0" stop-color="#12131b"/><stop offset=".6" stop-color="#2c3150"/><stop offset="1" stop-color="#4a5280"/></radialGradient>' +
+    '<radialGradient id="fsm' + u + '" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#ffc57a"/><stop offset=".6" stop-color="#e98a3e"/><stop offset="1" stop-color="#8d6a50"/></radialGradient>' +
+    '<radialGradient id="fgl' + u + '" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd089" stop-opacity=".7"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>' +
     '<filter id="fbl' + u + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>' +
-    '<filter id="fbs' + u + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".9"/></filter>' +
-    '<clipPath id="fce' + u + '"><ellipse cx="85" cy="173.6" rx="2.5" ry="2.7"/></clipPath>' +
+    '<clipPath id="fpl' + u + '"><path d="M-20 -20L' + fl1(flyEdge(-20)) + ' -20L' + fl1(FLY.XR) + ' ' + FLY.G + 'L-20 ' + FLY.G + 'Z"/></clipPath>' +
+    '<clipPath id="fce' + u + '"><ellipse cx="17" cy="-4.2" rx="2.9" ry="3"/></clipPath>' +
     '</defs>';
 }
 const FLY_LAYERS = {
-  shadow: u => '<g class="fd-shadow"><ellipse cx="186" cy="190.4" rx="52" ry="4.2" fill="rgba(0,0,0,.34)"/><ellipse cx="116" cy="189.6" rx="26" ry="3" fill="rgba(0,0,0,.2)"/><ellipse cx="50" cy="188.8" rx="46" ry="3.2" fill="rgba(0,0,0,.3)"/></g>',
-  /* a felhő-oszlop: a lobe-ok a könyv bal éle mentén; bevésett spirálok; alul a talajon szétterülő alap */
+  shadow: u => '<g class="fd-shadow"><ellipse cx="212" cy="190.4" rx="54" ry="4" fill="rgba(0,0,0,.34)"/><ellipse cx="70" cy="190" rx="36" ry="3" fill="rgba(0,0,0,.14)"/></g>',
+  /* a füstoszlop: gomolyok (a 3D modell gömbjei) + kunkori „felhő-tekercsek”, szürke, sík hátú (a síkot a clipPath vágja) */
   cloud: u => {
-    let s = '<g class="fd-cloud d-pillar">';
-    const L = FLY_LOBES.map((l, i) => [flyEdge(l[0]) - l[1] * (i % 2 ? 1.18 : 0.92), l[0], l[1]]);
-    const sat = [[0, -1.02, 0.5, 0.45], [1, -1.0, 0.46, 0.3], [2, -1.02, 0.44, 0.5], [3, -1.0, 0.42, 0.3], [4, -1.02, 0.4, 0.5], [5, -1.0, 0.38, 0.3], [6, -1.0, 0.36, 0.5], [7, -0.98, 0.34, 0.3]].map(q => { const l = L[q[0]], r = l[2] * q[2]; return [l[0] + l[2] * q[1] - r * 0.2, l[1] + l[2] * q[3], r]; });
-    const all = L.concat(sat);
-    /* 1. kör: körvonal (a közös sziluett külső pereme), 2. kör: kitöltés */
-    for (let i = 0; i < L.length - 1; i++) s += '<line x1="' + L[i][0].toFixed(1) + '" y1="' + L[i][1] + '" x2="' + L[i + 1][0].toFixed(1) + '" y2="' + L[i + 1][1] + '" stroke="#bfa97f" stroke-width="' + (L[i][2] * 1.8 + 2).toFixed(1) + '" stroke-linecap="round"/>';
-    all.forEach(c => { s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + (c[2] + 1.1).toFixed(1) + '" fill="#bfa97f"/>'; });
-    for (let i = 0; i < L.length - 1; i++) s += '<line x1="' + L[i][0].toFixed(1) + '" y1="' + L[i][1] + '" x2="' + L[i + 1][0].toFixed(1) + '" y2="' + L[i + 1][1] + '" stroke="#f3e7cd" stroke-width="' + (L[i][2] * 1.8).toFixed(1) + '" stroke-linecap="round"/>';
-    all.forEach(c => { s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + c[2].toFixed(1) + '" fill="url(#fcl' + u + ')"/>'; });
-    /* bevésett kunkorok: a lobe-ok belsejében egy-egy spirál, farokkal a következő felé */
-    const eng = (cx, cy, r, rot, dir, k) => {
-      const d = flySpiral(cx, cy, r, 1.7, rot, dir);
-      return '<path d="' + d + '" fill="none" stroke="#c9b389" stroke-width="' + (1.2 + k * 0.4).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="' + flySpiral(cx - 0.55, cy - 0.55, r, 1.7, rot, dir) + '" fill="none" stroke="#fffefa" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/>';
-    };
-    L.forEach((l, i) => { s += eng(l[0] - l[2] * 0.12, l[1] - l[2] * 0.05, l[2] * 0.66, -2.4 + i * 0.7, i % 2 ? -1 : 1, l[2] / 15); });
-    sat.forEach((c, i) => { s += eng(c[0], c[1], c[2] * 0.7, 0.8 + i, i % 2 ? 1 : -1, 0.3); });
-    /* folyó vonalak az oszlop mentén (a felhő „áramlása”) */
-    s += '<path d="M106 176C110 168 116 168 118 160M110 150C112 144 118 144 119 138M114 130C116 124 120 124 121 118" fill="none" stroke="#cdb88f" stroke-width="1" stroke-linecap="round" opacity=".8"/>';
-    /* alap: hullámok a talajon */
-    s += '<path d="M97 186.8c4-1.8 7 .8 11-1.2s7 .8 11-1M126 187c4-1.2 6 .6 9.6-.8" fill="none" stroke="#cdb88f" stroke-width="1.1" stroke-linecap="round"/><path d="M97.6 186c4-1.8 7 .8 11-1.2" fill="none" stroke="#fffdf6" stroke-width=".7" stroke-linecap="round"/>';
-    /* meleg visszfény a könyv felőli oldalon */
-    s += '<ellipse cx="124" cy="150" rx="11" ry="40" fill="url(#fgl' + u + ')" opacity=".55" transform="rotate(14 124 150)"/>';
+    let s = '<g class="fd-cloud d-pillar" clip-path="url(#fpl' + u + ')">';
+    const B = FLY_BILL.map(b => { const c = FLC(b.x, b.y); return [c[0], c[1], b.R * 1.25]; });
+    const curls = FLY_BILL.map((b, i) => { const dir = i % 2 ? -1 : 1; return flySpiral(b.x - b.R * 1.42, b.y + (i % 2 ? -0.1 : 0.14) * b.R, b.R * 0.66, 1.4, dir > 0 ? 0.3 : 2.85, dir, b.R * 0.34, b.R * 0.1); });
+    const fog = FLC(FLY.XR / 1.25 - 0, 0);
+    const base = [209, 184.8, 50, 6.4];
+    s += '<ellipse cx="' + base[0] + '" cy="' + base[1] + '" rx="' + (base[2] + 1.2) + '" ry="' + (base[3] + 1.2) + '" fill="#4d4945"/>';
+    B.forEach(c => { s += '<circle cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" r="' + fl1(c[2] + 1.3) + '" fill="#4d4945"/>'; });
+    curls.forEach(q => { for (let i = 0; i < q.length - 1; i++) s += '<line x1="' + fl1(q[i][0]) + '" y1="' + fl1(q[i][1]) + '" x2="' + fl1(q[i + 1][0]) + '" y2="' + fl1(q[i + 1][1]) + '" stroke="#4d4945" stroke-width="' + fl1(q[i][2] * 2 + 2.6) + '" stroke-linecap="round"/>'; });
+    s += '<ellipse cx="' + base[0] + '" cy="' + base[1] + '" rx="' + base[2] + '" ry="' + base[3] + '" fill="url(#fcl' + u + ')"/>';
+    B.forEach(c => { s += '<circle cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" r="' + fl1(c[2]) + '" fill="url(#fcl' + u + ')"/>'; });
+    curls.forEach(q => { for (let i = 0; i < q.length - 1; i++) s += '<line x1="' + fl1(q[i][0]) + '" y1="' + fl1(q[i][1]) + '" x2="' + fl1(q[i + 1][0]) + '" y2="' + fl1(q[i + 1][1]) + '" stroke="#b9b3ab" stroke-width="' + fl1(q[i][2] * 2) + '" stroke-linecap="round"/>'; });
+    /* belső árnyék-ívek: minden gomoly alsó-bal pereme sötétebb, a teteje világos */
+    B.forEach(c => { s += '<path d="M' + fl1(c[0] - c[2] * 0.82) + ' ' + fl1(c[1] + c[2] * 0.3) + 'A' + fl1(c[2] * 0.86) + ' ' + fl1(c[2] * 0.86) + ' 0 0 0 ' + fl1(c[0] + c[2] * 0.2) + ' ' + fl1(c[1] + c[2] * 0.84) + '" fill="none" stroke="#6f6a64" stroke-width="1.5" stroke-linecap="round" opacity=".55"/><path d="M' + fl1(c[0] - c[2] * 0.6) + ' ' + fl1(c[1] - c[2] * 0.5) + 'A' + fl1(c[2] * 0.8) + ' ' + fl1(c[2] * 0.8) + ' 0 0 1 ' + fl1(c[0] + c[2] * 0.15) + ' ' + fl1(c[1] - c[2] * 0.8) + '" fill="none" stroke="#efeae3" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>'; });
+    curls.forEach(q => { s += '<path d="M' + q.map(p => fl1(p[0]) + ' ' + fl1(p[1])).join('L') + '" fill="none" stroke="#7b766f" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>'; });
     return s + '</g>';
   },
-  /* a szájból kiömlő füstszalag: vékonyan indul, az oszlop aljába torkollik */
-  stream: u => '<g class="fd-stream d-flame">' +
-    '<path d="M92 181.8C97 181.2 100.6 178.6 104.6 174.4L114 172L114 188.6L99.6 188.6C96.2 187.4 93.6 185.4 92 183.4Z" fill="url(#fsm' + u + ')"/>' +
-    '<path d="M92 181.8C97 181.2 100.6 178.6 104.6 174.4L114 172M92 183.4C93.6 185.4 96.2 187.4 99.6 188.4" fill="none" stroke="#c4af85" stroke-width=".9" stroke-linecap="round"/>' +
-    '<path d="M93.6 182.6c3.8.2 7.2-1 10.4-3.4M96.6 185.4c3.6-.2 6.6-1.6 9.6-3.6M101 186.8c2.8-.2 5.2-1 7.4-2.4" fill="none" stroke="#fffefb" stroke-width=".9" stroke-linecap="round" opacity=".95"/></g>',
-  /* 4 ferdén dőlő sötét könyv, vékony arany fénypereme */
-  books: u => {
-    let s = '<g class="fd-books d-pcap">', G = FLY.G, H = FLY.bH, t = FLY.tilt * H, top = G - H;
-    for (let i = 3; i >= 0; i--) {
-      const x0 = FLY.bx + i * FLY.bstep, w = FLY.bw, dx = 8.5, dy = -5.2;
-      const q = [[x0, G], [x0 + w, G], [x0 + w - t, top], [x0 - t, top]];
-      s += '<g>';
-      s += '<path d="M' + q.map(p => p.join(' ')).join('L') + 'Z" fill="url(#fbk' + u + ')"/>';
-      s += '<path d="M' + (x0 - t) + ' ' + top + 'L' + (x0 + w - t) + ' ' + top + 'L' + (x0 + w - t + dx) + ' ' + (top + dy) + 'L' + (x0 - t + dx) + ' ' + (top + dy) + 'Z" fill="#33261d"/>';
-      s += '<path d="M' + (x0 - t) + ' ' + top + 'L' + (x0 - t + dx) + ' ' + (top + dy) + 'L' + (x0 + w - t + dx) + ' ' + (top + dy) + '" fill="none" stroke="#ffd98f" stroke-width="1.1" stroke-linejoin="round" opacity=".95"/>';
-      s += '<path d="M' + x0 + ' ' + G + 'L' + (x0 - t) + ' ' + top + '" stroke="#ffcf7a" stroke-width="1" opacity="' + (i === 0 ? .95 : .5) + '"/>';
-      s += '<path d="M' + (x0 + w) + ' ' + G + 'L' + (x0 + w - t) + ' ' + top + '" stroke="#05030a" stroke-width="1.1" opacity=".55"/>';
-      s += '<path d="M' + (x0 + 5) + ' ' + (G - 4) + 'L' + (x0 + 5 - t * 0.97) + ' ' + (top + 5) + '" stroke="rgba(255,225,170,.12)" stroke-width="3"/>';
-      s += '<path d="M' + (x0 + 1.5 - t * 0.14) + ' ' + (G - 22) + 'h' + (w - 3) + 'M' + (x0 + 1.5 - t * 0.87) + ' ' + (top + 22) + 'h' + (w - 3) + '" stroke="rgba(255,214,140,.3)" stroke-width=".8"/>';
-      s += '</g>';
-    }
-    return s + '</g>';
+  /* a szájból kiömlő füstsugár: parázsló hegy, vékonyan indul, az oszlop bal oldalába torkollik */
+  stream: u => {
+    const m = FLY_MOUTH, C = [[m[0] + 3, m[1] + 1.4, 3], [m[0] + 9.5, m[1] + 3.2, 4.8], [m[0] + 17, m[1] + 6, 6.6], [m[0] + 25, m[1] + 10, 8.8]];
+    let s = '<g class="fd-stream d-flame">';
+    C.forEach(c => { s += '<circle cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" r="' + fl1(c[2] + 1.2) + '" fill="#4d4945"/>'; });
+    C.forEach(c => { s += '<circle cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" r="' + fl1(c[2]) + '" fill="url(#' + (c === C[0] ? 'fsm' : 'fcl') + u + ')"/>'; });
+    C.forEach(c => { s += '<path d="M' + fl1(c[0] - c[2] * 0.5) + ' ' + fl1(c[1] - c[2] * 0.55) + 'A' + fl1(c[2] * 0.7) + ' ' + fl1(c[2] * 0.7) + ' 0 0 1 ' + fl1(c[0] + c[2] * 0.2) + ' ' + fl1(c[1] - c[2] * 0.7) + '" fill="none" stroke="#efeae3" stroke-width=".9" stroke-linecap="round" opacity=".7"/>'; });
+    return s + '<ellipse cx="' + fl1(m[0] + 1) + '" cy="' + fl1(m[1] + 1) + '" rx="9" ry="7" fill="url(#fgl' + u + ')"/></g>';
   },
-  /* halvány füstfoszlányok a sárkány és a szalag körül */
-  wisp: u => '<g class="fd-wisp" filter="url(#fbl' + u + ')" fill="#fff4de"><ellipse cx="88" cy="168" rx="10" ry="4.6" opacity=".34"/><ellipse cx="102" cy="162" rx="9" ry="4" opacity=".26"/><ellipse cx="80" cy="154" rx="8" ry="3.6" opacity=".2"/><ellipse cx="96" cy="150" rx="7" ry="3.2" opacity=".16"/><ellipse cx="110" cy="183" rx="9" ry="2.6" opacity=".3"/></g>',
-  /* a távolabbi szárny (a test mögött) */
-  wingB: u => {
-    const S = FLY.wB;
-    return '<g class="fd-wingB d-wing"><path d="M' + S[0] + ' ' + S[1] + 'L67 150L63 134C56 134 46 136 38 141C44 142 44 148 47 153C51 152 53 157 57 160C59 162 61 165 64 168Z" fill="url(#fwm' + u + ')" stroke="#4a4e5c" stroke-width=".9" stroke-linejoin="round"/>' +
-      '<path d="M63 134L38 141M63 134L47 153M63 134L57 160M63 134L67 150" stroke="#3a3d49" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M' + S[0] + ' ' + S[1] + 'L67 150L63 134" fill="none" stroke="#2a2c34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M63 134L38 141" stroke="#7d8496" stroke-width=".5" opacity=".6"/></g>';
-  },
-  /* a sárkány: farok (kunkori hegy), test, láb, fej, szarv, szem */
+  /* halvány füstfoszlányok a száj és az oszlop körül */
+  wisp: u => '<g class="fd-wisp" filter="url(#fbl' + u + ')" fill="#cfc9c0"><ellipse cx="170" cy="86" rx="9" ry="4" opacity=".3"/><ellipse cx="176" cy="116" rx="8" ry="3.4" opacity=".22"/><ellipse cx="196" cy="40" rx="8" ry="3.4" opacity=".2"/></g>',
+  wingB: u => flyWing('fd-wingB', u, 0.92, -7, 3, true),
+  /* a sárkány: farok, test, lábak, hátgerinc (a fej külön réteg) */
   dragon: u => {
+    const all = [FLD.tail, FLD.torso, FLD.neck, FLD.hind, FLD.front];
     let s = '<g class="fd-dragon d-body">';
-    /* farok: három szakasz, fogy; a vége kunkori */
-    s += '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M34 179C20 183 8 177 8 167" stroke="#0c0c10" stroke-width="9"/><path d="M8 167C8 158 18 158 17 150" stroke="#0c0c10" stroke-width="6.4"/><path d="M17 150C16 145 11 144 10.4 148.6" stroke="#0c0c10" stroke-width="4"/>' +
-      '<path d="M34 177.4C21 181 10.4 176 9.4 167" stroke="#383b46" stroke-width="3.2" opacity=".85"/><path d="M9.6 165.4C10 159.6 17.4 159 17.8 152.6" stroke="#383b46" stroke-width="2" opacity=".8"/></g>';
-    s += '<path d="M8.6 148.4l-4.6 -2.2l1.4 5.4z" fill="#15161b" stroke="#454955" stroke-width=".6" stroke-linejoin="round"/>';
-    /* hát-tüskék */
-    s += '<path d="M33 168l2.4 -4.8l3 4M40 166.6l2.2 -5.2l3.4 4.2M47.6 166.2l2 -5.2l3.4 4.6M55 166.8l1.8 -5l3.4 4.8M62 168.2l1.6 -4.6l3.2 4.8" fill="#15161b" stroke="#3d4050" stroke-width=".6" stroke-linejoin="round"/>';
-    /* test + nyak + fej (a száj résnyire nyitva) */
-    s += '<path d="M26 184C21.6 176 28.6 167.4 41 166.8C52 166.2 62 168.6 70 170.4C75.6 168 82 167.2 87.6 169.6C92 171.4 94.6 175 95.4 178.4C96 180.4 95 181.8 93 182.4L88.4 182.8C85.6 186.2 79.4 187.4 73 187C64 188 50 188.4 40 188C33 187.8 28 187 26 184Z" fill="url(#fdr' + u + ')" stroke="#0a0a0d" stroke-width=".8" stroke-linejoin="round"/>';
-    s += '<path d="M31 170.6C40 166.8 56 166.4 70 170.6C77 167.4 85 167.4 90 171" fill="none" stroke="#8a92a6" stroke-width=".8" stroke-linecap="round" opacity=".55"/>';
-    /* has-lemezek */
-    s += '<path d="M44 186.6h20M47 184.6h17M52 182.6h13" stroke="#3b3d48" stroke-width=".7" stroke-linecap="round" opacity=".8"/>';
-    /* comb + hátsó láb */
-    s += '<path d="M28 183C29 176 36 172 44 173.6C50 175 51 181 49 185.4L47 188L34 188Z" fill="#14151a" stroke="#0a0a0d" stroke-width=".7" stroke-linejoin="round"/><path d="M32 178c3-3.6 9-4.6 13-2.4" fill="none" stroke="#6d7385" stroke-width=".7" opacity=".6" stroke-linecap="round"/>';
-    s += '<path d="M35.6 188.2l-3 1.6M40 188.4l-1.4 2.2M44.4 188.2l.2 2.4" stroke="#9aa0b0" stroke-width="1.5" stroke-linecap="round"/>';
-    /* mellső láb */
-    s += '<path d="M64 178L69 187.6L78.2 187.4C78.4 186.2 76.4 185.6 74.2 185.2L72.6 177Z" fill="#16171c" stroke="#0a0a0d" stroke-width=".7" stroke-linejoin="round"/>';
-    s += '<path d="M73.4 188.4l2.4 1.4M76.6 188.2l1.6 2M78.4 187.6l2.4 1" stroke="#9aa0b0" stroke-width="1.4" stroke-linecap="round"/>';
-    /* szarvak */
-    s += '<path d="M80.6 169.6C78 164.4 73 160.2 66.6 158.6C70.6 162.2 73.8 166.2 75 171Z" fill="#101116" stroke="#4c5060" stroke-width=".7" stroke-linejoin="round"/><path d="M86.4 169C84.4 165 81 162 77 160.4C79.6 163.6 81.4 166.6 81.8 170Z" fill="#14151a" stroke="#4c5060" stroke-width=".7" stroke-linejoin="round"/>';
-    /* szem-üreg + szemöldök (a szem maga külön réteg: a 3D-ben mozog és pislog) */
-    s += '<path d="M81.4 171.8C84 170 88 170.8 89.2 173.6C86.6 175.6 82.6 175.4 80.6 173.6Z" fill="#08080b"/>';
-    s += '<path d="M81.6 171C84.4 169.6 87.6 170.2 89.4 172" fill="none" stroke="#5c6174" stroke-width=".8" stroke-linecap="round"/>';
-    /* orr + száj + fogak */
-    s += '<ellipse cx="93.4" cy="178.2" rx=".9" ry=".6" fill="#000"/><path d="M95 181.4L90 182.6L83 182.2" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round"/><path d="M91.6 182.4l-.8 1.8l1.8 -.6zM88.4 182.6l-.8 1.6l1.7 -.5z" fill="#efe9dc"/>';
+    all.forEach(c => { s += flyChain(c, '#05060a', 2.6); });
+    { const c = FLM(-15, 80.5); s += '<ellipse cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" rx="' + fl1(10.5 * 1.5 + 1.3) + '" ry="' + fl1(9 * 1.5 + 1.3) + '" fill="#05060a"/>'; }
+    all.forEach(c => { s += flyChain(c, '#1d202c', 0); });
+    { const c = FLM(-15, 80.5); s += '<ellipse cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" rx="' + fl1(10.5 * 1.5) + '" ry="' + fl1(9 * 1.5) + '" fill="#1d202c"/>'; }
+    /* has: világosabb sáv a törzs és a nyak alsó oldalán */
+    s += flyRail(FLD.torso, 0.62, '#4b536e', 3.2, 0.7) + flyRail(FLD.neck, 0.55, '#4b536e', 2.2, 0.7) + flyRail(FLD.tail.slice(0, 5), 0.5, '#3f465e', 1.6, 0.6);
+    /* hát: fénypászma */
+    s += flyRail(FLD.torso, -0.62, '#7d86a6', 1.1, 0.55) + flyRail(FLD.neck, -0.6, '#7d86a6', 1, 0.5) + flyRail(FLD.tail.slice(0, 6), -0.6, '#7d86a6', .9, 0.45);
+    /* pikkelyívek a törzsön */
+    for (let i = 0; i < 16; i++) { const t = (i % 8) / 8, p = FLM(-14 - t * 26, 80 - t * 15 - (i < 8 ? 2.5 : -2.8)); s += '<path d="M' + fl1(p[0] - 2.4) + ' ' + fl1(p[1]) + 'q2.4 2.6 4.8 0" fill="none" stroke="#3a3f52" stroke-width=".8" stroke-linecap="round" opacity=".8"/>'; }
+    /* hátgerinc-tüskék */
+    const spk = (pts, n, h0) => { for (let i = 0; i < n; i++) { const q = (i + 0.5) / n * (pts.length - 1), a = Math.floor(q), f = q - a, p0 = pts[a], p1 = pts[Math.min(pts.length - 1, a + 1)], x = p0[0] + (p1[0] - p0[0]) * f, y = p0[1] + (p1[1] - p0[1]) * f, r = p0[2] + (p1[2] - p0[2]) * f, tx = p1[0] - p0[0], ty = p1[1] - p0[1], l = Math.hypot(tx, ty) || 1, nx = -ty / l, ny = tx / l, sg = ny > 0 ? 1 : -1, b = FLM(x + sg * nx * r * 0.9, y + sg * ny * r * 0.9), h = Math.max(3.4, h0 - i * 0.5), dx = sg * nx * h * 1.5, dy = -Math.abs(ny) * h * 1.5 - 1; s += '<path d="M' + fl1(b[0] - 2.2) + ' ' + fl1(b[1] + 1) + 'L' + fl1(b[0] + dx * 0.4) + ' ' + fl1(b[1] + dy) + 'L' + fl1(b[0] + 2.2) + ' ' + fl1(b[1] - 0.4) + 'Z" fill="#12131a" stroke="#4a4f63" stroke-width=".6" stroke-linejoin="round"/>'; } };
+    spk(FLD.neck, 3, 3.6); spk(FLD.torso, 4, 4.2); spk(FLD.tail.slice(0, 5), 4, 3.8);
+    /* a farok végén levél alakú hegy */
+    { const e = FLM(-59.4, 39); s += '<path d="M' + fl1(e[0] + 1.4) + ' ' + fl1(e[1] + 1) + 'C' + fl1(e[0] + 4) + ' ' + fl1(e[1] - 6) + ' ' + fl1(e[0] - 2) + ' ' + fl1(e[1] - 11) + ' ' + fl1(e[0] - 5) + ' ' + fl1(e[1] - 8) + 'C' + fl1(e[0] - 2) + ' ' + fl1(e[1] - 4.5) + ' ' + fl1(e[0] - 1) + ' ' + fl1(e[1] - 1) + ' ' + fl1(e[0] + 1.4) + ' ' + fl1(e[1] + 1) + 'Z" fill="#12131a" stroke="#4a4f63" stroke-width=".7" stroke-linejoin="round"/>'; }
+    /* mancsok + karmok */
+    [[FLD.hind[2], -1], [FLD.front[2], 1]].forEach(q => { const p = FLM(q[0][0] + (q[1] > 0 ? 1.5 : -0.5), q[0][1] - 1.2); s += '<ellipse cx="' + fl1(p[0]) + '" cy="' + fl1(p[1]) + '" rx="6" ry="3" fill="#161821" stroke="#05060a" stroke-width=".8" transform="rotate(8 ' + fl1(p[0]) + ' ' + fl1(p[1]) + ')"/><path d="M' + fl1(p[0] + 3) + ' ' + fl1(p[1] + 1.8) + 'l2.6 2M' + fl1(p[0] + 0.6) + ' ' + fl1(p[1] + 2.6) + 'l1.6 2.6M' + fl1(p[0] - 2) + ' ' + fl1(p[1] + 2.8) + 'l.6 2.8" stroke="#d9d2bf" stroke-width="1.4" stroke-linecap="round"/>'; });
+    return s + FLY_LAYERS.head(u) + '</g>';
+  },
+  /* fej (az eredeti koordináta-rendszerben: orr +x felé; a csoportot a nyak végére tesszük és lehajtjuk), a szem külön csoport: a pupilla követ, pislog */
+  head: u => {
+    const h = FLM(FLD.head[0], FLD.head[1]);
+    let s = '<g class="fd-head" transform="translate(' + fl1(h[0]) + ' ' + fl1(h[1]) + ') rotate(18)">';
+    s += '<path d="M6 -10C-1 -17 -11 -21 -21 -19C-13 -15 -9 -11 -4 -4Z" fill="#0f1016" stroke="#555b72" stroke-width=".7" stroke-linejoin="round"/><path d="M10 -9.4C6 -14.6 1 -17.4 -5 -17.8C0 -14.4 2.4 -10.6 4.4 -6Z" fill="#161720" stroke="#555b72" stroke-width=".6" stroke-linejoin="round"/>';
+    s += '<path d="M-4 4C-4 -6 4 -12 14 -11.4C22 -10.8 29 -7.2 35.4 -4.4C39 -3 40 -.4 38 1.2L20 4.2L-2 7.4Z" fill="url(#fdr' + u + ')" stroke="#05060a" stroke-width=".9" stroke-linejoin="round"/>';
+    s += '<path d="M-2 -3C2 -9 10 -11 17 -10.2C24 -9.4 29 -6.6 34 -4.4" fill="none" stroke="#8d96b4" stroke-width=".8" stroke-linecap="round" opacity=".55"/>';
+    s += '<g class="d-jaw"><path d="M-1 7.6L20 4.6L37 2.2L32.6 6.4C24 9.8 10 11.2 0 10.2Z" fill="#171923" stroke="#05060a" stroke-width=".8" stroke-linejoin="round"/><path d="M33 3.2l-.8 2.2l2 -.9zM27 4l-.8 2.1l1.9 -.8zM21 4.8l-.6 1.8l1.7 -.7z" fill="#efe9dc"/></g>';
+    s += '<path d="M38 1.4L20 4.2L2 7" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="36.2" cy="-2.6" rx="1" ry=".7" fill="#000"/><path d="M34 -2.8l-1.2 -1.6M35.6 -4.4l-.4 -1.2" stroke="#05060a" stroke-width=".6" stroke-linecap="round" opacity=".6"/>';
+    s += '<path d="M12.6 -7.4C15 -9.2 19.6 -9 21.4 -6C19 -3.6 14.6 -3.6 12.6 -5.4Z" fill="#08080b"/><path d="M12 -8.4C15 -10.4 19.6 -10.2 22 -7.4" fill="none" stroke="#5c6174" stroke-width=".9" stroke-linecap="round"/>';
+    s += '<g class="d-eye"><ellipse cx="17" cy="-4.2" rx="3.3" ry="3.4" fill="#4a2208"/><g clip-path="url(#fce' + u + ')"><ellipse cx="17" cy="-4.2" rx="2.9" ry="3" fill="#ffb02a"/><g class="d-look"><ellipse cx="17.4" cy="-4.2" rx=".9" ry="2.5" fill="#0a0604"/><circle cx="18.2" cy="-5.2" r=".75" fill="#fff"/></g><path class="d-lid" d="M13.6 -8H20.6V-3.6H13.6Z" fill="#1d202c"/></g></g>';
     return s + '</g>';
   },
-  /* a szem (2D-ben külön csoport: pupilla követ, pislog; 3D-ben primitívekből épül) */
-  eye: u => '<g class="d-eye"><ellipse cx="85" cy="173.6" rx="3" ry="3.1" fill="#4a2208"/><g clip-path="url(#fce' + u + ')"><ellipse cx="85" cy="173.6" rx="2.5" ry="2.7" fill="#ffb02a"/><g class="d-look"><ellipse cx="85.4" cy="173.6" rx=".8" ry="2.2" fill="#0a0604"/><circle cx="86.2" cy="172.6" r=".7" fill="#fff"/></g><path class="d-lid" d="M81 170.6H89V173.8H81Z" fill="#17181d"/></g></g>',
-  wingF: u => {
-    const S = FLY.shoulder;
-    return '<g class="fd-wingF d-wing"><path d="M' + S[0] + ' ' + S[1] + 'L58 156L51 143C44 142 35 144 28 149C34 150 34 155 36 160C40 159 42 164 47 167C49 168.6 51 170.6 55 172Z" fill="url(#fwm' + u + ')" stroke="#555a6a" stroke-width=".9" stroke-linejoin="round"/>' +
-      '<path d="M51 143L28 149M51 143L36 160M51 143L47 167M51 143L55 160" stroke="#3b3e4b" stroke-width="1.1" stroke-linecap="round" fill="none"/><path d="M' + S[0] + ' ' + S[1] + 'L58 156L51 143" fill="none" stroke="#1c1d23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M51 143L28 149" stroke="#8d95a8" stroke-width=".5" opacity=".6"/><path d="M62 171L58 156" stroke="#555a6a" stroke-width=".6" opacity=".7"/></g>';
-  },
-  puffs: u => '<g class="d-puffs"><circle class="pf1" cx="102" cy="98" r="4.4"/><circle class="pf2" cx="108" cy="100" r="3.8"/><circle class="pf3" cx="97" cy="102" r="4.8"/></g>'
+  wingF: u => flyWing('fd-wingF', u, 1, 0, 0, false),
+  puffs: u => '<g class="d-puffs"><circle class="pf1" cx="198" cy="44" r="5"/><circle class="pf2" cx="207" cy="50" r="4.2"/><circle class="pf3" cx="190" cy="56" r="5.4"/></g>'
 };
-const FLY_ORDER = ['shadow', 'stream', 'cloud', 'books', 'wisp', 'wingB', 'dragon', 'eye', 'wingF', 'puffs'];
+const FLY_ORDER = ['shadow', 'cloud', 'stream', 'wisp', 'wingB', 'dragon', 'wingF', 'puffs'];
 function flySvg(u, cls) {
-  return '<svg class="' + cls + '" viewBox="0 0 ' + FLY.W + ' ' + FLY.H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + flyDefs(u) + FLY_ORDER.map(k => FLY_LAYERS[k](u)).join('') + '<ellipse class="d-hit d-cl" cx="104" cy="146" rx="26" ry="46" fill="transparent"/><ellipse class="d-hit d-dr" cx="52" cy="172" rx="50" ry="22" fill="transparent"/></svg>';
+  return '<svg class="' + cls + '" viewBox="0 0 ' + FLY.W + ' ' + FLY.H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + flyDefs(u) + FLY_ORDER.map(k => FLY_LAYERS[k](u)).join('') + '<ellipse class="d-hit d-cl" cx="216" cy="118" rx="42" ry="72" fill="transparent"/><ellipse class="d-hit d-dr" cx="80" cy="70" rx="78" ry="62" fill="transparent"/></svg>';
 }
 
 registerDecor({
-  id: 'kis-sarkany', name: 'Repülő sárkány és füstje', hint: 'Bökd meg: nagyot fúj. Még egyszer: csapkod. A füstoszlopra kattintva megpuffan.', ar: 1.2, k: 1.1, look: true,
+  id: 'kis-sarkany', name: 'Repülő sárkány és füstje', hint: 'Bökd meg: nagyot fúj. Még egyszer: csapkod. A füstoszlopra kattintva megpuffan.', ar: 1.3, k: 1.1, look: true, lean: { n: 4, ang: Math.atan(0.3) },
   svg: u => flySvg(u, 'dc-svg fd-svg'),
   onClick(el, ev, A) {
     const all = ['is-blast', 'is-flap', 'is-puff'];
@@ -151,4 +164,4 @@ registerDecor({
   }
 });
 
-registerSet({ id: 'kis-sarkany', name: 'Repülő sárkány és füstje', desc: 'Apró fekete sárkány fújja a füstöt a ferdén dőlő könyvekre: a szájából kiömlő füst krémszínű, tekergő felhőoszloppá dagad, ami nekitámaszkodik a könyveknek és nem hagyja őket eldőlni. Nagyot fúj, csapkod – és a füst is megpuffan.', tip: 'Egymás után kétszer: nagyot fúj, aztán csapkod!', parts: [{ type: 'kis-sarkany', at: 'end' }] });
+registerSet({ id: 'kis-sarkany', name: 'Repülő sárkány és füstje', desc: 'Apró fekete sárkány fújja a füstöt a ferdén dőlő könyvekre: a szájából kiömlő füst krémszínű, tekergő felhőoszloppá dagad, ami nekitámaszkodik a könyveknek és nem hagyja őket eldőlni. Nagyot fúj, csapkod – és a füst is megpuffan.', tip: 'Egymás után kétszer: nagyot fúj, aztán csapkod!', parts: [{ type: 'kis-sarkany', at: 'start' }] });

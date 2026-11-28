@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     S.decor = [];
     DECOR_SETS.forEach(set => { if (want[0] === 'all' || set.parts.some(p => keep.has(p.type))) addDecorSet(set, 0); });
     S.shelves[0].ids = S.shelves[0].ids.filter(id => isDecorId(id) || S.books.some(b => b.id === id)).slice(0, 40);
-    const nb = ${+process.env.BOOKS || 0}; const bk = S.books.slice(0, nb).map(b => b.id); S.shelves[0].ids = bk.concat(S.shelves[0].ids.filter(id => isDecorId(id)));
+    const nb = ${+process.env.BOOKS || 0}; const bk = S.books.slice(0, nb).map(b => b.id); const dids = S.shelves[0].ids.filter(id => isDecorId(id)); S.shelves[0].ids = ${process.env.DFIRST ? 'dids.concat(bk)' : 'bk.concat(dids)'};
     drawLibrary();
   })()`);
   await page.waitForFunction('L3.on && L3.items.size > 0', null, { timeout: 30000 }).catch(() => { });
