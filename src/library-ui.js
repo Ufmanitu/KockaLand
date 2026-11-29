@@ -216,8 +216,7 @@ function dndEnd(e) {
       const total = lists.reduce((n, a) => n + a.length, 0);
       if (rows.length === S.shelves.length && total === S.books.length + (S.decor || []).length) { lists.forEach((a, i) => { S.shelves[i].ids = a; }); persist(); }
     }
-    drawLibrary();
-    const f = $('.lb-sp[data-id="' + s.id + '"]'); if (f && !abort) f.focus({ preventScroll: true });
+    drawLibrary();   // v20b: nincs fókusz-visszaadás lerakás után (a fókusz-kiemelés kidöntené a könyvet)
   };
   if (!abort && s.ghost && s.gap && s.gap.isConnected && motionOK()) {   // a könyv a résbe „ül”
     const gr = s.gap.getBoundingClientRect();

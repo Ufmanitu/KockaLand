@@ -33,6 +33,10 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await lift(A); await dropAt(ids[4], 8);
   g = await ghosts(); ok(g.stale === 0 && g.orphanGrp === 0, '3D: egy húzás után nincs árva (kettős) könyv a jelenetben (' + JSON.stringify(g) + ')');
   const o1 = JSON.parse(await order(page))[0]; ok(o1.indexOf(A) >= 3, '3D: a könyv átkerült (hely: ' + o1.indexOf(A) + ')');
+  // v20b: lerakás után a könyv nyugodtan áll – nem dől ki magától (az egér nem mozdult; eddig a visszaadott fókusz kidöntötte)
+  await page.waitForTimeout(700);
+  const rest = await page.evaluate(id => { const it = L3.items.get(id); return { foc: !!L3.foc, ht: it.ht, hv: +it.hv.toFixed(3), rx: +it.grp.rotation.x.toFixed(3), ae: document.activeElement && document.activeElement.className || '' }; }, A);
+  ok(!rest.foc && rest.ht === 0 && rest.hv < 0.02 && rest.rx < 0.02, '3D: lerakás után a könyv magától nem dől ki (' + JSON.stringify(rest) + ')');
   // ugyanazt a könyvet újra felemelve a régi helyén nem maradhat másolat
   await lift(A);
   g = await ghosts(); ok(g.stale === 0, '3D: másodszor felemelve sincs másolat a régi helyén (' + JSON.stringify(g) + ')');
@@ -94,6 +98,8 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   t = await box(i2[6]); await page.mouse.move(t.x + 6, t.y, { steps: 10 }); await page.waitForTimeout(300); await page.mouse.up(); await page.waitForTimeout(600);
   const d2 = await page.evaluate(() => { const l = Array.from(document.querySelectorAll('.lb-sp')).map(e => e.dataset.id); return { dup: l.length - new Set(l).size, ghost: document.querySelectorAll('.lb-ghost').length, gap: document.querySelectorAll('.lb-gap').length, src: document.querySelectorAll('.lb-src').length, press: document.querySelectorAll('.lb-press').length, dnd: !!DND.s, cls: document.documentElement.classList.contains('dragging') }; });
   ok(d2.dup === 0 && d2.ghost === 0 && d2.gap === 0 && d2.src === 0 && d2.press === 0 && !d2.dnd && !d2.cls, '2D: gyors újrafogás a lerakás alatt: nincs kettős/szellem/rés (' + JSON.stringify(d2) + ')');
+  const fv = await page.evaluate(() => { const a = document.activeElement; return { lb: !!(a && a.classList && a.classList.contains('lb-sp')), fv: !!(a && a.matches && a.matches(':focus-visible') && a.classList.contains('lb-sp')) }; });
+  ok(!fv.fv, '2D: lerakás után a könyv nem kap fókusz-kiemelést (nem dől ki magától) (' + JSON.stringify(fv) + ')');
   const oN = JSON.parse(await order(page)); ok(oN.flat().length === JSON.parse(o2d).flat().length && new Set(oN.flat()).size === oN.flat().length, '2D: nincs elveszett/duplázott azonosító');
   // elveszett pointerup / blur
   p = await box(i2[1]); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(520);

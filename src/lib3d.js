@@ -560,7 +560,7 @@ function l3DndEnd(e) {
     l3MkFree(s);
     g.scale.set(1, 1, 1);
     if (!abort) { S.shelves.forEach(sh => { sh.ids = sh.ids.filter(id => id !== s.id); }); S.shelves[s.si].ids.splice(s.idx, 0, s.id); persist(); }
-    drawLibrary(); const f = $('.lb-sp[data-id="' + s.id + '"]'); if (f && !abort) f.focus({ preventScroll: true });
+    L3.foc = null; drawLibrary();   // v20b: lerakás után NEM adjuk vissza a fókuszt a rejtett gombnak – a 3D-ben a fókusz kidöntötte a könyvet (l3Focus), magától
   };
   if (s.mk) s.mk.visible = false;
   if (abort) { s.si = s.si0; s.idx = s.idx0; s.bad = false; }   // mégse: a könyv visszatér az eredeti helyére, a szomszédok kiegyenesednek
