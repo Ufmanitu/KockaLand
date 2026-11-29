@@ -1,5 +1,13 @@
 # Változásnapló
 
+## v20 — Húzás-javítás: nincs több „szellem-könyv” (2026-11-29)
+Visszajelzés: „Kissé bugos, időnként a kiemelt könyv ottmarad a helyén is és a kezemben is, plusz lesz hogy le tudok tenni 2-t abból.”
+- **Gyökérok (3D)**: a felemelt könyv csoportját a húzás a polc-csoportból a jelenet gyökerébe teszi át; a lerakás után az újraépítés (`l3Clear`) csak a szekrény-csoportokat törölte, így a könyv régi modellje (3 háló: gerinc, borító, orr) **árván a jelenetben maradt** – minden húzás után eggyel több szellem-példány, a lerakott helyen és (a következő húzáskor) a régi helyen is látszott. Reprodukálva: 13 hiba a régi buildben, egy húzás után már 3 árva háló.
+- **Javítás**: `l3Clear` minden elem csoportját leveszi a szüleiről; a húzás alatt a „háttér”-újraépítések (átméretezés/görgősáv-változás, betűtípus betöltődés, lassúság-őr) elhalasztódnak (`DND.late`, `dndFlush`), `drawLibrary` az elején lezárja a félbehagyott húzást/lerakást (`dndAbort`), így nem épülhet újra a polc a kézben lévő könyv alatt.
+- **Újrafogás a lerakás alatt** (2D és 3D): az előző lerakás azonnal befejeződik (`DND.fin`), utána indul az új megfogás – eddig a késő `drawLibrary()` az új húzás alól építette újra a polcot (ez adta a „kézben is, helyen is” esetet).
+- **Elszabadult húzás**: a mutató azonosítója (`pointerId`) számít (másik ujj/toll felengedése nem szakít meg); ha az egérgomb már fel van engedve, de a `pointerup` nem érkezett (`buttons===0`), a könyv lerakódik; az ablak elvesztése/elrejtése (`blur`, `visibilitychange`) mégse-ként lezárja a húzást.
+- Teszt: `test/dragclean.test.js` (új, 2D + 3D; árva hálók számlálása a jelenetben, többszöri húzás, gyors újrafogás, átméretezés húzás közben, elveszett pointerup, blur, másik mutató).
+
 ## v19 — Hosszú nyomásra felemelhető, áthelyezhető könyvek, a polc reagál (2026-11-29)
 Kérés: „legyen egy drag and move rész: ha hosszan rányomunk és nem engedjük el a könyvet, lehessen ide-oda pakolni a könyvek között, és erre reagáljon a polc is.”
 - **Eddig**: a húzás csak az „Átrendezés” módban ment, egérrel mozgatásra indult, hosszú nyomásra csak érintésen. **Most**: bármikor (normál nézetben is) ~340 ms nyomva tartás után a könyv felemelkedik; az „Átrendezés” módban egérrel továbbra is azonnal húzható. Ha a nyomva tartás előtt elmozdulsz (>7–9 px), nem húzás indul (görgetés / sima egérmozgás); rövid kattintás továbbra is a részleteket nyitja; felemelés után elengedve nem nyílik ablak.

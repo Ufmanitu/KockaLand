@@ -120,6 +120,7 @@ function libStats() {
   return plural(n, 'könyv', 'könyv') + ' · ' + plural(S.shelves.length, 'polc', 'polc') + (dc ? ' · ' + dc + ' dísz' : '');
 }
 function drawLibrary() {
+  dndAbort(); DND.late = false;   // v20: az újraépítés előtt a félbehagyott húzás / lerakás tisztán lezárul (nem maradhat árva példány)
   const body = $('.shelf-body'); if (!body) return;
   const y = window.scrollY;
   clear(body);

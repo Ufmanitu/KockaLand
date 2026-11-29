@@ -16,6 +16,7 @@
 - v16 (2026-11-28): díszlimit 3 (a 3 lámpa együtt), a fekvő sárkány bronz-szoborrá festve (3D + 2D)
 - v17 (2026-11-28): valódi, dőlő polc-könyvek a füstoszlopnál (`lean`), újraépített repülő sárkány (szürke füst, parázs-sugár, fújás/csapkodás), csontos denevér-szárnyak (`lib3d-wing.js`; fekvő + repülő, 3D + 2D)
 - v18 (2026-11-29): mindkét sárkány kivéve, nincs díszlimit (bármennyi dísz), a szellem 3D szegélye javítva; a dőlő-könyv gépezet (`lean`) használat nélkül megmarad
+- v20 (2026-11-29): húzás-javítás – a lerakás után árván maradó könyv-modell (szellem-példány) megszűnt, újrafogás/átméretezés/ablakvesztés húzás közben biztonságos
 - v19 (2026-11-29): hosszú nyomásra felemelhető/áthelyezhető könyvek (3D+2D+érintés), a polc reagál (rés felé dőlő szomszédok, „hová esik” jelzés, helyre-ülés, Esc)
 
 ## Következő (javaslatok, a user döntése szerint)

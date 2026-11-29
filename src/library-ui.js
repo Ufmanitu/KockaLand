@@ -94,14 +94,30 @@ function libKey(e) {
 }
 
 /* ---------- húzás (egér + érintés): v19 – hosszú nyomásra bármikor, „Átrendezés” módban azonnal ---------- */
-const DND = { s: null, dragged: false };
+const DND = { s: null, dragged: false, fin: null, late: false };   // fin: a lerakás animációjának lezárója; late: húzás közben elhalasztott újraépítés
+const dndBusy = () => !!DND.s || !!DND.fin;
+function dndFlush() { if (DND.late && !dndBusy() && $('.shelf-body')) drawLibrary(); }   // a húzás alatt elhalasztott újraépítés most pótolható
+function dndBlur() { const s = DND.s; if (!s) return; s.cancel = true; (s.l3 ? l3DndEnd : dndEnd)({ type: 'blur' }); }   // az ablak elvesztése (alt-tab, felugró) = mégse
+window.addEventListener('blur', dndBlur); document.addEventListener('visibilitychange', () => { if (document.hidden) dndBlur(); });
+/* újraépítés előtt: a félbehagyott húzást és a lerakás animációját tisztán lezárjuk (különben árva szellem-példány maradna) */
+function dndAbort() {
+  if (DND.fin) DND.fin();
+  const s = DND.s; if (!s) return; DND.s = null;
+  clearTimeout(s.lp); cancelAnimationFrame(s.raf); dndOff(); if (typeof l3DndOff === 'function') l3DndOff();
+  if (s.ghost) s.ghost.remove();
+  if (typeof l3MkFree === 'function') l3MkFree(s);
+  document.documentElement.classList.remove('dragging'); DND.dragged = false;
+}
+const dndOwn = e => { const s = DND.s; return !s || !e || !/^pointer/.test(e.type) || s.pid == null || e.pointerId == null || e.pointerId === s.pid; };   // csak a megfogó mutató számít (második ujj / toll nem szakítja meg)
+const dndLost = e => e.type === 'pointermove' && e.pointerType === 'mouse' && e.buttons === 0;   // az egérgomb már fel van engedve, de a pointerup nem érkezett meg
 const DND_LP = 340;   // a felemeléshez szükséges nyomva tartás (ms)
 document.addEventListener('touchmove', e => { if (DND.s && DND.s.on && e.cancelable) e.preventDefault(); }, { passive: false });   // húzás közben az érintés nem görgeti az oldalt
 document.addEventListener('contextmenu', e => { if (DND.s && e.target.closest && e.target.closest('.lb')) e.preventDefault(); });
 function dndStart(e) {
   if (e.button !== 0 || DND.s) return;
-  const sp = e.target.closest && e.target.closest('.lb-sp'); if (!sp) return;
-  const s = DND.s = { id: sp.dataset.id, sp: sp, slot: sp.parentNode, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, gap: null, ghost: null, raf: 0, last: '', touch: e.pointerType === 'touch', lp: 0 };
+  let sp = e.target.closest && e.target.closest('.lb-sp'); if (!sp) return;
+  if (DND.fin) { const id0 = sp.dataset.id; DND.fin(); sp = $('.lb-sp[data-id="' + id0 + '"]'); if (!sp) return; }   // újrafogás a lerakás alatt: az előző lerakás azonnal befejeződik (a polc újraépül, ezért újra megkeressük a könyvet)
+  const s = DND.s = { id: sp.dataset.id, sp: sp, slot: sp.parentNode, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, gap: null, ghost: null, raf: 0, last: '', touch: e.pointerType === 'touch', lp: 0, pid: e.pointerId };
   s.lp = setTimeout(() => { if (DND.s === s && !s.on) dndBegin(); }, DND_LP);
   if (s.slot && s.slot.classList) s.slot.classList.add('lb-press');   // „megfogtad”: a könyv kijjebb jön
   window.addEventListener('pointermove', dndMove);
@@ -113,12 +129,13 @@ function dndOff() {
   window.removeEventListener('pointermove', dndMove); window.removeEventListener('pointerup', dndEnd); window.removeEventListener('pointercancel', dndEnd); window.removeEventListener('keydown', dndKey, true);
 }
 function dndMove(e) {
-  const s = DND.s; if (!s) return;
+  const s = DND.s; if (!s || s.l3 || !dndOwn(e)) return;
+  if (dndLost(e)) { dndEnd({ type: 'pointerup', pointerId: e.pointerId }); return; }
   s.x = e.clientX; s.y = e.clientY;
   if (s.on) { e.preventDefault(); return; }
   if (Math.hypot(s.x - s.x0, s.y - s.y0) < (s.touch ? 9 : 6)) return;
   if (SH.edit) { dndBegin(); return; }   // „Átrendezés” módban nem kell várni
-  clearTimeout(s.lp); if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press'); dndOff(); DND.s = null;   // a nyomva tartás előtt elmozdult: nem húzás (görgetés)
+  clearTimeout(s.lp); if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press'); dndOff(); DND.s = null; dndFlush();   // a nyomva tartás előtt elmozdult: nem húzás (görgetés)
 }
 function dndBegin() {
   const s = DND.s; if (!s || s.on) return; clearTimeout(s.lp);
@@ -182,14 +199,16 @@ function dndTarget(s) {
 }
 function dndKey(e) { if (e.key === 'Escape' && DND.s && DND.s.on) { e.preventDefault(); e.stopPropagation(); DND.s.cancel = true; dndEnd(e); } }
 function dndEnd(e) {
-  const s = DND.s; DND.s = null; dndOff();
-  if (!s) return;
+  const s = DND.s; if (!s || s.l3 || !dndOwn(e)) return;
+  DND.s = null; dndOff();
   clearTimeout(s.lp); cancelAnimationFrame(s.raf);
   if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press');
-  if (!s.on) return;
+  if (!s.on) { dndFlush(); return; }
   document.documentElement.classList.remove('dragging');
   const abort = s.cancel || (e && e.type === 'pointercancel');
+  let tm = 0, fired = false;
   const finish = () => {
+    if (fired) return; fired = true; clearTimeout(tm); if (DND.fin === finish) DND.fin = null;
     if (s.ghost) s.ghost.remove();
     setTimeout(() => { DND.dragged = false; }, 0);
     if (!abort) {
@@ -204,7 +223,7 @@ function dndEnd(e) {
     const gr = s.gap.getBoundingClientRect();
     s.ghost.style.transition = 'transform .16s cubic-bezier(.2,.8,.2,1)';
     s.ghost.style.transform = 'translate(' + Math.round(gr.left + (gr.width - s.bw) / 2) + 'px,' + Math.round(gr.bottom - 14 - s.hh) + 'px) rotate(0deg)';
-    DND.dragged = true; setTimeout(finish, 170); return;
+    DND.dragged = true; DND.fin = finish; tm = setTimeout(finish, 170); return;
   }
   finish();
 }
