@@ -563,11 +563,18 @@ input[type=checkbox], input[type=radio] { accent-color: var(--tc); width: 18px; 
 .lb-sp.flash .lb-bk { animation: lbflash .5s 3; }
 @keyframes lbflash { 50% { transform: translateY(-20px) rotate(-8deg); } }
 .lb-sp.dim .lb-bk { opacity: .22; filter: grayscale(.6); }
-/* húzás */
+/* húzás (v19: hosszú nyomásra bármikor) */
 .lb-src { width: 0 !important; padding: 0 !important; overflow: hidden; visibility: hidden; }
-.lb-gap { background: rgba(255, 255, 255, .12); outline: 2px dashed rgba(244, 211, 122, .85); outline-offset: -3px; border-radius: 3px; animation: none; }
+.lb-gap { background: rgba(255, 255, 255, .12); outline: 2px dashed rgba(244, 211, 122, .85); outline-offset: -3px; border-radius: 3px; animation: lbgap .5s ease-in-out infinite alternate; }
+@keyframes lbgap { to { background: rgba(244, 211, 122, .22); } }
 .lb-ghost { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; will-change: transform; filter: drop-shadow(6px 10px 10px rgba(0, 0, 0, .5)); }
-.lb-ghost .lb-sp { position: absolute; inset: 0; width: auto; height: auto; }
+.lb-ghost .lb-sp { position: absolute; inset: 0; width: auto; height: auto; animation: lbpop .18s ease-out; }
+@keyframes lbpop { from { transform: scale(1); } to { transform: scale(1.07); } }
+.lb-ghost .lb-sp { transform: scale(1.07); }
+.lb .lb-slot.lb-press .lb-sp .lb-bk { transform: translateY(-16px) rotate(-3deg) scale(1.04) !important; transition: transform .34s cubic-bezier(.2, .7, .2, 1) !important; box-shadow: 8px 14px 20px rgba(0, 0, 0, .6) !important; z-index: 4; }
+.lb-row .lb-gap + .lb-slot:not(.lean):not(.lb-src) .lb-bk { transform: rotate(-5deg); transform-origin: 50% 100%; }
+.lb-row .lb-slot:not(.lean):has(+ .lb-gap) .lb-bk { transform: rotate(5deg); transform-origin: 50% 100%; }
+.lb, .lb-shelves, .lb-frame, .lb-sp { -webkit-touch-callout: none; }
 .dragging, .dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
 /* részletek-ablak */
 .lb-top { display: flex; gap: 18px; align-items: flex-end; }
@@ -4203,8 +4210,8 @@ function drawLibrary() {
       btn('Megmutatom', { kind: 'sm', onclick: () => { const e = $('.lb-sp.picked'); if (e) { e.scrollIntoView({ block: 'center', behavior: motionOK() ? 'smooth' : 'auto' }); e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 1600); } } })));
   }
   root.appendChild(h('p', { class: 'muted small lb-hint' }, SH.edit
-    ? 'Húzd át a könyveket másik helyre vagy másik polcra. Billentyűvel: Shift + nyilak (balra/jobbra a polcon belül, fel/le másik polcra). Kattintással a részletek nyílnak.'
-    : 'Kattints egy gerincre: részletek, szín, stílus, státusz. Az „Átrendezés” gombbal húzással rakhatod a könyveket a helyükre.'));
+    ? 'Húzd át a könyveket másik helyre vagy másik polcra (itt rögtön húzhatsz, nem kell várni). Billentyűvel: Shift + nyilak (balra/jobbra a polcon belül, fel/le másik polcra). Kattintással a részletek nyílnak.'
+    : 'Kattints egy gerincre: részletek, szín, stílus, státusz. Tartsd lenyomva egy könyvet, és húzd másik helyre vagy polcra – a többi félrehúzódik, elengedéskor a helyére ül (Esc: mégsem).'));
 
   if (!S.books.length) root.appendChild(emptyShelfPanel());
 
@@ -4584,33 +4591,47 @@ function libKey(e) {
   }
 }
 
-/* ---------- húzás (egér + érintés; csak „Átrendezés” módban) ---------- */
+/* ---------- húzás (egér + érintés): v19 – hosszú nyomásra bármikor, „Átrendezés” módban azonnal ---------- */
 const DND = { s: null, dragged: false };
+const DND_LP = 340;   // a felemeléshez szükséges nyomva tartás (ms)
+document.addEventListener('touchmove', e => { if (DND.s && DND.s.on && e.cancelable) e.preventDefault(); }, { passive: false });   // húzás közben az érintés nem görgeti az oldalt
+document.addEventListener('contextmenu', e => { if (DND.s && e.target.closest && e.target.closest('.lb')) e.preventDefault(); });
 function dndStart(e) {
-  if (!SH.edit || e.button !== 0 || DND.s) return;
+  if (e.button !== 0 || DND.s) return;
   const sp = e.target.closest && e.target.closest('.lb-sp'); if (!sp) return;
-  DND.s = { id: sp.dataset.id, sp: sp, slot: sp.parentNode, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, gap: null, ghost: null, raf: 0, last: '' };
+  const s = DND.s = { id: sp.dataset.id, sp: sp, slot: sp.parentNode, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, gap: null, ghost: null, raf: 0, last: '', touch: e.pointerType === 'touch', lp: 0 };
+  s.lp = setTimeout(() => { if (DND.s === s && !s.on) dndBegin(); }, DND_LP);
+  if (s.slot && s.slot.classList) s.slot.classList.add('lb-press');   // „megfogtad”: a könyv kijjebb jön
   window.addEventListener('pointermove', dndMove);
   window.addEventListener('pointerup', dndEnd);
   window.addEventListener('pointercancel', dndEnd);
   window.addEventListener('keydown', dndKey, true);
 }
+function dndOff() {
+  window.removeEventListener('pointermove', dndMove); window.removeEventListener('pointerup', dndEnd); window.removeEventListener('pointercancel', dndEnd); window.removeEventListener('keydown', dndKey, true);
+}
 function dndMove(e) {
   const s = DND.s; if (!s) return;
   s.x = e.clientX; s.y = e.clientY;
   if (s.on) { e.preventDefault(); return; }
-  if (Math.hypot(s.x - s.x0, s.y - s.y0) < 6) return;
+  if (Math.hypot(s.x - s.x0, s.y - s.y0) < (s.touch ? 9 : 6)) return;
+  if (SH.edit) { dndBegin(); return; }   // „Átrendezés” módban nem kell várni
+  clearTimeout(s.lp); if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press'); dndOff(); DND.s = null;   // a nyomva tartás előtt elmozdult: nem húzás (görgetés)
+}
+function dndBegin() {
+  const s = DND.s; if (!s || s.on) return; clearTimeout(s.lp);
   s.on = true; DND.dragged = true;
   const r = s.slot.getBoundingClientRect(), br = s.sp.getBoundingClientRect();
-  s.w = r.width; s.hh = br.height;
+  s.w = r.width; s.hh = br.height; s.bw = br.width;
   const css = s.slot.getAttribute('style') || '';
   s.ghost = h('div', { class: 'lb-ghost', style: { width: br.width + 'px', height: br.height + 'px' } }, s.sp.cloneNode(true));
   s.ghost.style.cssText += ';' + css;
   document.body.appendChild(s.ghost);
   s.gap = h('div', { class: 'lb-slot lb-gap' }); s.gap.style.cssText = css; s.gap.style.width = r.width + 'px';
   s.slot.parentNode.insertBefore(s.gap, s.slot);
-  s.slot.classList.add('lb-src');
+  s.slot.classList.remove('lb-press'); s.slot.classList.add('lb-src');
   document.documentElement.classList.add('dragging');
+  try { if (navigator.vibrate && s.touch) navigator.vibrate(14); } catch (e) { }
   s.raf = requestAnimationFrame(dndTick);
 }
 function dndTick() {
@@ -4621,6 +4642,18 @@ function dndTick() {
   const key = s.x + ',' + s.y + ',' + window.scrollY;
   if (key !== s.last) { s.last = key; dndTarget(s); }
   s.raf = requestAnimationFrame(dndTick);
+}
+/* a rés beszúrása: a szomszédok finoman odacsúsznak (FLIP: csak transform) */
+function dndFlip(s, move) {
+  const rows = $$('.lb-row'), before = new Map();
+  rows.forEach(r => Array.from(r.children).forEach(c => { if (c.classList.contains('lb-slot') && c !== s.gap && c !== s.slot) before.set(c, c.getBoundingClientRect()); }));
+  move();
+  const moved = [];
+  before.forEach((r0, c) => { const r1 = c.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; if (Math.abs(dx) + Math.abs(dy) > 1) { c.style.transition = 'none'; c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; moved.push(c); } });
+  if (!moved.length) return;
+  moved[0].getBoundingClientRect();
+  moved.forEach(c => { c.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)'; c.style.transform = ''; });
+  setTimeout(() => moved.forEach(c => { c.style.transition = ''; }), 260);
 }
 function dndTarget(s) {
   const el = document.elementFromPoint(s.x, s.y); if (!el || (el.closest && el.closest('.lb-gap'))) return;
@@ -4643,29 +4676,35 @@ function dndTarget(s) {
   if (ref === s.gap) return;
   if (s.gap.parentNode === row && s.gap.nextElementSibling === ref) return;
   const empty = row.querySelector('.lb-empty'); if (empty) empty.style.display = 'none';
-  row.insertBefore(s.gap, ref);
+  dndFlip(s, () => row.insertBefore(s.gap, ref));
 }
 function dndKey(e) { if (e.key === 'Escape' && DND.s && DND.s.on) { e.preventDefault(); e.stopPropagation(); DND.s.cancel = true; dndEnd(e); } }
 function dndEnd(e) {
-  const s = DND.s; DND.s = null;
-  window.removeEventListener('pointermove', dndMove);
-  window.removeEventListener('pointerup', dndEnd);
-  window.removeEventListener('pointercancel', dndEnd);
-  window.removeEventListener('keydown', dndKey, true);
+  const s = DND.s; DND.s = null; dndOff();
   if (!s) return;
-  cancelAnimationFrame(s.raf);
+  clearTimeout(s.lp); cancelAnimationFrame(s.raf);
+  if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press');
   if (!s.on) return;
   document.documentElement.classList.remove('dragging');
-  if (s.ghost) s.ghost.remove();
-  setTimeout(() => { DND.dragged = false; }, 0);
   const abort = s.cancel || (e && e.type === 'pointercancel');
-  if (!abort) {
-    const rows = $$('.lb-row'), lists = rows.map(r => Array.from(r.children).map(c => c === s.gap ? s.id : c === s.slot ? null : c.dataset && c.dataset.id).filter(Boolean));
-    const total = lists.reduce((n, a) => n + a.length, 0);
-    if (rows.length === S.shelves.length && total === S.books.length + (S.decor || []).length) { lists.forEach((a, i) => { S.shelves[i].ids = a; }); persist(); }
+  const finish = () => {
+    if (s.ghost) s.ghost.remove();
+    setTimeout(() => { DND.dragged = false; }, 0);
+    if (!abort) {
+      const rows = $$('.lb-row'), lists = rows.map(r => Array.from(r.children).map(c => c === s.gap ? s.id : c === s.slot ? null : c.dataset && c.dataset.id).filter(Boolean));
+      const total = lists.reduce((n, a) => n + a.length, 0);
+      if (rows.length === S.shelves.length && total === S.books.length + (S.decor || []).length) { lists.forEach((a, i) => { S.shelves[i].ids = a; }); persist(); }
+    }
+    drawLibrary();
+    const f = $('.lb-sp[data-id="' + s.id + '"]'); if (f && !abort) f.focus({ preventScroll: true });
+  };
+  if (!abort && s.ghost && s.gap && s.gap.isConnected && motionOK()) {   // a könyv a résbe „ül”
+    const gr = s.gap.getBoundingClientRect();
+    s.ghost.style.transition = 'transform .16s cubic-bezier(.2,.8,.2,1)';
+    s.ghost.style.transform = 'translate(' + Math.round(gr.left + (gr.width - s.bw) / 2) + 'px,' + Math.round(gr.bottom - 14 - s.hh) + 'px) rotate(0deg)';
+    DND.dragged = true; setTimeout(finish, 170); return;
   }
-  drawLibrary();
-  const f = $('.lb-sp[data-id="' + s.id + '"]'); if (f && !abort) f.focus({ preventScroll: true });
+  finish();
 }
 
 
@@ -5859,8 +5898,9 @@ function l3Filter() {
 function l3Pose(it) {   // könyv: kihúzódik és megdől hover/fókusz/kiválasztás esetén; a forgáspont a könyv alja
   L3.sd = true; if (it.drag) return;
   const hv = it.hv, lift = it.lf || 0;
-  it.grp.position.set(it.bx, it.by + lift * 0.35 + (it.kind === 'book' ? 4 * hv : 0), it.bz + (it.kind === 'book' ? 30 : 10) * hv + 15 * it.pk + lift);
-  it.grp.rotation.x = it.kind === 'book' ? 0.3 * hv + 0.03 * it.pk + 0.05 * (lift ? 1 : 0) : 0; it.grp.rotation.z = it.ln || 0;
+  const pr = it.pr || 0;   // v19: hosszú nyomás közben a könyv még jobban kihúzódik („megfogtad”)
+  it.grp.position.set(it.bx, it.by + lift * 0.35 + (it.kind === 'book' ? 4 * hv + 5 * pr : 3 * pr), it.bz + (it.kind === 'book' ? 30 : 10) * hv + 15 * it.pk + lift + 16 * pr);
+  it.grp.rotation.x = it.kind === 'book' ? 0.3 * hv + 0.03 * it.pk + 0.05 * (lift ? 1 : 0) + 0.12 * pr : 0; it.grp.rotation.z = it.ln || 0;
 }
 
 /* ---------- kamera, fény, kirajzolás ---------- */
@@ -5900,6 +5940,8 @@ function l3Frame(now) {
     const t = it.ht, lf = it.lt != null ? it.lt : 0;
     if (Math.abs(t - it.hv) > 0.004) { it.hv += (t - it.hv) * (1 - Math.pow(0.0005, dt)); busy = true; l3Pose(it); }
     else if (it.hv !== t) { it.hv = t; l3Pose(it); }
+    const pt = it.pt || 0, pr0 = it.pr || 0;
+    if (pr0 !== pt) { const st = dt / (pt ? L3LP / 1000 : 0.12); it.pr = Math.abs(pt - pr0) <= st ? pt : pr0 + Math.sign(pt - pr0) * st; busy = true; l3Pose(it); }
     if (it.lt != null && Math.abs(lf - it.lf) > 0.05) { it.lf += (lf - it.lf) * (1 - Math.pow(0.0002, dt)); busy = true; l3Pose(it); }
   });
   if (DND.s && DND.s.l3 && DND.s.on) { l3DndStep(dt); busy = true; L3.sd = true; }
@@ -5982,7 +6024,7 @@ function l3Mount(root) {
   if (!l3Init()) return false;
   L3.box = $('.lb-shelves', root); L3.on = true; L3.cv.style.display = 'block'; L3.lastW = root.clientWidth;
   l3Fit(root);
-  L3.box.addEventListener('pointermove', l3Move); L3.box.addEventListener('pointerleave', l3Leave); L3.box.addEventListener('click', l3Click); L3.box.addEventListener('pointerdown', l3Down); L3.box.addEventListener('touchmove', e => { if (DND.s && DND.s.l3 && DND.s.on) e.preventDefault(); }, { passive: false });
+  L3.box.addEventListener('pointermove', l3Move); L3.box.addEventListener('pointerleave', l3Leave); L3.box.addEventListener('click', l3Click); L3.box.addEventListener('pointerdown', l3Down); L3.box.addEventListener('touchmove', e => { if (DND.s && DND.s.l3 && DND.s.on) e.preventDefault(); }, { passive: false }); L3.box.addEventListener('contextmenu', e => { if (DND.s) e.preventDefault(); });
   root.addEventListener('focusin', l3Focus); root.addEventListener('focusout', l3Blur);
   l3Sync(); l3IdleStart();
   return true;
@@ -5997,16 +6039,18 @@ function l3DecorEl(d) {
   return h('button', { type: 'button', class: 'lb-sp lb-deco dc-' + d.type + (d.off ? ' is-off' : ''), dataset: ds, title: T.hint, 'aria-label': T.name + '. ' + T.hint });
 }
 
-/* ---------- húzás 3D-ben („Átrendezés” mód): a könyv felemelkedik, követi az egeret, a szomszédok félrecsúsznak ---------- */
+/* ---------- húzás 3D-ben (v19: hosszú nyomásra bármikor; „Átrendezés” módban egérrel azonnal): a könyv felemelkedik, követi az egeret, a szomszédok félrecsúsznak és a rés felé dőlnek ---------- */
+const L3LP = 340;   // ennyi ms nyomva tartás kell a felemeléshez (ms)
 function l3World(x, y, z) {   // képernyő-pont → világ-pont a z síkon
   const c = l3Cam(), nd = new THREE.Vector2(x / c.vw * 2 - 1, -(y / c.vh) * 2 + 1); L3.ray.setFromCamera(nd, L3.cam);
   const o = L3.ray.ray.origin, d = L3.ray.ray.direction, t = (z - o.z) / d.z; return new THREE.Vector3(o.x + d.x * t, o.y + d.y * t, z);
 }
 function l3Down(e) {
-  if (!SH.edit || e.button !== 0 || DND.s || !e.target.closest || !e.target.closest('.lb-frame')) return;
+  if (e.button !== 0 || DND.s || !e.target.closest || !e.target.closest('.lb-frame')) return;
   const it = l3Pick(e.clientX, e.clientY); if (!it) return;
   const s = DND.s = { l3: true, id: it.id, it: it, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType === 'touch', tgt: null, last: '', tilt: 0, px: e.clientX, cancel: false };
-  if (s.touch) s.lp = setTimeout(() => { if (DND.s === s && !s.on) l3DndBegin(); }, 320);
+  s.lp = setTimeout(() => { if (DND.s === s && !s.on) l3DndBegin(); }, L3LP);
+  it.pt = 1; l3Inv();   // „megfogtad”: a könyv fokozatosan kijjebb jön, amíg a nyomva tartás tart
   addEventListener('pointermove', l3DndMove); addEventListener('pointerup', l3DndEnd); addEventListener('pointercancel', l3DndEnd); addEventListener('keydown', l3DndKey, true);
 }
 function l3DndOff() { removeEventListener('pointermove', l3DndMove); removeEventListener('pointerup', l3DndEnd); removeEventListener('pointercancel', l3DndEnd); removeEventListener('keydown', l3DndKey, true); }
@@ -6014,15 +6058,19 @@ function l3DndMove(e) {
   const s = DND.s; if (!s || !s.l3) return;
   s.x = e.clientX; s.y = e.clientY;
   if (s.on) return;
-  const mv = Math.hypot(s.x - s.x0, s.y - s.y0);
-  if (s.touch) { if (mv > 9) { clearTimeout(s.lp); l3DndOff(); DND.s = null; } return; }
-  if (mv >= 6) l3DndBegin();
+  if (Math.hypot(s.x - s.x0, s.y - s.y0) > (s.touch ? 9 : 7)) {
+    if (SH.edit && !s.touch) { l3DndBegin(); return; }   // „Átrendezés” módban egérrel nem kell várni
+    clearTimeout(s.lp); s.it.pt = 0; l3DndOff(); DND.s = null; l3Inv();   // a nyomva tartás előtt elmozdult: nem húzás (görgetés / csak mozgatja az egeret)
+  }
 }
 function l3DndBegin() {
-  const s = DND.s; if (!s) return; s.on = true; DND.dragged = true; document.documentElement.classList.add('dragging');
-  const it = s.it, cg = it.grp.parent, w = new THREE.Vector3(); it.grp.getWorldPosition(w);
-  it.drag = true; it.hv = it.ht = 0; it.tx = null; L3.scene.add(it.grp); it.grp.position.copy(w); it.grp.rotation.set(0.1, 0, 0); L3.hov = null;
-  s.si = it.shelf; s.idx = S.shelves[it.shelf].ids.indexOf(it.id); s.pz = w.z; l3Inv();
+  const s = DND.s; if (!s) return; s.on = true; DND.dragged = true; document.documentElement.classList.add('dragging'); clearTimeout(s.lp);
+  const it = s.it, w = new THREE.Vector3(); it.grp.getWorldPosition(w);
+  it.drag = true; it.hv = it.ht = 0; it.pt = it.pr = 0; it.tx = null; L3.scene.add(it.grp); it.grp.position.copy(w); it.grp.rotation.set(0.1, 0, 0); L3.hov = null;
+  s.si0 = s.si = it.shelf; s.idx0 = s.idx = S.shelves[it.shelf].ids.indexOf(it.id); s.pz = w.z; s.t0 = performance.now(); s.nudge = true;
+  const T = THREE, mk = new T.Mesh(new T.PlaneGeometry(it.w + 6, it.h + 8), new T.MeshBasicMaterial({ color: 0xf4d37a, transparent: true, opacity: 0.2, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); mk.visible = false; mk.renderOrder = 5; L3.scene.add(mk); s.mk = mk;   // a „hová esne” jelzés a polcon
+  try { if (navigator.vibrate && s.touch) navigator.vibrate(14); } catch (e) { }
+  l3Inv();
 }
 function l3DndKey(e) { if (e.key === 'Escape' && DND.s && DND.s.l3) { e.preventDefault(); e.stopPropagation(); DND.s.cancel = true; l3DndEnd(e); } }
 function l3DndStep(dt) {
@@ -6031,6 +6079,11 @@ function l3DndStep(dt) {
   const P = l3World(s.x, s.y, 64), k = 1 - Math.pow(0.0003, dt), g = it.grp;
   g.position.x += (P.x - g.position.x) * k; g.position.y += (P.y - it.h * 0.55 - g.position.y) * k; g.position.z += (64 - g.position.z) * k;
   const tl = Math.max(-0.28, Math.min(0.28, (s.x - s.px) * -0.012)); s.px = s.x; s.tilt += (tl - s.tilt) * 0.2; g.rotation.z = s.tilt;
+  g.scale.setScalar(1 + 0.07 * Math.min(1, (performance.now() - s.t0) / 160));   // „felpattan” a kezedbe
+  const mk = s.mk, sl = s.slot && L3.rects[s.slot.si];
+  if (mk) {   // a jelzés finoman csúszik az új helyre; piros, ha oda már nem fér
+    mk.visible = !!sl; if (sl) { const tx = sl.x + s.slot.x, ty = -sl.y + s.slot.y + it.h / 2, kk = 1 - Math.pow(0.0006, dt); if (!s.mkOn) { mk.position.set(tx, ty, -22); s.mkOn = true; } mk.position.x += (tx - mk.position.x) * kk; mk.position.y += (ty - mk.position.y) * kk; mk.material.color.setHex(s.bad ? 0xd0445c : 0xf4d37a); mk.material.opacity = 0.17 + 0.07 * Math.sin((performance.now() - s.t0) / 160); }
+  }
   const key = Math.round(s.x) + ',' + Math.round(s.y) + ',' + Math.round(scrollY);
   if (key !== s.last) { s.last = key; l3DndTarget(s); }
 }
@@ -6045,7 +6098,7 @@ function l3DndTarget(s) {   // melyik polc, melyik szint, hányadik helyre esne 
   if (si === s.si && idx === s.idx) return;
   s.si = si; s.idx = idx; l3Preview(s);
 }
-function l3Preview(s) {   // a szomszédok az új elrendezés szerint odébb csúsznak
+function l3Preview(s) {   // a szomszédok az új elrendezés szerint odébb csúsznak, és a rés felé dőlnek (v19)
   const K = L3K;
   S.shelves.forEach((sh, si) => {
     const lay0 = L3.lays[si]; if (!lay0) return;
@@ -6053,7 +6106,13 @@ function l3Preview(s) {   // a szomszédok az új elrendezés szerint odébb cs�
     const lay = l3Layout({ ids: ids }, lay0.W - 2 * K.SIDE - 4, lay0.lh);
     if (lay.levels > lay0.levels) { if (si === s.si) s.bad = true; return; }
     if (si === s.si) s.bad = false;
-    lay.items.forEach(x => { const it = L3.items.get(x.id); if (!it) return; if (x.id === s.id) { s.slot = { si: si, x: K.SIDE + 2 + x.x + x.ox, y: -(K.TOPH + (x.lvl + 1) * lay0.lh) + K.BOARD + x.oy }; return; } it.tx = K.SIDE + 2 + x.x + x.ox; it.ty = -(K.TOPH + (x.lvl + 1) * lay0.lh) + K.BOARD + x.oy; it.tln = x.lean || 0; it.tl = x.lvl; });
+    const mi = si === s.si ? lay.items.findIndex(x => x.id === s.id) : -1;
+    lay.items.forEach((x, xi) => {
+      const it = L3.items.get(x.id); if (!it) return;
+      if (x.id === s.id) { s.slot = { si: si, x: K.SIDE + 2 + x.x + x.ox, y: -(K.TOPH + (x.lvl + 1) * lay0.lh) + K.BOARD + x.oy }; return; }
+      let nd = 0; if (s.nudge && mi >= 0 && !x.lean && Math.abs(xi - mi) === 1 && x.lvl === lay.items[mi].lvl) nd = (xi < mi ? -1 : 1) * -0.085;   // a könyvek a rés felé dőlnek, mint a valóságban
+      it.tx = K.SIDE + 2 + x.x + x.ox; it.ty = -(K.TOPH + (x.lvl + 1) * lay0.lh) + K.BOARD + x.oy; it.tln = (x.lean || 0) + nd; it.tl = x.lvl;
+    });
   });
   l3Inv();
 }
@@ -6061,16 +6120,21 @@ function l3DndEnd(e) {
   const s = DND.s; l3DndOff(); clearTimeout(s && s.lp);
   if (!s || !s.l3) { DND.s = null; return; }
   DND.s = null;
-  if (!s.on) return;
+  if (!s.on) { s.it.pt = 0; l3Inv(); return; }
   document.documentElement.classList.remove('dragging'); setTimeout(() => { DND.dragged = false; }, 0);
-  const abort = s.cancel || (e && e.type === 'pointercancel') || s.bad;
-  const it = s.it, g = it.grp, finish = () => {
+  const abort = s.cancel || (e && e.type === 'pointercancel') || s.bad, it = s.it, g = it.grp;
+  const done = () => {
+    if (s.mk) { L3.scene.remove(s.mk); s.mk.geometry.dispose(); s.mk.material.dispose(); s.mk = null; }
+    g.scale.set(1, 1, 1);
     if (!abort) { S.shelves.forEach(sh => { sh.ids = sh.ids.filter(id => id !== s.id); }); S.shelves[s.si].ids.splice(s.idx, 0, s.id); persist(); }
     drawLibrary(); const f = $('.lb-sp[data-id="' + s.id + '"]'); if (f && !abort) f.focus({ preventScroll: true });
   };
-  if (abort || !s.slot || !L3.rects[s.slot.si]) { finish(); return; }
-  const r = L3.rects[s.slot.si], from = g.position.clone(), to = new THREE.Vector3(r.x + s.slot.x, -r.y + s.slot.y, it.bz), rz = g.rotation.z;
-  l3Anim(0.16, u => { const v = 1 - Math.pow(1 - u, 3); g.position.lerpVectors(from, to, v); g.rotation.z = rz * (1 - v); g.rotation.x = 0.1 * (1 - v); }, finish);
+  if (s.mk) s.mk.visible = false;
+  if (abort) { s.si = s.si0; s.idx = s.idx0; s.bad = false; }   // mégse: a könyv visszatér az eredeti helyére, a szomszédok kiegyenesednek
+  s.nudge = false; l3Preview(s);   // az új (vagy mégse esetén az eredeti) elrendezés, dőlés nélkül
+  if (!s.slot || !L3.rects[s.slot.si]) { done(); return; }
+  const r = L3.rects[s.slot.si], from = g.position.clone(), to = new THREE.Vector3(r.x + s.slot.x, -r.y + s.slot.y, it.bz), rz = g.rotation.z, sc0 = g.scale.x;
+  l3Anim(0.2, u => { const v = 1 - Math.pow(1 - u, 3); g.position.lerpVectors(from, to, v); g.rotation.z = rz * (1 - v); g.rotation.x = 0.1 * (1 - v); g.scale.setScalar(sc0 + (1 - sc0) * v); }, done);
 }
 
 /* ---------- animáció-segédek: könnyítések + egymás után futó lépések (tween-sor) ---------- */
@@ -7433,7 +7497,7 @@ function renderHelp() {
         h('p', null, 'A Könyv téma a saját könyvlistádról sorsol. A műfaj, hangulat és hossz kockák szűkítik a találatokat; ha nincs pontos egyezés, a legközelebbit adja, és jelzi.'),
         h('ul', null,
           h('li', null, h('b', null, 'Könyvtár fül'), ': valódi polcokon álló gerincek. Ha az egeret ráviszed egy könyvre, kissé megbillen; kattintásra megnyílik: itt állíthatod a státuszát, színét, stílusát, magasságát és vastagságát. A dobásból kiválasztott könyv kiemelve áll a polcon.'),
-          h('li', null, h('b', null, 'Átrendezés'), ': húzd a könyveket másik helyre vagy másik polcra (telefonon is). Billentyűvel ', kbd('Shift'), ' + nyilak. A polcok átnevezhetők, hozzáadhatók, törölhetők, a ', h('b', null, 'Rendezés…'), ' gomb cím, szerző, szín, vastagság, műfaj vagy státusz szerint sorba rakja őket.'),
+          h('li', null, h('b', null, 'Könyv áthelyezése'), ': tartsd lenyomva a könyvet (kb. fél másodpercig; érintésnél is) – felemelkedik, és húzhatod másik helyre vagy polcra. A szomszédok félrehúzódnak és a rés felé dőlnek, elengedéskor a helyére ül; ', kbd('Esc'), ' = mégsem. Az ', h('b', null, 'Átrendezés'), ' gombbal várakozás nélkül húzhatsz. Billentyűvel ', kbd('Shift'), ' + nyilak. A polcok átnevezhetők, hozzáadhatók, törölhetők, a ', h('b', null, 'Rendezés…'), ' gomb cím, szerző, szín, vastagság, műfaj vagy státusz szerint sorba rakja őket.'),
           h('li', null, h('b', null, 'Díszek'), ': a polcon kis kiegészítők élnek (bármennyit kitehetsz, pl. mind a három üvegablak-lámpát). Kattints rájuk: az olvasó fehér szellem megijed, kezével eltakarja a szemét, vagy a könyvét olvasva fürkészi a sorokat; a gyertyás lámpást elfújhatod és újra meggyújthatod; az üvegablak-lámpák alján kapcsolod a fényt, az üvegre kattintva pedig életre kel a jelenet; az alvó macskát felébresztheted, megsimogathatod – háromszor már morcos; a bagoly körülnéz, huhog, megrémül; a pozsgás kinyílik, és katicabogár mászik rajta; a book-nook egy berendezett mini szoba: a lámpáját kapcsolhatod, a szobára kattintva (3D nézetben) felnagyul a kis világ, és bele lehet nézni – a kandalló, az ablak, a cica, a földgömb, a növény, a fotel és az óra is megkattintható (Esc: vissza a polcra); 2D nézetben éjszakai sikátor, kinyíló ajtóval. A ', h('b', null, 'Díszek'), ' gombbal újabbakat tehetsz a polcra; átrendezés módban a helyükre húzhatod, rákattintva eltávolíthatod őket. Billentyűvel is játszhatók (', kbd('Enter'), '). Kímélő módban a szem nem követi az egeret.'),
           h('li', null, h('b', null, '3D könyvtár'), ': a polcok, a könyvek és a díszek valódi 3D-ben látszanak fénnyel és árnyékkal; a könyvekre vigyed az egeret (kihajolnak a polcból), kattints (megnyílik), átrendezés módban húzd őket. A könyvek mintája, színe, díszítése és gerince a könyv szerkesztésénél (Szerkesztés / Kinézet) tetszés szerint állítható. Díszből bármennyit kitehetsz. Ha a gép lassú, az oldal először csendben visszavesz a részletességből, aztán a díszeket lapos képre cseréli, végül felajánlja a 2D nézetet; a díszek 3D-jét a Beállításokban ki is kapcsolhatod. A Könyvtár fejlécében a ', h('b', null, '2D nézet'), ' / ', h('b', null, '3D nézet'), ' gombbal és a Beállításokban is válthatsz.'),
           h('li', null, h('b', null, 'Szerkesztés fül'), ': a teljes lista keresővel, szűrőkkel, tömeges kezeléssel.'),

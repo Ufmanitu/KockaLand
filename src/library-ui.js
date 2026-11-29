@@ -93,33 +93,47 @@ function libKey(e) {
   }
 }
 
-/* ---------- húzás (egér + érintés; csak „Átrendezés” módban) ---------- */
+/* ---------- húzás (egér + érintés): v19 – hosszú nyomásra bármikor, „Átrendezés” módban azonnal ---------- */
 const DND = { s: null, dragged: false };
+const DND_LP = 340;   // a felemeléshez szükséges nyomva tartás (ms)
+document.addEventListener('touchmove', e => { if (DND.s && DND.s.on && e.cancelable) e.preventDefault(); }, { passive: false });   // húzás közben az érintés nem görgeti az oldalt
+document.addEventListener('contextmenu', e => { if (DND.s && e.target.closest && e.target.closest('.lb')) e.preventDefault(); });
 function dndStart(e) {
-  if (!SH.edit || e.button !== 0 || DND.s) return;
+  if (e.button !== 0 || DND.s) return;
   const sp = e.target.closest && e.target.closest('.lb-sp'); if (!sp) return;
-  DND.s = { id: sp.dataset.id, sp: sp, slot: sp.parentNode, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, gap: null, ghost: null, raf: 0, last: '' };
+  const s = DND.s = { id: sp.dataset.id, sp: sp, slot: sp.parentNode, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, gap: null, ghost: null, raf: 0, last: '', touch: e.pointerType === 'touch', lp: 0 };
+  s.lp = setTimeout(() => { if (DND.s === s && !s.on) dndBegin(); }, DND_LP);
+  if (s.slot && s.slot.classList) s.slot.classList.add('lb-press');   // „megfogtad”: a könyv kijjebb jön
   window.addEventListener('pointermove', dndMove);
   window.addEventListener('pointerup', dndEnd);
   window.addEventListener('pointercancel', dndEnd);
   window.addEventListener('keydown', dndKey, true);
 }
+function dndOff() {
+  window.removeEventListener('pointermove', dndMove); window.removeEventListener('pointerup', dndEnd); window.removeEventListener('pointercancel', dndEnd); window.removeEventListener('keydown', dndKey, true);
+}
 function dndMove(e) {
   const s = DND.s; if (!s) return;
   s.x = e.clientX; s.y = e.clientY;
   if (s.on) { e.preventDefault(); return; }
-  if (Math.hypot(s.x - s.x0, s.y - s.y0) < 6) return;
+  if (Math.hypot(s.x - s.x0, s.y - s.y0) < (s.touch ? 9 : 6)) return;
+  if (SH.edit) { dndBegin(); return; }   // „Átrendezés” módban nem kell várni
+  clearTimeout(s.lp); if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press'); dndOff(); DND.s = null;   // a nyomva tartás előtt elmozdult: nem húzás (görgetés)
+}
+function dndBegin() {
+  const s = DND.s; if (!s || s.on) return; clearTimeout(s.lp);
   s.on = true; DND.dragged = true;
   const r = s.slot.getBoundingClientRect(), br = s.sp.getBoundingClientRect();
-  s.w = r.width; s.hh = br.height;
+  s.w = r.width; s.hh = br.height; s.bw = br.width;
   const css = s.slot.getAttribute('style') || '';
   s.ghost = h('div', { class: 'lb-ghost', style: { width: br.width + 'px', height: br.height + 'px' } }, s.sp.cloneNode(true));
   s.ghost.style.cssText += ';' + css;
   document.body.appendChild(s.ghost);
   s.gap = h('div', { class: 'lb-slot lb-gap' }); s.gap.style.cssText = css; s.gap.style.width = r.width + 'px';
   s.slot.parentNode.insertBefore(s.gap, s.slot);
-  s.slot.classList.add('lb-src');
+  s.slot.classList.remove('lb-press'); s.slot.classList.add('lb-src');
   document.documentElement.classList.add('dragging');
+  try { if (navigator.vibrate && s.touch) navigator.vibrate(14); } catch (e) { }
   s.raf = requestAnimationFrame(dndTick);
 }
 function dndTick() {
@@ -130,6 +144,18 @@ function dndTick() {
   const key = s.x + ',' + s.y + ',' + window.scrollY;
   if (key !== s.last) { s.last = key; dndTarget(s); }
   s.raf = requestAnimationFrame(dndTick);
+}
+/* a rés beszúrása: a szomszédok finoman odacsúsznak (FLIP: csak transform) */
+function dndFlip(s, move) {
+  const rows = $$('.lb-row'), before = new Map();
+  rows.forEach(r => Array.from(r.children).forEach(c => { if (c.classList.contains('lb-slot') && c !== s.gap && c !== s.slot) before.set(c, c.getBoundingClientRect()); }));
+  move();
+  const moved = [];
+  before.forEach((r0, c) => { const r1 = c.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; if (Math.abs(dx) + Math.abs(dy) > 1) { c.style.transition = 'none'; c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; moved.push(c); } });
+  if (!moved.length) return;
+  moved[0].getBoundingClientRect();
+  moved.forEach(c => { c.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)'; c.style.transform = ''; });
+  setTimeout(() => moved.forEach(c => { c.style.transition = ''; }), 260);
 }
 function dndTarget(s) {
   const el = document.elementFromPoint(s.x, s.y); if (!el || (el.closest && el.closest('.lb-gap'))) return;
@@ -152,27 +178,33 @@ function dndTarget(s) {
   if (ref === s.gap) return;
   if (s.gap.parentNode === row && s.gap.nextElementSibling === ref) return;
   const empty = row.querySelector('.lb-empty'); if (empty) empty.style.display = 'none';
-  row.insertBefore(s.gap, ref);
+  dndFlip(s, () => row.insertBefore(s.gap, ref));
 }
 function dndKey(e) { if (e.key === 'Escape' && DND.s && DND.s.on) { e.preventDefault(); e.stopPropagation(); DND.s.cancel = true; dndEnd(e); } }
 function dndEnd(e) {
-  const s = DND.s; DND.s = null;
-  window.removeEventListener('pointermove', dndMove);
-  window.removeEventListener('pointerup', dndEnd);
-  window.removeEventListener('pointercancel', dndEnd);
-  window.removeEventListener('keydown', dndKey, true);
+  const s = DND.s; DND.s = null; dndOff();
   if (!s) return;
-  cancelAnimationFrame(s.raf);
+  clearTimeout(s.lp); cancelAnimationFrame(s.raf);
+  if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press');
   if (!s.on) return;
   document.documentElement.classList.remove('dragging');
-  if (s.ghost) s.ghost.remove();
-  setTimeout(() => { DND.dragged = false; }, 0);
   const abort = s.cancel || (e && e.type === 'pointercancel');
-  if (!abort) {
-    const rows = $$('.lb-row'), lists = rows.map(r => Array.from(r.children).map(c => c === s.gap ? s.id : c === s.slot ? null : c.dataset && c.dataset.id).filter(Boolean));
-    const total = lists.reduce((n, a) => n + a.length, 0);
-    if (rows.length === S.shelves.length && total === S.books.length + (S.decor || []).length) { lists.forEach((a, i) => { S.shelves[i].ids = a; }); persist(); }
+  const finish = () => {
+    if (s.ghost) s.ghost.remove();
+    setTimeout(() => { DND.dragged = false; }, 0);
+    if (!abort) {
+      const rows = $$('.lb-row'), lists = rows.map(r => Array.from(r.children).map(c => c === s.gap ? s.id : c === s.slot ? null : c.dataset && c.dataset.id).filter(Boolean));
+      const total = lists.reduce((n, a) => n + a.length, 0);
+      if (rows.length === S.shelves.length && total === S.books.length + (S.decor || []).length) { lists.forEach((a, i) => { S.shelves[i].ids = a; }); persist(); }
+    }
+    drawLibrary();
+    const f = $('.lb-sp[data-id="' + s.id + '"]'); if (f && !abort) f.focus({ preventScroll: true });
+  };
+  if (!abort && s.ghost && s.gap && s.gap.isConnected && motionOK()) {   // a könyv a résbe „ül”
+    const gr = s.gap.getBoundingClientRect();
+    s.ghost.style.transition = 'transform .16s cubic-bezier(.2,.8,.2,1)';
+    s.ghost.style.transform = 'translate(' + Math.round(gr.left + (gr.width - s.bw) / 2) + 'px,' + Math.round(gr.bottom - 14 - s.hh) + 'px) rotate(0deg)';
+    DND.dragged = true; setTimeout(finish, 170); return;
   }
-  drawLibrary();
-  const f = $('.lb-sp[data-id="' + s.id + '"]'); if (f && !abort) f.focus({ preventScroll: true });
+  finish();
 }

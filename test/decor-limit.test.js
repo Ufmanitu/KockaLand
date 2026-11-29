@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|ERR_BLOCKED|Failed to load resource/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     await page.route(/cdn\.jsdelivr\.net\/npm\/three@0\.128\.0\/build\/three\.min\.js/, r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(__dirname, 'vendor/three.min.js')) }));
-    await page.addInitScript(init => { if (init.weak != null) window.__L3_WEAK = init.weak; try { if (window.name !== 'dl-seeded') { window.name = 'dl-seeded'; localStorage.setItem('kockazzunk.v1', JSON.stringify({ v: 1, themes: [], settings: { seen: true, tourDone: true, view3d: !!init.v3 } })); } } catch (e) { } }, init);
+    await page.addInitScript(init => { if (init.weak != null) window.__L3_WEAK = init.weak; try { if (!localStorage.getItem('kockazzunk.v1')) { localStorage.setItem('kockazzunk.v1', JSON.stringify(init.save || { v: 1, themes: [], settings: { seen: true, tourDone: true, view3d: !!init.v3 } })); } } catch (e) { } }, init);
     return { page, errs };
   };
   const url = 'file://' + path.resolve('dist/index.html') + '#polc';
@@ -19,26 +19,25 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(ready); await page.waitForTimeout(700);
   ok(await page.evaluate(() => typeof MAX_DECOR === 'undefined' && typeof decorLeft === 'undefined' && typeof trimDecor === 'undefined' && S.decor.length === 0), 'induláskor nincs dísz, és nincs darabszám-korlát (MAX_DECOR, decorLeft, trimDecor nincs)');
 
+  await page.context().close();
+  // a „mentéseket” az init-script adja a dokumentum indulásakor (nincs írás+újratöltés közti localStorage-verseny)
+  const base = decors => ({ v: 1, themes: [{ id: 'randi', name: 'Randi', emoji: '🎲', color: '#9a2f46', dice: [] }], books: [], shelves: [{ id: 's1', name: 'Polc', ids: decors.map(d => d.id) }, { id: 's2', name: 'Polc 2', ids: [] }], decor: decors, settings: { seen: true, tourDone: true, view3d: false, libV: 99, palV: 99 }, ui: { themeId: 'randi', view: 'polc' }, history: [], rolls: {} });
+  const mkD = types => types.map((t, i) => ({ id: 'd_t' + i, type: t }));
   // régi mentés (decor12 jelző nélkül) 3 díszszel: egyszer mindet levesszük, a jelző beáll (a v12 törlés megmaradt)
-  await page.evaluate(() => {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY)); raw.decor = raw.decor || []; delete raw.settings.decor12;
-    ['macska', 'bagoly', 'noveny'].forEach((t, i) => { const d = newDecor(t); raw.decor.push(d); raw.shelves[i % raw.shelves.length].ids.push(d.id); });
-    localStorage.setItem(STORE_KEY, JSON.stringify(raw)); S = null;
-  });
-  await page.reload({ waitUntil: 'domcontentloaded' });
+  const legacy3 = base(mkD(['macska', 'bagoly', 'noveny']));
+  ({ page, errs } = await mk(1280, 1000, { v3: false, save: legacy3 }));
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
   const toastP = page.waitForFunction(() => Array.from(document.querySelectorAll('.toast')).some(t => /lekerültek/.test(t.textContent) && /bármennyit/.test(t.textContent)), null, { timeout: 15000, polling: 'raf' }).then(() => true, () => false);   // a toast 2,6 s-ig él → már a betöltéstől figyeljük
   await page.waitForFunction(ready); await page.waitForTimeout(1200);
   const w1 = await page.evaluate(() => ({ n: S.decor.length, onShelves: S.shelves.reduce((a, s) => a + s.ids.filter(isDecorId).length, 0), flag: !!S.settings.decor12, saved: JSON.parse(localStorage.getItem(STORE_KEY)).decor.length }));
   ok(w1.n === 0 && w1.onShelves === 0 && w1.flag && w1.saved === 0, 'v12 egyszeri törlés: ' + JSON.stringify(w1));
   ok(await toastP, 'üzenet a levett díszekről („bármennyit felrakhatsz”)');
+  await page.context().close();
 
   // a jelző után 8 dísz a mentésben → betöltéskor mind marad, árva id nincs, nincs levágás-üzenet
-  await page.evaluate(() => {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY)); raw.settings.decor12 = true; raw.decor = [];
-    ['macska', 'bagoly', 'noveny', 'szellem', 'lampas', 'uveg-var', 'uveg-rozsa', 'uveg-kard'].forEach((t, i) => { const d = newDecor(t); raw.decor.push(d); raw.shelves[i % raw.shelves.length].ids.push(d.id); });
-    localStorage.setItem(STORE_KEY, JSON.stringify(raw)); S = null;
-  });
-  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(ready); await page.waitForTimeout(1200);
+  const save8 = base(mkD(['macska', 'bagoly', 'noveny', 'szellem', 'lampas', 'uveg-var', 'uveg-rozsa', 'uveg-kard'])); save8.settings.decor12 = true;
+  ({ page, errs } = await mk(1280, 1000, { v3: false, save: save8 }));
+  await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(ready); await page.waitForTimeout(1200);
   const tr = await page.evaluate(() => ({ n: S.decor.length, onShelves: S.shelves.reduce((a, s) => a + s.ids.filter(isDecorId).length, 0), orphan: S.shelves.some(s => s.ids.some(id => isDecorId(id) && !decorById(id))), toast: Array.from(document.querySelectorAll('.toast')).some(t => /Egyszerre csak/.test(t.textContent)) }));
   ok(tr.n === 8 && tr.onShelves === 8 && !tr.orphan && !tr.toast, 'betöltéskor mind a 8 dísz marad: ' + JSON.stringify(tr));
   ok((await page.$$('.lb-deco')).length === 8, 'mind a 8 dísz megjelenik a polcokon');
