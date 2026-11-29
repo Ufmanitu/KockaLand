@@ -54,8 +54,9 @@ function defaultShelves(books) {
 function syncShelves() {
   if (!S) return;
   const firstTime = !Array.isArray(S.decor);
-  S.decor = dragonMigrate(Array.isArray(S.decor) ? S.decor : []).filter(d => d && typeof d.id === 'string' && DECOR[d.type]);
-  let wiped = 0; if (!S.settings.decor12) { wiped = S.decor.length; S.decor = []; S.settings.decor12 = true; }   // v12: a díszek újrakezdése — mindent levesz egyszer, utána egyszerre csak egy lehet kint
+  const all0 = Array.isArray(S.decor) ? S.decor : [], dragons = all0.filter(d => d && /^(sarkany-fekvo|kis-sarkany|sarkany-fej|sarkany-farok)$/.test(d.type)).length;   // v18: a sárkányok kikerültek (a mentésből is eltűnnek)
+  S.decor = all0.filter(d => d && typeof d.id === 'string' && DECOR[d.type]);
+  let wiped = 0; if (!S.settings.decor12) { wiped = S.decor.length; S.decor = []; S.settings.decor12 = true; }   // v12: a díszek újrakezdése (egyszeri)
   const have = new Set(S.books.map(b => b.id).concat(S.decor.map(d => d.id))), seen = new Set();
   S.shelves = (Array.isArray(S.shelves) ? S.shelves : []).filter(s => s && Array.isArray(s.ids));
   S.shelves.forEach(s => {
@@ -67,8 +68,8 @@ function syncShelves() {
   else if (missing.length) { const last = S.shelves[S.shelves.length - 1]; missing.forEach(id => last.ids.push(id)); }
   if (firstTime && !S.decor.length && window.__STARTER) { const st = starterDecor(); S.decor = st.decor; placeDecor(st.place, 0); }   // (csak a tesztek kérnek kezdő díszeket; az oldal díszek nélkül indul)
   if (S.adopted) { const n = S.adopted; S.adopted = 0; persist(); setTimeout(() => toast('Felkerült a valódi könyvespolc: ' + n + ' könyv, a fotók szerinti polcokkal. A régi példakönyvek lecserélődtek.'), 900); }
-  if (wiped) { persist(); setTimeout(() => toast('A díszek lekerültek a polcról. A Díszek gombbal akár ' + MAX_DECOR + '-at is felrakhatsz.'), 700); }
-  const cut = trimDecor(); if (cut > 0) { persist(); setTimeout(() => toast('Egyszerre csak ' + MAX_DECOR + ' dísz lehet kint, a többi lekerült a polcról. A Díszek gombbal bármikor cserélhetsz.'), 600); }
+  if (wiped) { persist(); setTimeout(() => toast('A díszek lekerültek a polcról. A Díszek gombbal bármennyit felrakhatsz.'), 700); }
+  else if (dragons && !S.settings.dragonsGone) { S.settings.dragonsGone = true; persist(); setTimeout(() => toast('A sárkány díszek lekerültek a polcról. A Díszek gombbal más díszeket rakhatsz fel – bármennyit.'), 800); }
 }
 const shelfOf = id => S.shelves.find(s => s.ids.indexOf(id) >= 0);
 const bookById = id => S.books.find(b => b.id === id);

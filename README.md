@@ -6,7 +6,7 @@ https://ufmanitu.github.io/KockaLand/
 
 ## Fejlesztés
 
-Egyoldalas HTML-játék (vanilla JS/CSS, magyar felület): témás kockadobó sorsoló, szerkeszthető Könyvtár valódi 3D polcokkal és animált díszekkel (Three.js): fekvő és repülő sárkány, ráközelíthető book nook mini szoba, macska, bagoly, lámpák.
+Egyoldalas HTML-játék (vanilla JS/CSS, magyar felület): témás kockadobó sorsoló, szerkeszthető Könyvtár valódi 3D polcokkal és animált díszekkel (Three.js): ráközelíthető book nook mini szoba, olvasó szellem, macska, bagoly, pozsgás, lámpák és üvegablak-lámpák (bármennyi kirakható).
 
 - Forrás: `src/`, építés: `node build.js` → `dist/index.html` (Artifact-hoz) és `dist/standalone.html` (önálló oldal).
 - Az aktuális fejlesztői build: `latest/index.html` (a gyökér `index.html` a GitHub Pages oldal – kiadáskor a `dist/standalone.html`-lel azonos; `cp latest/index.html index.html`).

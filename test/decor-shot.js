@@ -3,7 +3,7 @@
 // A díszek a 0. polc elején sorakoznak; a "típus" a DECOR id (pl. szellem), az állapot a CSS osztály (pl. is-startle). off@típus = Kikapcsolt (is-off).
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
-  const out = process.argv[2] || '/tmp/ds', sets = (process.argv[3] || 'sarkany').split(','), states = process.argv.slice(4);
+  const out = process.argv[2] || '/tmp/ds', sets = (process.argv[3] || 'szellem').split(','), states = process.argv.slice(4);
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 3, colorScheme: process.env.DARK ? 'dark' : 'light' });
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|ERR_BLOCKED/.test(m.text())) errs.push(m.text()); });

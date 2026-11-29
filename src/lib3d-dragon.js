@@ -1,5 +1,4 @@
-/* ===== 3D díszek: közös segédek a sárkányokhoz és másokhoz (gyorsítótárazott geometria, összefésülés, kúp, részecskék) =====
-   A sárkányok maguk: lib3d-dragons2.js (fekvő sárkány a könyvhalmon + repülő, tüzet okádó sárkány). */
+/* ===== 3D díszek: közös segédek (gyorsítótárazott geometria, összefésülés, kúp, részecskék, színkeverés). v18: a sárkányok kikerültek, a segédeket más díszek használják. ===== */
 'use strict';
 
 const drMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];

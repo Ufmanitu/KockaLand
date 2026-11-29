@@ -20,34 +20,24 @@ const { chromium } = require('playwright'); const path = require('path');
   const triple = async (page, sel, fx, fy, states) => {
     for (let i = 0; i < states.length; i++) { await clickAt(page, sel, fx, fy); await page.waitForTimeout(110); ok(await has(page, sel, states[i]), sel.slice(4) + ': ' + (i + 1) + '. kattintás → ' + states[i]); }
   };
-  const NEW = ['kis-sarkany', 'macska', 'bagoly', 'noveny', 'book-nook'];
+  const NEW = ['macska', 'bagoly', 'noveny', 'book-nook'];
 
   let { page, errs } = await mk(1280, 1000);
   await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(800);
   const nSets = await page.evaluate(() => DECOR_SETS.length);
-  ok(nSets >= 10, 'katalógus: ' + nSets + ' halmaz');
+  ok(nSets >= 9, 'katalógus: ' + nSets + ' halmaz (v18: sárkányok nélkül)');
+  ok(await page.evaluate(() => !DECOR_SETS.some(x => /sarkany/.test(x.id)) && !Object.keys(DECOR).some(k => /sarkany/.test(k)) && !Object.keys(DECOR3).some(k => /sarkany/.test(k))), 'nincs sárkány a katalógusban és a 3D-regiszterben');
   await page.click('button:has-text("Díszek")'); await page.waitForTimeout(300);
   ok((await page.$$('.dc-modal .dc-card')).length === nSets, 'a Díszek ablak minden halmazt mutat');
   await page.evaluate(() => document.querySelector('.dc-modal .dc-list').scrollTo(0, 99999)); await page.screenshot({ path: out + '-modal.png' });
   await page.click('.dc-modal .btn.primary:has-text("Kész")'); await page.waitForTimeout(300);
 
   await addAll(page, NEW); await page.waitForTimeout(400);
-  ok((await page.$$('.lb-deco')).length === 5, 'minden új dísz a polcokon (' + (await page.$$('.lb-deco')).length + ')');
+  ok((await page.$$('.lb-deco')).length === 4, 'minden új dísz a polcokon (' + (await page.$$('.lb-deco')).length + ')');
   await page.evaluate(() => clearTimeout(DecorLife.t));
   await page.screenshot({ path: out + '-shelf.png', fullPage: true });
   const nAnim = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length);
   ok(nAnim === 0, 'nyugalomban nincs futó animáció (' + nAnim + ')');
-
-  // repülő sárkány: nagyot fúj → csapkod; füstoszlopra: puffan
-  await clickAt(page, '.dc-kis-sarkany', .45, .4); await page.waitForTimeout(110);
-  ok(await has(page, '.dc-kis-sarkany', 'is-blast'), 'repülő sárkány: első kattintás is-blast (tüzet fúj)');
-  await page.waitForTimeout(1900);
-  await clickAt(page, '.dc-kis-sarkany', .45, .4); await page.waitForTimeout(110);
-  ok(await has(page, '.dc-kis-sarkany', 'is-flap'), 'repülő sárkány: második kattintás is-flap');
-  await page.waitForTimeout(1800);
-  await clickAt(page, '.dc-kis-sarkany', .83, .6); await page.waitForTimeout(110);
-  ok(await has(page, '.dc-kis-sarkany', 'is-puff'), 'repülő sárkány: a füstoszlopra kattintva is-puff');
-  await page.waitForTimeout(1700);
 
   // macska
   await triple(page, '.dc-macska', .5, .5, ['is-wake', 'is-purr', 'is-grump']);

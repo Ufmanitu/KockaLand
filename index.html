@@ -628,52 +628,6 @@ input[type=checkbox], input[type=radio] { accent-color: var(--tc); width: 18px; 
 .lb-deco .d-smoke circle, .lb-deco .d-sparks circle, .lb-deco .d-hearts path { transform-box: fill-box; transform-origin: center; }
 
 
-/* --- fekvő sárkány (2D tartalék): nyugalmi állapot + játékok (pislogás, bökés, düh, simogatás) --- */
-.dl-svg .d-head { transform-origin: 72px 14px; }
-.dl-svg .d-jaw { transform-origin: 63px 12px; }
-.dl-svg .d-brow { transform-origin: 57px -1px; }
-.dl-svg .d-lid { transform: translateY(-20px); }
-.dl-svg .d-look { transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform .16s ease-out; }
-.dl-svg .d-wing { transform-origin: 98px 31px; }
-.dl-svg .d-smoke circle { fill: rgba(222, 226, 236, .85); opacity: 0; }
-.dl-svg .d-sparks circle { fill: #ffb347; opacity: 0; }
-.dl-svg .d-hearts path { fill: #ff7d96; opacity: 0; }
-.dl-svg .sm1 { --dx: -12px; --dy: -14px; } .dl-svg .sm2 { --dx: -20px; --dy: -6px; } .dl-svg .sm3 { --dx: -7px; --dy: -22px; }
-.dl-svg .sp1 { --dx: -26px; --dy: -8px; } .dl-svg .sp2 { --dx: -34px; --dy: 2px; } .dl-svg .sp3 { --dx: -20px; --dy: -16px; }
-.is-blink .dl-svg .d-lid { animation: dlBlink .26s ease-in-out; }
-.is-boop .dl-svg .d-head { animation: dlRecoil 1.2s ease-out; }
-.is-boop .dl-svg .d-brow { animation: dlFrown 2.1s ease-in-out; }
-.is-boop .dl-svg .d-lid { animation: dlLidAngry 2.1s ease-in-out; }
-.is-boop .dl-svg .d-glow { animation: dlGlow 2.1s ease-in-out; }
-.is-boop .dl-svg .d-smoke .sm1 { animation: dlPuff .95s .1s ease-out; }
-.is-boop .dl-svg .d-smoke .sm2 { animation: dlPuff 1.1s .32s ease-out; }
-.is-boop .dl-svg .d-smoke .sm3 { animation: dlPuff 1.2s .55s ease-out; }
-.is-rage .dl-svg .d-head { animation: dlShake .95s ease-in-out; }
-.is-rage .dl-svg .d-jaw { animation: dlJaw 2.6s ease-in-out; }
-.is-rage .dl-svg .d-brow { animation: dlFrown 2.6s ease-in-out; }
-.is-rage .dl-svg .d-lid { animation: dlLidAngry 2.6s ease-in-out; }
-.is-rage .dl-svg .d-glow { animation: dlGlow 2.6s ease-in-out; }
-.is-rage .dl-svg .d-wing { animation: dlWing 2.6s ease-in-out; }
-.is-rage .dl-svg .d-smoke circle { animation: dlPuff 1.3s .1s ease-out; }
-.is-rage .dl-svg .d-sparks .sp1 { animation: dlSpark 1s .12s ease-out; } .is-rage .dl-svg .d-sparks .sp2 { animation: dlSpark 1.1s .26s ease-out; } .is-rage .dl-svg .d-sparks .sp3 { animation: dlSpark .95s .4s ease-out; }
-.is-pet .dl-svg .d-head { animation: dlNuzzle 2.6s ease-in-out; }
-.is-pet .dl-svg .d-lid { animation: dlLidPet 2.6s ease-in-out; }
-.is-pet .dl-svg .d-hearts .h1 { animation: dlHeart 1.9s .15s ease-out; }
-.is-pet .dl-svg .d-hearts .h2 { animation: dlHeart 1.9s .65s ease-out; }
-@keyframes dlBlink { 50% { transform: translateY(0); } }
-@keyframes dlRecoil { 0% { transform: none; } 10% { transform: translate(-4px, 1px) rotate(-1.6deg); } 32% { transform: translate(-1px, 0) rotate(-.4deg); } 100% { transform: none; } }
-@keyframes dlFrown { 0%, 100% { transform: none; } 12%, 76% { transform: translateY(2px) rotate(8deg) scaleY(1.15); } }
-@keyframes dlLidAngry { 0%, 100% { transform: translateY(-20px); } 12%, 76% { transform: translateY(-3px) rotate(14deg); } }
-@keyframes dlGlow { 0%, 100% { opacity: 0; } 20%, 70% { opacity: .6; } }
-@keyframes dlShake { 0%, 100% { transform: none; } 10% { transform: translate(-4px, 1px) rotate(-3deg); } 24% { transform: translate(2px, 0) rotate(2deg); } 38% { transform: translate(-3px, 1px) rotate(-2.5deg); } 52% { transform: translate(1.5px, 0) rotate(1.2deg); } 70% { transform: translate(-.5px, 0); } }
-@keyframes dlJaw { 0%, 100% { transform: none; } 10%, 74% { transform: rotate(-16deg); } }
-@keyframes dlWing { 0%, 100% { transform: none; } 14%, 70% { transform: translateY(-6px) rotate(-8deg) scale(1.1); } }
-@keyframes dlPuff { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 16% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(3.4); } }
-@keyframes dlSpark { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
-@keyframes dlNuzzle { 0%, 100% { transform: none; } 20%, 78% { transform: translate(1px, 2px) rotate(2.4deg); } }
-@keyframes dlLidPet { 0%, 100% { transform: translateY(-20px); } 24%, 76% { transform: translateY(0); } }
-@keyframes dlHeart { 0% { opacity: 0; transform: translateY(8px) scale(.4); } 20% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-22px) scale(1.15); } }
-
 /* --- díszek ablaka --- */
 .dc-list { display: flex; flex-direction: column; gap: 12px; }
 .dc-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; }
@@ -833,39 +787,6 @@ input[type=checkbox], input[type=radio] { accent-color: var(--tc); width: 18px; 
 @keyframes glFlame { 0%, 100% { opacity: 0; transform: scale(.7); } 20% { opacity: 1; transform: scale(1.18, 1.3); } 40% { opacity: .75; transform: scale(.95, .9); } 60% { opacity: 1; transform: scale(1.08, 1.16); } 80% { opacity: .85; transform: scale(1, 1.02); } }
 @keyframes glEmber { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
 
-/* --- repülő sárkány + füstoszlop (2D kép; a rétegek a rajz csoportjai) --- */
-.fd-svg .fd-wingF { transform-box: view-box; transform-origin: 82.5px 94.5px; }
-.fd-svg .fd-wingB { transform-box: view-box; transform-origin: 82.5px 94.5px; }
-.fd-svg .d-flame { transform-box: view-box; transform-origin: 157px 95px; }
-.fd-svg .d-pillar { transform-box: view-box; transform-origin: 215px 188px; }
-.fd-svg .d-jaw { transform-origin: 0px 8px; }
-.fd-svg .d-body { transform-box: view-box; transform-origin: 92px 100px; }
-.fd-svg .d-wisp { transform-box: view-box; }
-.fd-svg .d-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
-.fd-svg .d-look { transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform .16s ease-out; }
-.fd-svg .d-puffs circle { fill: #d9d4cc; stroke: rgba(110, 104, 96, .6); stroke-width: .8; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.fd-svg .pf1 { --dx: -4px; --dy: -26px; } .fd-svg .pf2 { --dx: 12px; --dy: -30px; } .fd-svg .pf3 { --dx: -14px; --dy: -18px; }
-.is-blink .fd-svg .d-lid { animation: ghBlink .3s ease-in-out; }
-.is-blast .fd-svg .d-flame { animation: fdFlame 1.7s ease-in-out; }
-.is-blast .fd-svg .d-body, .is-blast .fd-svg .fd-wingF, .is-blast .fd-svg .fd-wingB { animation: fdShake 1.7s ease-in-out; }
-.is-blast .fd-svg .d-pillar { animation: fdSwell 1.7s ease-in-out; }
-.is-blast .fd-svg .d-jaw { animation: fdJaw 1.7s ease-in-out; }
-.is-blast .fd-svg .d-puffs circle { animation: fdPuff 1.2s .3s ease-out; }
-.is-blast .fd-svg .pf2 { animation-delay: .45s; } .is-blast .fd-svg .pf3 { animation-delay: .6s; }
-.is-flap .fd-svg .fd-wingF { animation: fdFlap 1.6s ease-in-out; }
-.is-flap .fd-svg .fd-wingB { animation: fdFlap 1.6s .06s ease-in-out; }
-.is-flap .fd-svg .d-body { animation: fdBob 1.6s ease-in-out; }
-.is-puff .fd-svg .d-pillar { animation: fdSquash 1.5s ease-in-out; }
-.is-puff .fd-svg .d-puffs circle { animation: fdPuff 1.2s ease-out; }
-.is-puff .fd-svg .pf2 { animation-delay: .15s; } .is-puff .fd-svg .pf3 { animation-delay: .3s; }
-@keyframes fdFlame { 0%, 100% { transform: none; } 12%, 62% { transform: scale(1.6, 1.35); } 24% { transform: scale(1.45, 1.5); } 40% { transform: scale(1.7, 1.25); } }
-@keyframes fdShake { 0%, 100% { transform: none; } 10% { transform: translate(-1.5px, 1px) rotate(-3deg); } 22% { transform: translate(1px, 0) rotate(2deg); } 36% { transform: translate(-1px, .5px) rotate(-2deg); } 52% { transform: translate(.5px, 0); } }
-@keyframes fdSwell { 0%, 100% { transform: none; } 20%, 60% { transform: scale(1.18, 1.12); } }
-@keyframes fdFlap { 0%, 100% { transform: none; } 15% { transform: rotate(24deg); } 35% { transform: rotate(-10deg); } 55% { transform: rotate(22deg); } 75% { transform: rotate(-6deg); } }
-@keyframes fdJaw { 0%, 100% { transform: none; } 14%, 62% { transform: rotate(17deg); } }
-@keyframes fdBob { 0%, 100% { transform: none; } 15%, 55% { transform: translateY(-2px); } 35%, 75% { transform: translateY(1px); } }
-@keyframes fdSquash { 0%, 100% { transform: none; } 15% { transform: scale(1.1, .92); } 30% { transform: scale(.94, 1.07); } 50% { transform: scale(1.05, .97); } 70% { transform: none; } }
-@keyframes fdPuff { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 20% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.4); } }
 @keyframes bbZ { 0% { opacity: 0; transform: translate(-4px, 6px) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -12px) scale(1.15); } }
 
 /* --- alvó macska --- */
@@ -4179,8 +4100,9 @@ function defaultShelves(books) {
 function syncShelves() {
   if (!S) return;
   const firstTime = !Array.isArray(S.decor);
-  S.decor = dragonMigrate(Array.isArray(S.decor) ? S.decor : []).filter(d => d && typeof d.id === 'string' && DECOR[d.type]);
-  let wiped = 0; if (!S.settings.decor12) { wiped = S.decor.length; S.decor = []; S.settings.decor12 = true; }   // v12: a díszek újrakezdése — mindent levesz egyszer, utána egyszerre csak egy lehet kint
+  const all0 = Array.isArray(S.decor) ? S.decor : [], dragons = all0.filter(d => d && /^(sarkany-fekvo|kis-sarkany|sarkany-fej|sarkany-farok)$/.test(d.type)).length;   // v18: a sárkányok kikerültek (a mentésből is eltűnnek)
+  S.decor = all0.filter(d => d && typeof d.id === 'string' && DECOR[d.type]);
+  let wiped = 0; if (!S.settings.decor12) { wiped = S.decor.length; S.decor = []; S.settings.decor12 = true; }   // v12: a díszek újrakezdése (egyszeri)
   const have = new Set(S.books.map(b => b.id).concat(S.decor.map(d => d.id))), seen = new Set();
   S.shelves = (Array.isArray(S.shelves) ? S.shelves : []).filter(s => s && Array.isArray(s.ids));
   S.shelves.forEach(s => {
@@ -4192,8 +4114,8 @@ function syncShelves() {
   else if (missing.length) { const last = S.shelves[S.shelves.length - 1]; missing.forEach(id => last.ids.push(id)); }
   if (firstTime && !S.decor.length && window.__STARTER) { const st = starterDecor(); S.decor = st.decor; placeDecor(st.place, 0); }   // (csak a tesztek kérnek kezdő díszeket; az oldal díszek nélkül indul)
   if (S.adopted) { const n = S.adopted; S.adopted = 0; persist(); setTimeout(() => toast('Felkerült a valódi könyvespolc: ' + n + ' könyv, a fotók szerinti polcokkal. A régi példakönyvek lecserélődtek.'), 900); }
-  if (wiped) { persist(); setTimeout(() => toast('A díszek lekerültek a polcról. A Díszek gombbal akár ' + MAX_DECOR + '-at is felrakhatsz.'), 700); }
-  const cut = trimDecor(); if (cut > 0) { persist(); setTimeout(() => toast('Egyszerre csak ' + MAX_DECOR + ' dísz lehet kint, a többi lekerült a polcról. A Díszek gombbal bármikor cserélhetsz.'), 600); }
+  if (wiped) { persist(); setTimeout(() => toast('A díszek lekerültek a polcról. A Díszek gombbal bármennyit felrakhatsz.'), 700); }
+  else if (dragons && !S.settings.dragonsGone) { S.settings.dragonsGone = true; persist(); setTimeout(() => toast('A sárkány díszek lekerültek a polcról. A Díszek gombbal más díszeket rakhatsz fel – bármennyit.'), 800); }
 }
 const shelfOf = id => S.shelves.find(s => s.ids.indexOf(id) >= 0);
 const bookById = id => S.books.find(b => b.id === id);
@@ -4826,19 +4748,10 @@ function decorLifeStart(root) {
 }
 
 /* ---------- modell: felvétel, törlés, kezdő díszek ---------- */
-/* a 3D polc sok díszt nem bír el (egy dísz 30–100 draw call): legfeljebb MAX_DECOR dísz lehet kint egyszerre */
-let MAX_DECOR = window.__MAX_DECOR || 3;   // egyszerre legfeljebb 3 dísz (a 3 üvegablak-lámpa együtt kitehető; a tesztek az __MAX_DECOR-rel emelik)
-const decorLeft = () => Math.max(0, MAX_DECOR - (Array.isArray(S.decor) ? S.decor.length : 0));
-function trimDecor() {   // a limit feletti díszeket levesszük (a polcok sorrendjében az első MAX_DECOR marad); visszaadja, hányat vett le
-  if (!Array.isArray(S.decor) || S.decor.length <= MAX_DECOR) return 0;
-  const order = []; S.shelves.forEach(s => s.ids.forEach(id => { if (S.decor.some(d => d.id === id)) order.push(id); }));
-  const keep = new Set(order.slice(0, MAX_DECOR)), n = S.decor.length - keep.size;
-  S.decor = S.decor.filter(d => keep.has(d.id)); S.shelves.forEach(s => { s.ids = s.ids.filter(id => keep.has(id) || !isDecorId(id)); });
-  return n;
-}
-function starterDecor() {   // kezdő díszek: fekvő sárkány az 1. polcon, a többi szétosztva (a polcok száma szerint), hogy az első látogatáskor is "lakott" legyen a könyvtár
-  const a = newDecor('sarkany-fekvo'), k = newDecor('kis-sarkany'), n = newDecor('book-nook'), o = newDecor('bagoly'), c = newDecor('macska'), p = newDecor('noveny');
-  return { decor: [a, k, n, o, c, p], place: [[a.id, 'start', 0], [k.id, 'end', 1], [n.id, 'start', 2], [o.id, 'end', 2], [c.id, 'start', 3], [p.id, 'end', 3]] };
+/* v18: a dísznek nincs darabszám-korlátja (a 3D polc elbírja; gyenge gépen a lassúság-őr ritkít / lapos díszekre vált) */
+function starterDecor() {   // kezdő díszek (csak a tesztek kérik: window.__STARTER): a polcok szerint szétosztva
+  const n = newDecor('book-nook'), o = newDecor('bagoly'), c = newDecor('macska'), p = newDecor('noveny'), g = newDecor('szellem'), l = newDecor('lampas');
+  return { decor: [n, o, c, p, g, l], place: [[n.id, 'start', 0], [o.id, 'end', 0], [g.id, 'start', 1], [l.id, 'end', 1], [c.id, 'start', 2], [p.id, 'end', 2]] };
 }
 function placeDecor(pairs, shelfIdx) {
   pairs.forEach(p => {
@@ -4846,9 +4759,8 @@ function placeDecor(pairs, shelfIdx) {
     if (p[1] === 'start') sh.ids.unshift(p[0]); else sh.ids.push(p[0]);
   });
 }
-function addDecorSet(set, shelfIdx) {   // ha a polcon már áll dísz, az újjal lecseréljük (a limitnél a régi helyére kerül)
-  syncShelves(); if (set.parts.length > MAX_DECOR) return false;
-  while (S.decor.length && S.decor.length + set.parts.length > MAX_DECOR) { const o = S.decor.shift(); S.shelves.forEach(s => { s.ids = s.ids.filter(x => x !== o.id); }); }
+function addDecorSet(set, shelfIdx) {   // a díszek hozzáadódnak (nincs csere, nincs limit)
+  syncShelves();
   const link = set.parts.length > 1 ? Engine.uid() : null, pairs = [];
   set.parts.forEach(p => { const d = newDecor(p.type, link); S.decor.push(d); pairs.push([d.id, p.at]); });
   placeDecor(pairs, shelfIdx); return true;
@@ -4874,8 +4786,8 @@ function decorModal() {
   const list = h('div', { class: 'dc-list' }, DECOR_SETS.map(set => h('div', { class: 'dc-card panel' },
     decorPreviewEl(set),
     h('div', { class: 'dc-info' }, h('h3', null, set.name), h('p', { class: 'muted small' }, set.desc), h('p', { class: 'dc-tip small' }, ic('sparkle', 13), set.tip)),
-    btn((S.decor || []).length >= MAX_DECOR ? 'Csere erre' : 'Kirakom', { icon: 'plus', kind: 'primary sm', onclick: () => { if (!addDecorSet(set, shelfIdx)) { toast('Ez a készlet nem fér ki a polcra.'); return; } persist(); m.close(); drawLibrary(); toast(set.name + ' a polcon. Kattints rá!'); } }))));
-  const m = openModal({ title: 'Díszek a polcra', wide: true, cls: 'dc-modal', body: [h('p', { class: 'muted' }, 'Egy kis kiegészítő a polcra: rákattintva megmozdul. Hozzáadás után átrendezés módban a helyére húzhatod.'), h('p', { class: 'small dc-count' }, (S.decor || []).length ? 'Most kint van (' + S.decor.length + '/' + MAX_DECOR + '): ' + S.decor.map(d => DECOR[d.type] ? DECOR[d.type].name : 'dísz').join(', ') + (S.decor.length >= MAX_DECOR ? ' — az újjal a legrégebbit cseréled le.' : '.') : 'Egyszerre legfeljebb ' + MAX_DECOR + ' dísz lehet kint, hogy az oldal gyors maradjon.'), h('div', { class: 'field dc-shelfsel' }, h('label', { for: 'dc-shelf' }, 'Melyik polcra kerüljön'), sel), list], actions: [{ label: 'Kész', kind: 'primary' }] });
+    btn('Kirakom', { icon: 'plus', kind: 'primary sm', onclick: () => { if (!addDecorSet(set, shelfIdx)) { toast('Ez a készlet nem fér ki a polcra.'); return; } persist(); m.close(); drawLibrary(); toast(set.name + ' a polcon. Kattints rá!'); } }))));
+  const m = openModal({ title: 'Díszek a polcra', wide: true, cls: 'dc-modal', body: [h('p', { class: 'muted' }, 'Egy kis kiegészítő a polcra: rákattintva megmozdul. Hozzáadás után átrendezés módban a helyére húzhatod.'), h('p', { class: 'small dc-count' }, (S.decor || []).length ? 'Most kint van (' + S.decor.length + '): ' + S.decor.map(d => DECOR[d.type] ? DECOR[d.type].name : 'dísz').join(', ') + '.' : 'Még nincs dísz a polcon – bármennyit kirakhatsz.'), h('div', { class: 'field dc-shelfsel' }, h('label', { for: 'dc-shelf' }, 'Melyik polcra kerüljön'), sel), list], actions: [{ label: 'Kész', kind: 'primary' }] });
   return m;
 }
 function decorPopup(el) {
@@ -4886,111 +4798,6 @@ function decorPopup(el) {
     actions: [{ label: 'Eltávolítás', kind: 'danger', icon: 'trash', onClick: () => { setTimeout(() => removeDecor(d.id), 0); } }, { label: 'Kész', kind: 'primary' }], onClose: () => { if ($('.lb')) drawLibrary(); }
   });
 }
-
-
-/* ===== Díszek: fekvő sárkány a könyvhalmon (saját rajz; 3D-ben lib3d-dragons2.js) =====
-   Egész sárkány (v16: antik bronz-szobor, mint a 3D-s változat), három fekvő könyv tetején szunyókál. Orrbökés: összeráncolja a szemöldökét, füstöl; háromszor egymás után: tüzet okád.
-   Máshova kattintva: dorombol (szívek). A pupilla követi az egeret, ritkán pislog, a farka megrezzen.
-   Régebbi mentésekben a sárkány-pár (sarkany-fej + sarkany-farok) volt: a migráció az első fejet fekvő sárkánnyá alakítja, a farkat eldobja (lásd dragonMigrate). */
-'use strict';
-
-function dragonMigrate(list) {   // régi sárkány-pár → egy fekvő sárkány (a szétszóródott 'farok' elveszik, ha 'fej' is van; különben is kiesik)
-  if (!Array.isArray(list)) return list;
-  const out = [];
-  list.forEach(d => {
-    if (!d || typeof d !== 'object') return;
-    if (d.type === 'sarkany-fej') { const n = Object.assign({}, d, { type: 'sarkany-fekvo' }); delete n.link; delete n.off; out.push(n); }
-    else if (d.type === 'sarkany-farok') { /* eldobjuk */ }
-    else out.push(d);
-  });
-  return out;
-}
-
-registerDecor({
-  id: 'sarkany-fekvo', name: 'Fekvő sárkány', hint: 'Bökd meg az orrát! Háromszor: tüzet okád. Ha csak megsimogatod, dorombol.', ar: 1.71, k: 0.82, look: true,
-  svg: u => {
-    const O = 'stroke="rgba(8,2,3,.8)" stroke-width="1" stroke-linejoin="round"', fx = 'fill="url(#lg' + u + ')"';
-    /* fekvő könyv: gerinc a néző felé (arany pántok + címtábla), a jobb végén a lapok */
-    const book = (x, y, w, h, c0, c1, t) => '<g><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.4" fill="' + c1 + '" ' + O + '/>' +
-      '<rect x="' + x + '" y="' + y + '" width="' + (w - 5) + '" height="' + h + '" rx="1.4" fill="' + c0 + '"/><rect x="' + x + '" y="' + y + '" width="' + (w - 5) + '" height="' + (h * 0.32) + '" rx="1.2" fill="rgba(255,235,200,.12)"/>' +
-      '<rect x="' + (x + w - 5) + '" y="' + (y + 1.2) + '" width="4.2" height="' + (h - 2.4) + '" fill="#e8dcc0"/><path d="M' + (x + w - 4) + ' ' + (y + 3) + 'h3.2M' + (x + w - 4) + ' ' + (y + h / 2) + 'h3.2M' + (x + w - 4) + ' ' + (y + h - 3) + 'h3.2" stroke="rgba(110,90,60,.5)" stroke-width=".3"/>' +
-      [0.07, 0.15, 0.78, 0.86].map(k => '<rect x="' + (x + (w - 5) * k) + '" y="' + y + '" width="1.1" height="' + h + '" fill="#d9b25a" opacity=".85"/>').join('') +
-      '<rect x="' + (x + (w - 5) * 0.28) + '" y="' + (y + h * 0.2) + '" width="' + ((w - 5) * 0.44) + '" height="' + (h * 0.6) + '" rx=".6" fill="rgba(10,4,4,.38)" stroke="#d9b25a" stroke-width=".35"/>' +
-      '<text x="' + (x + (w - 5) * 0.5) + '" y="' + (y + h * 0.63) + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="' + (h * 0.36) + '" fill="#e2c277" letter-spacing=".4">' + t + '</text></g>';
-    const spine = [[70, 11.5, 5], [76.5, 17, 5.4], [83.5, 23.2, 5.6], [91, 27.8, 5.6], [99, 30, 5.4], [107, 30.2, 5.2], [115, 29.6, 5], [123, 29.8, 5], [131, 30.8, 5], [139, 32, 4.8], [147, 33.8, 4.6], [155, 36.2, 4.4], [164, 39.4, 4.2], [173, 42, 3.8], [182, 44, 3.4], [190, 46, 3], [197, 48.6, 2.6]]
-      .map(q => 'M' + (q[0] - 2.3) + ' ' + (q[1] + 1.2) + 'L' + (q[0] + 1.3) + ' ' + (q[1] - q[2]) + 'L' + (q[0] + 2.6) + ' ' + (q[1] + 1.2) + 'Z').join('');
-    const bone = '#3a2c16', tip = '#cdbb92', claw = (x, y) => '<path d="M' + x + ' ' + (y - 1.4) + 'l-2.2 1.6l.4 1.2l2.4 -.8z" fill="#eadcc0" stroke="rgba(30,15,10,.7)" stroke-width=".35"/>';
-    return '<svg class="dc-svg dl-svg" viewBox="0 -23 210 123" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>' +
-      '<linearGradient id="lg' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a10"/><stop offset=".3" stop-color="#3a2c16"/><stop offset=".62" stop-color="#5a4424"/><stop offset=".88" stop-color="#7c6434"/><stop offset="1" stop-color="#7c6434"/></linearGradient>' +
-      '<linearGradient id="lm' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f1c10"/><stop offset=".55" stop-color="#54421f"/><stop offset="1" stop-color="#8a7440"/></linearGradient>' +
-      '<linearGradient id="lh' + u + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="' + bone + '"/><stop offset=".55" stop-color="#4a3a2c"/><stop offset="1" stop-color="' + tip + '"/></linearGradient>' +
-      '<linearGradient id="lv' + u + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c6434"/><stop offset="1" stop-color="#5e4a26"/></linearGradient>' +
-      '<radialGradient id="le' + u + '" cx=".4" cy=".4" r=".75"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#e79a1c"/><stop offset="1" stop-color="#8a3d0a"/></radialGradient>' +
-      '<pattern id="lp' + u + '" width="3.4" height="2.9" patternUnits="userSpaceOnUse"><path d="M0 2.9Q1.7 .4 3.4 2.9M-1.7 1.45Q0 -1 1.7 1.45M1.7 1.45Q3.4 -1 5.1 1.45" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".45"/></pattern>' +
-      '<clipPath id="lk' + u + '"><circle cx="57" cy="3" r="3.800"/></clipPath><clipPath id="lc' + u + '"><circle cx="57" cy="3" r="3.3"/></clipPath><clipPath id="lb' + u + '"><path id="lbp' + u + '" d="M70 12C78 22 86 30 100 32C118 31 140 32 158 37C175 41 195 43 205 50C210 54 209 59 203 60C190 61 170 60 158 58C150 62 135 63.500 118 63.500L66 63.500C60 63 57 58 56 50C54 38 50 26 49 15C52 12 62 10 70 12Z"/></clipPath></defs>' +
-      '<ellipse cx="104" cy="99" rx="104" ry="3.2" fill="rgba(0,0,0,.45)"/>' +
-      book(0, 86, 207, 14, '#7a1e2a', '#5e1520', 'A SÁRKÁNY KÖNYVE') + book(3.500, 75.500, 199, 10.500, '#2a2d4d', '#1d2038', 'ÉJFÉLI MESÉK') + book(12, 64, 196, 11.500, '#5a4028', '#40301c', 'SÖTÉT LÁNGOK') +
-      /* túlsó szárny (a test mögött, sötétebb) */
-      '<path d="M104 32L112 -2Q128 0 144 8Q152 14 150 24Q140 20 134 26Q126 22 118 30Z" fill="#1f1c10" ' + O + '/>' +
-      /* test + nyak + farok */
-      '<path d="M70 12C78 22 86 30 100 32C118 31 140 32 158 37C175 41 195 43 205 50C210 54 209 59 203 60C190 61 170 60 158 58C150 62 135 63.500 118 63.500L66 63.500C60 63 57 58 56 50C54 38 50 26 49 15C52 12 62 10 70 12Z" ' + fx + ' ' + O + '/>' +
-      '<g clip-path="url(#lb' + u + ')"><rect x="40" y="0" width="175" height="70" fill="url(#lp' + u + ')"/>' +
-      /* has-lemezek: a nyak elején és a has alatt */
-      '<path d="M48 14C49 28 53 40 58 50C60 56 62 60 67 64L84 64C74 58 66 52 61 44C56 36 54 26 53 15Z" fill="url(#lv' + u + ')"/><path d="M66 64C90 65 130 65 152 61L152 56C130 60 92 61 66 58Z" fill="url(#lv' + u + ')"/><path d="M158 58C176 60 192 61 205 58L205 55C192 57 176 56 160 53Z" fill="#7c6434" opacity=".85"/>' +
-      '<path d="M49.500 20h4M50.500 26h4.400M52 32h4.600M54 38h4.600M56 44h4.800M58 50h5M60.500 56h5.500M70 59.500h2M80 61h2M90 61.500h2M100 61.500h2M110 61.500h2M120 61h2M130 60.500h2M140 60h2" stroke="rgba(30,14,6,.55)" stroke-width=".7"/>' +
-      '<ellipse cx="127" cy="49" rx="21" ry="12.500" fill="rgba(255,215,140,.07)"/><path d="M104 38Q130 33 154 41" fill="none" stroke="rgba(255,230,170,.1)" stroke-width="2.500"/></g>' +
-      '<path d="' + spine + '" fill="#15140a" ' + O + '/>' +
-      /* lábak: elöl, középen, hátul (tompa ujjak, krémszínű karmok) */
-      '<path d="M58 46C56 55 59 60 61 63.500L82 63.500C79 59 80 52 82 47C75 43 64 42 58 46Z" ' + fx + ' ' + O + '/><path d="M60 63.500v-3M65 63.500v-3.500M70 63.500v-3.500M75 63.500v-3.500M80 63.500v-3" stroke="rgba(8,2,3,.6)" stroke-width=".5"/>' +
-      '<path d="M83 52C90 50 97 54 98 63.500L82 63.500C81 59 81 55 83 52Z" ' + fx + ' ' + O + '/><path d="M110 40C128 34 150 42 150 54C150 60 144 63.500 138 63.500L118 63.500C108 62 104 48 110 40Z" ' + fx + ' ' + O + '/><path d="M110 40C128 34 150 42 150 54" fill="none" stroke="rgba(255,220,150,.18)" stroke-width="1.600"/>' +
-      [[62, 63], [67.500, 63.500], [73, 63.500], [89, 63.500], [93.500, 63.500], [98, 63], [126, 63.500], [132, 63.500], [138, 63.500]].map(q => claw(q[0] - 1.6, q[1])).join('') +
-      '<path d="M198 49C203 49 206 52 205 56" fill="none" stroke="rgba(8,2,3,.35)" stroke-width="1"/><path d="M205 51l4 5l-4 .6z" fill="#15140a" ' + O + '/>' +
-      /* közeli szárny (v17, a 3D-vel azonos felépítés): váll → felkar → könyök → alkar → csukló; a csuklóból 4 megnyúlt ujj hátra, köztük íves, ráncolt hártya; hüvelykkarom a csuklón */
-      '<g class="d-wing">' + (() => {
-        const q = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1), Sh = [96, 31], E = [102, 12.5], W = [90, -11], T = [[137, -2], [152, 8], [161, 19], [160, 30]], Bp = [103, 32.5];
-        const sc = (a, b, k) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return [m[0] + (W[0] - m[0]) * k, m[1] + (W[1] - m[1]) * k]; };
-        let d = 'M' + q(W) + 'L' + q(T[0]), pl = '';
-        for (let k = 0; k < 3; k++) { const c = sc(T[k], T[k + 1], 0.3); d += 'Q' + q(c) + ' ' + q(T[k + 1]); pl += 'M' + q(W) + 'L' + q(sc(T[k], T[k + 1], 0.52)); }
-        const cB = sc(T[3], Bp, 0.3); d += 'Q' + q(cB) + ' ' + q(Bp) + 'L' + q(Sh) + 'L' + q(E) + 'Z'; pl += 'M' + q(W) + 'L' + q(sc(T[3], Bp, 0.55)) + 'M' + q(E) + 'L' + q([(Bp[0] + 118) / 2, 31]);
-        return '<path d="' + d + '" fill="url(#lm' + u + ')" ' + O + '/>' +
-          '<path d="' + pl + '" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".7" stroke-linecap="round"/><path d="' + pl + '" fill="none" stroke="rgba(255,225,160,.12)" stroke-width=".5" transform="translate(.6 .5)"/>' +
-          '<path d="' + T.map(t => 'M' + q(W) + 'L' + q(t)).join('') + '" stroke="' + bone + '" stroke-width="1.500" stroke-linecap="round" fill="none"/><path d="' + T.map(t => 'M' + q(W) + 'L' + q(t)).join('') + '" stroke="rgba(255,225,160,.18)" stroke-width=".4" fill="none"/>' +
-          '<path d="M' + q(Sh) + 'L' + q(E) + 'L' + q(W) + '" fill="none" stroke="' + bone + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M' + q(Sh) + 'L' + q(E) + 'L' + q(W) + '" fill="none" stroke="rgba(255,225,160,.2)" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>' +
-          [Sh, E, W].map((c, n) => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + [2.8, 2.4, 2.6][n] + '" fill="#4a3a2c" stroke="rgba(30,15,10,.7)" stroke-width=".4"/>').join('') +
-          '<path d="M89 -12l-5.500 -5.500l7.500 2.600z" fill="#eadcc0" stroke="rgba(30,15,10,.7)" stroke-width=".4"/>' + T.map(t => '<path d="M' + q(t) + 'l3.200 .9l-2.600 1.700z" fill="#eadcc0" stroke="rgba(30,15,10,.6)" stroke-width=".3"/>').join('');
-      })() + '</g>' +
-      /* fej */
-      '<g class="d-head">' +
-      '<path d="M62 0C65 -6 71 -9 80 -10.500C74 -6 71 -3 70 3Z" fill="url(#lh' + u + ')" ' + O + '/><path d="M54 -0.500C55 -7 60 -12 69 -15C64 -11 62 -6 62 0Z" fill="url(#lh' + u + ')" ' + O + '/>' +
-      '<path d="M36 8C37 4 42 1 49 -1C56 -3 64 -1 70 5C72 8 72 11 70 13C64 15 58 16 52 16C45 15 39 13 36 11Z" ' + fx + ' ' + O + '/>' +
-      '<path d="M37 8C40 3 46 .5 52 0" fill="none" stroke="rgba(255,220,150,.18)" stroke-width="1.100"/><path d="M65 7.500l6.500 2l-6.200 1.800z" fill="#3a2a20" ' + O + '/><path d="M64.500 10.500l5 2.600l-5 -.1z" fill="#3a2a20" ' + O + '/>' +
-      '<g class="d-jaw"><path d="M38 11.500C44 14 54 15.500 64 13.500L62 17C54 19 44 17.500 39 14.500Z" fill="#2a2412" ' + O + '/><path d="M41 11.800l1 2l1.300 -1.700zM46 13l1 2.200l1.300 -1.800zM51 13.700l1 2l1.300 -1.700z" fill="#f0e6cc"/></g>' +
-      '<path d="M39 11.500l1 -2l1.200 2zM44 12.500l1 -2l1.200 2.200z" fill="#f0e6cc"/>' +
-      '<ellipse class="d-glow" cx="57" cy="3" rx="8" ry="6.500" fill="#ffb722" opacity="0"/>' +
-      '<g class="d-eye"><circle cx="57" cy="3" r="3.700" fill="#1a0a06"/><g clip-path="url(#lc' + u + ')"><circle cx="57" cy="3" r="3.300" fill="url(#le' + u + ')"/><g class="d-look"><ellipse cx="57.300" cy="3" rx=".95" ry="2.800" fill="#0c0504"/><circle cx="58.500" cy="1.400" r=".8" fill="#fff"/></g></g>' +
-      '<path d="M52.500 3C53 -.2 61 -.8 61.800 3C60.500 1.500 54 1.300 52.500 3Z" fill="#2a2412" ' + O + '/>' +
-      '<g clip-path="url(#lk' + u + ')"><path class="d-lid" d="M52.800 -1.200H61.400V7.200H52.800Z" fill="#2a2412"/></g></g>' +
-      '<g class="d-brow"><path d="M51.500 .2C54 -3 60 -3 64 -.2" fill="none" stroke="#1f1c10" stroke-width="1.700" stroke-linecap="round"/></g>' +
-      '<ellipse class="d-nostril" cx="38.500" cy="6.200" rx="1.100" ry=".7" fill="#000"/>' +
-      '<g class="d-smoke"><circle class="sm1" cx="37" cy="6.500" r="1.800"/><circle class="sm2" cx="37" cy="6.500" r="1.500"/><circle class="sm3" cx="37" cy="6.500" r="2.100"/></g>' +
-      '<g class="d-sparks"><circle class="sp1" cx="35" cy="11" r="1.200"/><circle class="sp2" cx="35" cy="11" r="1"/><circle class="sp3" cx="35" cy="11" r="1.300"/></g>' +
-      '</g>' +
-      '<g class="d-hearts"><path class="h1" d="M44 -6c-3-5-9-2-6 3 2 3 6 5 6 5s4-2 6-5c3-5-3-8-6-3z"/><path class="h2" d="M34 -14c-2-4-7-2-5 2 2 2 5 4 5 4s3-2 5-4c2-4-3-6-5-2z"/></g>' +
-      '<ellipse class="d-nose" cx="39" cy="8" rx="9" ry="7" fill="transparent"/>' +
-      '</svg>';
-  },
-  onClick(el, ev, A) {
-    const st = A.st, now = Date.now(), nose = ev.detail === 0 || (ev.target.closest && ev.target.closest('.d-nose'));
-    if (nose) {
-      st.n = now - st.last < 9000 ? st.n + 1 : 1; st.last = now;
-      el.classList.remove('is-pet');
-      if (st.n >= 3) A.play(el, 'is-rage', 2600); else A.play(el, 'is-boop', 2100);
-    } else { st.n = 0; el.classList.remove('is-boop', 'is-rage'); A.play(el, 'is-pet', 2600); }
-  },
-  idle(el) { const s = dcSt(el); if (Date.now() - s.last > 4000) dcPlay(el, 'is-blink', 260); }
-});
-
-registerSet({ id: 'sarkany', name: 'Fekvő sárkány', desc: 'Egész sárkány, három könyv tetején szunyókál: farka lelóg a halom szélén. Orrbökésre füstöl, háromszorra tüzet okád.', tip: 'Bökd meg az orrát!', parts: [{ type: 'sarkany-fekvo', at: 'start' }] });
 
 
 /* ===== Díszek: olvasó szellem (saját rajz) =====
@@ -5244,175 +5051,6 @@ registerDecor({
 registerSet({ id: 'uveg-var', name: 'Csillagos vár lámpa', desc: 'Íves üvegablak-lámpa: éjszakai vár hegyek alatt, hullócsillagok, egy szárnyas férfi és egy nő az erkélyen. Hátulról világít.', tip: 'Kattints az üvegre: hullócsillagok!', parts: [{ type: 'uveg-var', at: 'end' }] });
 registerSet({ id: 'uveg-rozsa', name: 'Rózsák és pillangó lámpa', desc: 'Íves üvegablak-lámpa: vörös rózsák tüskés ágakon, középen fekete pillangó, vastag fekete kerettel.', tip: 'Kattints az üvegre: fény csillan végig rajta.', parts: [{ type: 'uveg-rozsa', at: 'end' }] });
 registerSet({ id: 'uveg-kard', name: 'Lángoló kard lámpa', desc: 'Íves üvegablak-lámpa: hátulról látszó, páncélos, hosszú szőke hajú alak, a felmeredő kard markolata fölött láng lobog, mögötte tűzvörös ólomüveg.', tip: 'Kattints az üvegre: a láng fellobban.', parts: [{ type: 'uveg-kard', at: 'end' }] });
-
-
-/* ===== Díszek: repülő sárkány + füstoszlopa (2D rajz; a 3D polcon valódi 3D modell: lib3d-fly.js, v17) =====
-   v17: a rajz a 3D modell tartalmát követi: a sárkány a levegőben lebeg (felemelt denevér-szárnnyal), a szájából szürke füstsugár ömlik az oszlopba, az oszlop jobb oldala sík és ferde:
-   a polc tényleges könyvei (library.js: leanMap) dőlnek neki – a dísznek nincsenek saját könyvei. A koordinátákat a 3D modell adataiból képezzük le (FLM = sárkány, FLC = oszlop).
-   Rétegek (az animációkhoz külön <g>): shadow · cloud (oszlop) · stream (a szájtól az oszlopig) · wisp · wingB · dragon (test + fej + szem) · wingF · puffs
-   Kattintás (sárkányra): nagyot fúj (a füstsugár megnő, az oszlop megduzzad). Következő kattintás: csapkod a szárnyával. A füstoszlopra kattintva megpuffan.
-   (Az id megmaradt: 'kis-sarkany', hogy a régi mentések díszei is átjöjjenek.) */
-'use strict';
-
-/* nézet: 260 × 200; a talaj y = 188; a sárkány balra, a füstoszlop jobbra; az oszlop jobb oldala (a könyvek síkja) ferde: balra dől */
-const FLY = { W: 260, H: 200, G: 188, XR: 260, tilt: 0.30 };
-const FLM = (x, y) => [112.5 + 1.5 * x, 220.5 - 1.5 * y];     // a 3D sárkány-modell pontja → 2D
-const FLC = (x, y) => [130 + 1.25 * x, 188 - 1.25 * y];      // a 3D oszlop-modell pontja → 2D
-const flyEdge = y => FLY.XR - FLY.tilt * (FLY.G - y);          // a könyvek síkja (y magasságban)
-const fl1 = n => (+n).toFixed(1);
-const FLD = {
-  neck: [[-14, 80, 8.2], [-9, 86, 6.8], [-4, 90.5, 5.8], [0.5, 92.5, 5]],
-  torso: [[-14, 81, 9.2], [-25, 75.5, 10], [-35, 69.5, 9.3], [-42, 63, 7.4]],
-  tail: [[-42, 63, 7.4], [-49.6, 58, 6.2], [-57.3, 53.5, 5], [-63, 49.5, 4], [-67, 44.5, 3.2], [-67, 39, 2.5], [-63, 36.5, 1.9], [-59.4, 39, 1.3]],
-  hind: [[-37, 64, 5.2], [-43, 55.5, 3.9], [-39, 47.5, 2.8]], front: [[-21, 77, 4.6], [-23, 70.5, 3.3], [-18.5, 66.5, 2.5]],
-  shoulder: [-20, 84], head: [6.5, 94]
-};
-const FLY_BILL = (() => { const SA = Math.sin(Math.atan(0.3)), CA = Math.cos(Math.atan(0.3)), ys = [16, 38, 59, 78, 95, 110], Rs = [20.5, 17.8, 15.2, 12.6, 10.1, 7.6]; return ys.map((y, i) => ({ x: 97.5 - (Rs[i] * 0.74 + y * SA) / CA, y: y, R: Rs[i] })); })();
-const FLY_MOUTH = [156.6, 94.4];                                // a száj hegye (2D)
-
-/* kapszula-lánc (vastagodó/fogyó vonalszakaszok): pts = [[x, y, r]] a 3D sárkány-koordinátában */
-function flyChain(pts, col, grow, op) {
-  let s = '';
-  for (let i = 0; i < pts.length - 1; i++) { const a = FLM(pts[i][0], pts[i][1]), b = FLM(pts[i + 1][0], pts[i + 1][1]); s += '<line x1="' + fl1(a[0]) + '" y1="' + fl1(a[1]) + '" x2="' + fl1(b[0]) + '" y2="' + fl1(b[1]) + '" stroke="' + col + '" stroke-width="' + fl1((pts[i][2] + pts[i + 1][2]) * 1.5 + grow) + '" stroke-linecap="round"' + (op ? ' opacity="' + op + '"' : '') + '/>'; }
-  return s;
-}
-/* a lánc egyik oldalán futó vonal (fénypászma / has): k a sugár többszöröse, + felfelé, − lefelé */
-function flyRail(pts, k, col, w, op) {
-  const q = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1, nx = -ty / l, ny = tx / l, sg = (ny > 0 || (ny === 0 && nx < 0)) ? 1 : -1; return FLM(p[0] + sg * nx * p[2] * k, p[1] + sg * ny * p[2] * k); });
-  return '<path d="M' + q.map(p => fl1(p[0]) + ' ' + fl1(p[1])).join('L') + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + (op || 1) + '"/>';
-}
-function flySpiral(cx, cy, r0, turns, a0, dir, rad0, rad1) {   // a 3D „felhő-tekercs” (archimédeszi spirál) → 2D szakaszok, fogyó vastagsággal
-  const n = 14, q = []; for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + dir * t * turns * Math.PI * 2, r = r0 * (1 - 0.8 * t), p = FLC(cx + Math.cos(a) * r, cy + Math.sin(a) * r); q.push([p[0], p[1], (rad0 + (rad1 - rad0) * t) * 1.25]); }
-  return q;
-}
-function flyWingPts(side) {   // a felemelt szárny pontjai (2D): váll, könyök, csukló, ujjhegyek, testhez rögzített pont
-  const S = FLD.shoulder, P = (x, y) => FLM(S[0] + x, S[1] + y);
-  return { S: P(0, 0), E: P(-8, 21), W: P(-12, 42), tips: [[-44, 56], [-46, 44], [-42, 32], [-36, 20]].map(t => P(t[0], t[1])), B: P(-22, -17) };
-}
-function flyWing(cls, u, k, dx, dy, dark) {
-  const w = flyWingPts(), S = w.S, tr = p => [S[0] + (p[0] - S[0]) * k + dx, S[1] + (p[1] - S[1]) * k + dy], E = tr(w.E), W = tr(w.W), T = w.tips.map(tr), B = tr(w.B), S2 = tr(S);
-  const mid = (a, b, sg) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c = [m[0] + (W[0] - m[0]) * 0.26, m[1] + (W[1] - m[1]) * 0.26]; return c; };
-  let d = 'M' + fl1(W[0]) + ' ' + fl1(W[1]) + 'L' + fl1(T[0][0]) + ' ' + fl1(T[0][1]);
-  for (let i = 0; i < 3; i++) { const c = mid(T[i], T[i + 1]); d += 'Q' + fl1(c[0]) + ' ' + fl1(c[1]) + ' ' + fl1(T[i + 1][0]) + ' ' + fl1(T[i + 1][1]); }
-  const cB = mid(T[3], B); d += 'Q' + fl1(cB[0]) + ' ' + fl1(cB[1]) + ' ' + fl1(B[0]) + ' ' + fl1(B[1]) + 'L' + fl1(S2[0]) + ' ' + fl1(S2[1]) + 'L' + fl1(E[0]) + ' ' + fl1(E[1]) + 'Z';
-  const f = p => fl1(p[0]) + ' ' + fl1(p[1]);
-  let s = '<g class="' + cls + ' d-wing"><path d="' + d + '" fill="url(#fwm' + u + ')" stroke="' + (dark ? '#3a3e50' : '#6a7298') + '" stroke-width=".9" stroke-linejoin="round"/>';
-  s += '<path d="' + T.map(t => 'M' + f(W) + 'L' + f(t)).join('') + '" stroke="' + (dark ? '#14151c' : '#0b0c11') + '" stroke-width="2" stroke-linecap="round" fill="none"/>';
-  s += '<path d="' + T.map(t => 'M' + f(W) + 'L' + f(t)).join('') + '" stroke="#6a7298" stroke-width=".45" stroke-linecap="round" fill="none" opacity="' + (dark ? .3 : .55) + '"/>';
-  s += '<path d="M' + f(S2) + 'L' + f(E) + 'L' + f(W) + '" fill="none" stroke="' + (dark ? '#14151c' : '#0b0c11') + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M' + f(S2) + 'L' + f(E) + 'L' + f(W) + '" fill="none" stroke="#4a5170" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>';
-  [S2, E, W].forEach((p, i) => { s += '<circle cx="' + fl1(p[0]) + '" cy="' + fl1(p[1]) + '" r="' + [3.6, 3, 3.3][i] + '" fill="#0d0e13" stroke="#3a3f55" stroke-width=".6"/>'; });
-  const t0 = T[0], dx0 = t0[0] - W[0], dy0 = t0[1] - W[1], l0 = Math.hypot(dx0, dy0) || 1;
-  s += '<path d="M' + fl1(t0[0]) + ' ' + fl1(t0[1]) + 'l' + fl1(dx0 / l0 * 5) + ' ' + fl1(dy0 / l0 * 5) + '" stroke="#d9c58a" stroke-width="1.6" stroke-linecap="round"/>';
-  s += '<path d="M' + fl1(W[0]) + ' ' + fl1(W[1]) + 'l' + fl1(-7 * k) + ' ' + fl1(5 * k) + '" stroke="#d9c58a" stroke-width="1.8" stroke-linecap="round"/>';
-  return s + '</g>';
-}
-function flyDefs(u) {
-  const w = flyWingPts();
-  return '<defs>' +
-    '<radialGradient id="fcl' + u + '" cx=".34" cy=".28" r=".95"><stop offset="0" stop-color="#e2ddd5"/><stop offset=".5" stop-color="#b9b3ab"/><stop offset="1" stop-color="#7f7a74"/></radialGradient>' +
-    '<linearGradient id="fdr' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4e5e"/><stop offset=".4" stop-color="#232634"/><stop offset="1" stop-color="#0d0e14"/></linearGradient>' +
-    '<radialGradient id="fwm' + u + '" gradientUnits="userSpaceOnUse" cx="' + fl1(w.W[0]) + '" cy="' + fl1(w.W[1]) + '" r="62"><stop offset="0" stop-color="#12131b"/><stop offset=".6" stop-color="#2c3150"/><stop offset="1" stop-color="#4a5280"/></radialGradient>' +
-    '<radialGradient id="fsm' + u + '" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#ffc57a"/><stop offset=".6" stop-color="#e98a3e"/><stop offset="1" stop-color="#8d6a50"/></radialGradient>' +
-    '<radialGradient id="fgl' + u + '" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd089" stop-opacity=".7"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>' +
-    '<filter id="fbl' + u + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>' +
-    '<clipPath id="fpl' + u + '"><path d="M-20 -20L' + fl1(flyEdge(-20)) + ' -20L' + fl1(FLY.XR) + ' ' + FLY.G + 'L-20 ' + FLY.G + 'Z"/></clipPath>' +
-    '<clipPath id="fce' + u + '"><ellipse cx="17" cy="-4.2" rx="2.9" ry="3"/></clipPath>' +
-    '</defs>';
-}
-const FLY_LAYERS = {
-  shadow: u => '<g class="fd-shadow"><ellipse cx="212" cy="190.4" rx="54" ry="4" fill="rgba(0,0,0,.34)"/><ellipse cx="70" cy="190" rx="36" ry="3" fill="rgba(0,0,0,.14)"/></g>',
-  /* a füstoszlop: gomolyok (a 3D modell gömbjei) + kunkori „felhő-tekercsek”, szürke, sík hátú (a síkot a clipPath vágja) */
-  cloud: u => {
-    let s = '<g class="fd-cloud d-pillar" clip-path="url(#fpl' + u + ')">';
-    const B = FLY_BILL.map(b => { const c = FLC(b.x, b.y); return [c[0], c[1], b.R * 1.25]; });
-    const curls = FLY_BILL.map((b, i) => { const dir = i % 2 ? -1 : 1; return flySpiral(b.x - b.R * 1.42, b.y + (i % 2 ? -0.1 : 0.14) * b.R, b.R * 0.66, 1.4, dir > 0 ? 0.3 : 2.85, dir, b.R * 0.34, b.R * 0.1); });
-    const fog = FLC(FLY.XR / 1.25 - 0, 0);
-    const base = [209, 184.8, 50, 6.4];
-    s += '<ellipse cx="' + base[0] + '" cy="' + base[1] + '" rx="' + (base[2] + 1.2) + '" ry="' + (base[3] + 1.2) + '" fill="#4d4945"/>';
-    B.forEach(c => { s += '<circle cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" r="' + fl1(c[2] + 1.3) + '" fill="#4d4945"/>'; });
-    curls.forEach(q => { for (let i = 0; i < q.length - 1; i++) s += '<line x1="' + fl1(q[i][0]) + '" y1="' + fl1(q[i][1]) + '" x2="' + fl1(q[i + 1][0]) + '" y2="' + fl1(q[i + 1][1]) + '" stroke="#4d4945" stroke-width="' + fl1(q[i][2] * 2 + 2.6) + '" stroke-linecap="round"/>'; });
-    s += '<ellipse cx="' + base[0] + '" cy="' + base[1] + '" rx="' + base[2] + '" ry="' + base[3] + '" fill="url(#fcl' + u + ')"/>';
-    B.forEach(c => { s += '<circle cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" r="' + fl1(c[2]) + '" fill="url(#fcl' + u + ')"/>'; });
-    curls.forEach(q => { for (let i = 0; i < q.length - 1; i++) s += '<line x1="' + fl1(q[i][0]) + '" y1="' + fl1(q[i][1]) + '" x2="' + fl1(q[i + 1][0]) + '" y2="' + fl1(q[i + 1][1]) + '" stroke="#b9b3ab" stroke-width="' + fl1(q[i][2] * 2) + '" stroke-linecap="round"/>'; });
-    /* belső árnyék-ívek: minden gomoly alsó-bal pereme sötétebb, a teteje világos */
-    B.forEach(c => { s += '<path d="M' + fl1(c[0] - c[2] * 0.82) + ' ' + fl1(c[1] + c[2] * 0.3) + 'A' + fl1(c[2] * 0.86) + ' ' + fl1(c[2] * 0.86) + ' 0 0 0 ' + fl1(c[0] + c[2] * 0.2) + ' ' + fl1(c[1] + c[2] * 0.84) + '" fill="none" stroke="#6f6a64" stroke-width="1.5" stroke-linecap="round" opacity=".55"/><path d="M' + fl1(c[0] - c[2] * 0.6) + ' ' + fl1(c[1] - c[2] * 0.5) + 'A' + fl1(c[2] * 0.8) + ' ' + fl1(c[2] * 0.8) + ' 0 0 1 ' + fl1(c[0] + c[2] * 0.15) + ' ' + fl1(c[1] - c[2] * 0.8) + '" fill="none" stroke="#efeae3" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>'; });
-    curls.forEach(q => { s += '<path d="M' + q.map(p => fl1(p[0]) + ' ' + fl1(p[1])).join('L') + '" fill="none" stroke="#7b766f" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>'; });
-    return s + '</g>';
-  },
-  /* a szájból kiömlő füstsugár: parázsló hegy, vékonyan indul, az oszlop bal oldalába torkollik */
-  stream: u => {
-    const m = FLY_MOUTH, C = [[m[0] + 3, m[1] + 1.4, 3], [m[0] + 9.5, m[1] + 3.2, 4.8], [m[0] + 17, m[1] + 6, 6.6], [m[0] + 25, m[1] + 10, 8.8]];
-    let s = '<g class="fd-stream d-flame">';
-    C.forEach(c => { s += '<circle cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" r="' + fl1(c[2] + 1.2) + '" fill="#4d4945"/>'; });
-    C.forEach(c => { s += '<circle cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" r="' + fl1(c[2]) + '" fill="url(#' + (c === C[0] ? 'fsm' : 'fcl') + u + ')"/>'; });
-    C.forEach(c => { s += '<path d="M' + fl1(c[0] - c[2] * 0.5) + ' ' + fl1(c[1] - c[2] * 0.55) + 'A' + fl1(c[2] * 0.7) + ' ' + fl1(c[2] * 0.7) + ' 0 0 1 ' + fl1(c[0] + c[2] * 0.2) + ' ' + fl1(c[1] - c[2] * 0.7) + '" fill="none" stroke="#efeae3" stroke-width=".9" stroke-linecap="round" opacity=".7"/>'; });
-    return s + '<ellipse cx="' + fl1(m[0] + 1) + '" cy="' + fl1(m[1] + 1) + '" rx="9" ry="7" fill="url(#fgl' + u + ')"/></g>';
-  },
-  /* halvány füstfoszlányok a száj és az oszlop körül */
-  wisp: u => '<g class="fd-wisp" filter="url(#fbl' + u + ')" fill="#cfc9c0"><ellipse cx="170" cy="86" rx="9" ry="4" opacity=".3"/><ellipse cx="176" cy="116" rx="8" ry="3.4" opacity=".22"/><ellipse cx="196" cy="40" rx="8" ry="3.4" opacity=".2"/></g>',
-  wingB: u => flyWing('fd-wingB', u, 0.92, -7, 3, true),
-  /* a sárkány: farok, test, lábak, hátgerinc (a fej külön réteg) */
-  dragon: u => {
-    const all = [FLD.tail, FLD.torso, FLD.neck, FLD.hind, FLD.front];
-    let s = '<g class="fd-dragon d-body">';
-    all.forEach(c => { s += flyChain(c, '#05060a', 2.6); });
-    { const c = FLM(-15, 80.5); s += '<ellipse cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" rx="' + fl1(10.5 * 1.5 + 1.3) + '" ry="' + fl1(9 * 1.5 + 1.3) + '" fill="#05060a"/>'; }
-    all.forEach(c => { s += flyChain(c, '#1d202c', 0); });
-    { const c = FLM(-15, 80.5); s += '<ellipse cx="' + fl1(c[0]) + '" cy="' + fl1(c[1]) + '" rx="' + fl1(10.5 * 1.5) + '" ry="' + fl1(9 * 1.5) + '" fill="#1d202c"/>'; }
-    /* has: világosabb sáv a törzs és a nyak alsó oldalán */
-    s += flyRail(FLD.torso, 0.62, '#4b536e', 3.2, 0.7) + flyRail(FLD.neck, 0.55, '#4b536e', 2.2, 0.7) + flyRail(FLD.tail.slice(0, 5), 0.5, '#3f465e', 1.6, 0.6);
-    /* hát: fénypászma */
-    s += flyRail(FLD.torso, -0.62, '#7d86a6', 1.1, 0.55) + flyRail(FLD.neck, -0.6, '#7d86a6', 1, 0.5) + flyRail(FLD.tail.slice(0, 6), -0.6, '#7d86a6', .9, 0.45);
-    /* pikkelyívek a törzsön */
-    for (let i = 0; i < 16; i++) { const t = (i % 8) / 8, p = FLM(-14 - t * 26, 80 - t * 15 - (i < 8 ? 2.5 : -2.8)); s += '<path d="M' + fl1(p[0] - 2.4) + ' ' + fl1(p[1]) + 'q2.4 2.6 4.8 0" fill="none" stroke="#3a3f52" stroke-width=".8" stroke-linecap="round" opacity=".8"/>'; }
-    /* hátgerinc-tüskék */
-    const spk = (pts, n, h0) => { for (let i = 0; i < n; i++) { const q = (i + 0.5) / n * (pts.length - 1), a = Math.floor(q), f = q - a, p0 = pts[a], p1 = pts[Math.min(pts.length - 1, a + 1)], x = p0[0] + (p1[0] - p0[0]) * f, y = p0[1] + (p1[1] - p0[1]) * f, r = p0[2] + (p1[2] - p0[2]) * f, tx = p1[0] - p0[0], ty = p1[1] - p0[1], l = Math.hypot(tx, ty) || 1, nx = -ty / l, ny = tx / l, sg = ny > 0 ? 1 : -1, b = FLM(x + sg * nx * r * 0.9, y + sg * ny * r * 0.9), h = Math.max(3.4, h0 - i * 0.5), dx = sg * nx * h * 1.5, dy = -Math.abs(ny) * h * 1.5 - 1; s += '<path d="M' + fl1(b[0] - 2.2) + ' ' + fl1(b[1] + 1) + 'L' + fl1(b[0] + dx * 0.4) + ' ' + fl1(b[1] + dy) + 'L' + fl1(b[0] + 2.2) + ' ' + fl1(b[1] - 0.4) + 'Z" fill="#12131a" stroke="#4a4f63" stroke-width=".6" stroke-linejoin="round"/>'; } };
-    spk(FLD.neck, 3, 3.6); spk(FLD.torso, 4, 4.2); spk(FLD.tail.slice(0, 5), 4, 3.8);
-    /* a farok végén levél alakú hegy */
-    { const e = FLM(-59.4, 39); s += '<path d="M' + fl1(e[0] + 1.4) + ' ' + fl1(e[1] + 1) + 'C' + fl1(e[0] + 4) + ' ' + fl1(e[1] - 6) + ' ' + fl1(e[0] - 2) + ' ' + fl1(e[1] - 11) + ' ' + fl1(e[0] - 5) + ' ' + fl1(e[1] - 8) + 'C' + fl1(e[0] - 2) + ' ' + fl1(e[1] - 4.5) + ' ' + fl1(e[0] - 1) + ' ' + fl1(e[1] - 1) + ' ' + fl1(e[0] + 1.4) + ' ' + fl1(e[1] + 1) + 'Z" fill="#12131a" stroke="#4a4f63" stroke-width=".7" stroke-linejoin="round"/>'; }
-    /* mancsok + karmok */
-    [[FLD.hind[2], -1], [FLD.front[2], 1]].forEach(q => { const p = FLM(q[0][0] + (q[1] > 0 ? 1.5 : -0.5), q[0][1] - 1.2); s += '<ellipse cx="' + fl1(p[0]) + '" cy="' + fl1(p[1]) + '" rx="6" ry="3" fill="#161821" stroke="#05060a" stroke-width=".8" transform="rotate(8 ' + fl1(p[0]) + ' ' + fl1(p[1]) + ')"/><path d="M' + fl1(p[0] + 3) + ' ' + fl1(p[1] + 1.8) + 'l2.6 2M' + fl1(p[0] + 0.6) + ' ' + fl1(p[1] + 2.6) + 'l1.6 2.6M' + fl1(p[0] - 2) + ' ' + fl1(p[1] + 2.8) + 'l.6 2.8" stroke="#d9d2bf" stroke-width="1.4" stroke-linecap="round"/>'; });
-    return s + FLY_LAYERS.head(u) + '</g>';
-  },
-  /* fej (az eredeti koordináta-rendszerben: orr +x felé; a csoportot a nyak végére tesszük és lehajtjuk), a szem külön csoport: a pupilla követ, pislog */
-  head: u => {
-    const h = FLM(FLD.head[0], FLD.head[1]);
-    let s = '<g class="fd-head" transform="translate(' + fl1(h[0]) + ' ' + fl1(h[1]) + ') rotate(18)">';
-    s += '<path d="M6 -10C-1 -17 -11 -21 -21 -19C-13 -15 -9 -11 -4 -4Z" fill="#0f1016" stroke="#555b72" stroke-width=".7" stroke-linejoin="round"/><path d="M10 -9.4C6 -14.6 1 -17.4 -5 -17.8C0 -14.4 2.4 -10.6 4.4 -6Z" fill="#161720" stroke="#555b72" stroke-width=".6" stroke-linejoin="round"/>';
-    s += '<path d="M-4 4C-4 -6 4 -12 14 -11.4C22 -10.8 29 -7.2 35.4 -4.4C39 -3 40 -.4 38 1.2L20 4.2L-2 7.4Z" fill="url(#fdr' + u + ')" stroke="#05060a" stroke-width=".9" stroke-linejoin="round"/>';
-    s += '<path d="M-2 -3C2 -9 10 -11 17 -10.2C24 -9.4 29 -6.6 34 -4.4" fill="none" stroke="#8d96b4" stroke-width=".8" stroke-linecap="round" opacity=".55"/>';
-    s += '<g class="d-jaw"><path d="M-1 7.6L20 4.6L37 2.2L32.6 6.4C24 9.8 10 11.2 0 10.2Z" fill="#171923" stroke="#05060a" stroke-width=".8" stroke-linejoin="round"/><path d="M33 3.2l-.8 2.2l2 -.9zM27 4l-.8 2.1l1.9 -.8zM21 4.8l-.6 1.8l1.7 -.7z" fill="#efe9dc"/></g>';
-    s += '<path d="M38 1.4L20 4.2L2 7" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="36.2" cy="-2.6" rx="1" ry=".7" fill="#000"/><path d="M34 -2.8l-1.2 -1.6M35.6 -4.4l-.4 -1.2" stroke="#05060a" stroke-width=".6" stroke-linecap="round" opacity=".6"/>';
-    s += '<path d="M12.6 -7.4C15 -9.2 19.6 -9 21.4 -6C19 -3.6 14.6 -3.6 12.6 -5.4Z" fill="#08080b"/><path d="M12 -8.4C15 -10.4 19.6 -10.2 22 -7.4" fill="none" stroke="#5c6174" stroke-width=".9" stroke-linecap="round"/>';
-    s += '<g class="d-eye"><ellipse cx="17" cy="-4.2" rx="3.3" ry="3.4" fill="#4a2208"/><g clip-path="url(#fce' + u + ')"><ellipse cx="17" cy="-4.2" rx="2.9" ry="3" fill="#ffb02a"/><g class="d-look"><ellipse cx="17.4" cy="-4.2" rx=".9" ry="2.5" fill="#0a0604"/><circle cx="18.2" cy="-5.2" r=".75" fill="#fff"/></g><path class="d-lid" d="M13.6 -8H20.6V-3.6H13.6Z" fill="#1d202c"/></g></g>';
-    return s + '</g>';
-  },
-  wingF: u => flyWing('fd-wingF', u, 1, 0, 0, false),
-  puffs: u => '<g class="d-puffs"><circle class="pf1" cx="198" cy="44" r="5"/><circle class="pf2" cx="207" cy="50" r="4.2"/><circle class="pf3" cx="190" cy="56" r="5.4"/></g>'
-};
-const FLY_ORDER = ['shadow', 'cloud', 'stream', 'wisp', 'wingB', 'dragon', 'wingF', 'puffs'];
-function flySvg(u, cls) {
-  return '<svg class="' + cls + '" viewBox="0 0 ' + FLY.W + ' ' + FLY.H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + flyDefs(u) + FLY_ORDER.map(k => FLY_LAYERS[k](u)).join('') + '<ellipse class="d-hit d-cl" cx="216" cy="118" rx="42" ry="72" fill="transparent"/><ellipse class="d-hit d-dr" cx="80" cy="70" rx="78" ry="62" fill="transparent"/></svg>';
-}
-
-registerDecor({
-  id: 'kis-sarkany', name: 'Repülő sárkány és füstje', hint: 'Bökd meg: nagyot fúj. Még egyszer: csapkod. A füstoszlopra kattintva megpuffan.', ar: 1.3, k: 1.1, look: true, lean: { n: 4, ang: Math.atan(0.3) },
-  svg: u => flySvg(u, 'dc-svg fd-svg'),
-  onClick(el, ev, A) {
-    const all = ['is-blast', 'is-flap', 'is-puff'];
-    if (ev.detail !== 0 && ev.target.closest && ev.target.closest('.d-cl')) { all.forEach(c => el.classList.remove(c)); A.play(el, 'is-puff', 1500); return; }
-    const st = A.st, now = Date.now();
-    st.n = now - st.last < 9000 ? st.n + 1 : 1; st.last = now;
-    all.forEach(c => el.classList.remove(c));
-    if (st.n % 2 === 1) A.play(el, 'is-blast', 1700); else A.play(el, 'is-flap', 1600);
-  },
-  idle(el) {
-    const s = dcSt(el); if (Date.now() - s.last < 5000) return;
-    if (Math.random() < 0.65) dcPlay(el, 'is-blink', 300); else dcPlay(el, 'is-flap', 1200);
-  }
-});
-
-registerSet({ id: 'kis-sarkany', name: 'Repülő sárkány és füstje', desc: 'Apró fekete sárkány fújja a füstöt a ferdén dőlő könyvekre: a szájából kiömlő füst krémszínű, tekergő felhőoszloppá dagad, ami nekitámaszkodik a könyveknek és nem hagyja őket eldőlni. Nagyot fúj, csapkod – és a füst is megpuffan.', tip: 'Egymás után kétszer: nagyot fúj, aztán csapkod!', parts: [{ type: 'kis-sarkany', at: 'start' }] });
 
 
 /* ===== Díszek: alvó macska (saját rajz) =====
@@ -6491,8 +6129,7 @@ function l3IdleStart() {
 }
 
 
-/* ===== 3D díszek: közös segédek a sárkányokhoz és másokhoz (gyorsítótárazott geometria, összefésülés, kúp, részecskék) =====
-   A sárkányok maguk: lib3d-dragons2.js (fekvő sárkány a könyvhalmon + repülő, tüzet okádó sárkány). */
+/* ===== 3D díszek: közös segédek (gyorsítótárazott geometria, összefésülés, kúp, részecskék, színkeverés). v18: a sárkányok kikerültek, a segédeket más díszek használják. ===== */
 'use strict';
 
 const drMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -6765,6 +6402,13 @@ registerDecor3({ id: 'uveg-kard', build: it => glBuild3(it, 'sword'), onClick: g
    A polcon a doboz-diorámát látod (enyhe parallaxissal); rákattintva a kis világ „felnagyul”: a kamera belép a szobába (nkZoomOpen, lent), ott körül lehet nézni, és a tárgyakra kattintani.
    A lámpa kapcsol (mentődik: d.off). Egy szoba-építő (nkRoom) szolgál mindkét nézetet. */
 'use strict';
+
+/* kis segédek (a sárkányok kivétele óta itt élnek): keverés, simalépcső, SDF kúp-lánc */
+const dgMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const dgSm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function dgChain(x, y, z, pts, k) {
+  let d = 1e9; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], s = sdCone(x, y, z, a[0], a[1], a[2], b[0], b[1], b[2], a[3], b[3]); d = i ? smin(d, s, k) : s; } return d;
+}
 
 const NK = { W: 104, H: 100, D: 84, WX: -9, WY0: 42, WR: 13, WY1: 73 };
 const NK_LABEL = { sw: 'Lámpa', fire: 'Kandalló', window: 'Ablak', cat: 'Cica', globe: 'Földgömb', plant: 'Növény', chair: 'Fotel', shelf: 'Könyvespolc', clock: 'Óra', rug: 'Szőnyeg' };
@@ -7191,7 +6835,7 @@ function nkZoomOpen(it, A) {
 }
 
 
-/* ===== 3D díszek: olvasó szellem – fehér, harang alakú figura a polc szélén ülve, apró fekete könyvet olvas (a sárkányok: lib3d-dragons2.js, lib3d-fly.js) ===== */
+/* ===== 3D díszek: olvasó szellem – fehér, harang alakú figura a polc szélén ülve, apró fekete könyvet olvas ===== */
 'use strict';
 
 /* közös: „soha ne fusson le üresen” tweenek, amik a ctl.seq-et cserélik */
@@ -7211,11 +6855,14 @@ function ghArmGeo() {   // a +x oldali kar a vállhoz képest: könyök kifelé-
   return drGeoOnce('ghArm2', () => sdfGeo((x, y, z) => { let d = smin(sdCone(x, y, z, 0, 0, 0, 4, -14, 18, 8.6, 7.8), sdCone(x, y, z, 4, -14, 18, -10, -23, 31, 7.8, 7.6), 4); return smin(d, sdSph(x + 10, y + 23, z - 31, 8.8), 3); }, [-24, -40, -12], [18, 12, 44], 1.4, () => [1, 1, 1]));
 }
 function ghSurfZ(x, y) { for (let z = 50; z > -40; z -= 0.4) if (ghF(x, y, z) < 0) return z; return 20; }
-function ghHemGeo() {
-  return drGeoOnce('ghHem', () => {
-    const T = THREE, bot = new T.SplineCurve([[30, -8], [28.5, -17], [23.5, -29], [17.5, -18], [11.5, -12], [6.5, -21], [0.5, -24], [-5, -15], [-11, -11], [-16.5, -22], [-22, -31], [-27.5, -18], [-30, -9]].map(p => new T.Vector2(p[0], p[1]))).getPoints(64);
-    const sh = new T.Shape(); sh.moveTo(-31, 3); sh.lineTo(31, 3); sh.lineTo(30, -8); bot.forEach(p => sh.lineTo(p.x, p.y)); sh.lineTo(-31, 3);
-    const g = new T.ExtrudeGeometry(sh, { depth: 3.2, bevelEnabled: true, bevelThickness: 1.4, bevelSize: 1.4, bevelSegments: 3, curveSegments: 4 }); g.translate(0, 0, -1.6); g.userData.shared = true; return g;
+function ghHemGeo() {   // v18: a szegély a polc deszkájának előlapjára lóg (a deszka 12 px ≈ 8 modell-egység): három lekerekített hullám, nem lóg túl a deszka alsó élén
+  return drGeoOnce('ghHem2', () => {
+    const T = THREE, vy = -2.2, lobes = [[-20, -6.6], [0, -7.9], [20, -7.0]], hw = 10, bot = [];   // völgy-magasság; [hullám közepe, hegye]
+    lobes.forEach(lb => { for (let k = 0; k <= 14; k++) { const u = -1 + 2 * k / 14; bot.push([lb[0] + u * hw, vy + (lb[1] - vy) * Math.pow(Math.max(0, 1 - u * u), 0.6)]); } });
+    const sh = new T.Shape(); sh.moveTo(-30, 3.2); sh.lineTo(30, 3.2); sh.lineTo(30, vy);
+    for (let i = bot.length - 1; i >= 0; i--) sh.lineTo(bot[i][0], bot[i][1]);
+    sh.lineTo(-30, vy); sh.lineTo(-30, 3.2);
+    const g = new T.ExtrudeGeometry(sh, { depth: 1.6, bevelEnabled: true, bevelThickness: 1.0, bevelSize: 0.9, bevelSegments: 3, curveSegments: 4 }); g.translate(0, 0, -0.8); g.userData.shared = true; return g;
   });
 }
 function ghFoldTex() {   // függőleges redők: a szegély UV-ja modell-egység (x, y), ezért a nyújtás a repeat-ben van
@@ -7246,7 +6893,7 @@ function ghBuild(it) {
   const bg = new T.Group(); root.add(bg);                       // minden, ami a testtel mozog (a hop/rejtőzés/nő)
   const body = new T.Mesh(ghBodyGeo(), M.body); body.position.z = GH.Z; body.castShadow = true; body.receiveShadow = true; bg.add(P(body));
   // szegély a polc peremén
-  const hem = new T.Mesh(ghHemGeo(), M.hem); hem.position.set(0, 1.6, -0.6); hem.castShadow = true; hem.receiveShadow = true; bg.add(P(hem));
+  const hem = new T.Mesh(ghHemGeo(), M.hem); hem.position.set(0, 0, 0.2); hem.castShadow = true; hem.receiveShadow = true; bg.add(P(hem));
   // karok (a vállnál forognak)
   const arms = [1, -1].map(sg => { const g = new T.Group(); g.position.set(sg * 29.5, 58, GH.Z + 15); g.scale.x = sg; const m = new T.Mesh(ghArmGeo(), M.body); m.castShadow = true; g.add(P(m)); bg.add(g); g.userData.sg = sg; return g; });
   // szem-lyukak: sötét, hosszúkás matrica a mellkas felszínén (a felület normálja mentén állítva)
@@ -7686,660 +7333,6 @@ registerDecor3({
 });
 
 
-/* ===== 3D szárny (v17): csontos, ráncolt hártyájú sárkányszárny két póz között animálható (összehajtott ↔ kitárt / felfelé ↔ lefelé) =====
-   Anatómia: váll (S) → felkarcsont → könyök (E) → alkar → csukló (W); a csuklóból 4 megnyúlt ujjcsont (a hártya feszítői) és egy hüvelykkarom. A hártya a csuklótól legyezőszerűen fut a
-   perem pontjaihoz (ujjhegyek + íves, befelé hajló szegély két ujj között + a testhez rögzített él); két ujj között „harmonika-redő” (váltakozó irányú kidudorodás), ami kitáráskor kisimul.
-   spec = { S:[x,y,z] (a csoport helye), fwd:[x,y,z] (előre), A:{E,W,tips[4],B,n,bend?[4]}, B?:{…} (második póz), amp, sag }; a koordináták a vállhoz (S) képest, a csoport helyén.
-   Visszaad: {g, pose(u)} – u = 0 → A póz, u = 1 → B póz; közte a csontok hossza állandó marad (az ujjak irányát interpoláljuk). ===== */
-'use strict';
-
-const wgV = {
-  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
-  len: a => Math.hypot(a[0], a[1], a[2]), lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
-  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
-};
-/* csont-cső: a→b, a közepe a bend-del (vektor) kihajlítva; (re)generálás helyben */
-function wgBoneSet(geo, a, b, r0, r1, bend) {
-  const bd = bend || [0, 0, 0], mid = [(a[0] + b[0]) / 2 + bd[0], (a[1] + b[1]) / 2 + bd[1], (a[2] + b[2]) / 2 + bd[2]];
-  l3TubeSet(geo, t => { const u = 1 - t; return [u * u * a[0] + 2 * u * t * mid[0] + t * t * b[0], u * u * a[1] + 2 * u * t * mid[1] + t * t * b[1], u * u * a[2] + 2 * u * t * mid[2] + t * t * b[2]]; }, t => r0 + (r1 - r0) * t, (t, an) => 1 + 0.05 * Math.sin(t * 14), [0, 0, 1]);
-}
-function dgWingRig(M, cs, sp) {
-  const T = THREE, g = new T.Group(); g.position.set(sp.S[0], sp.S[1], sp.S[2]);
-  const A = sp.A, B2 = sp.B || null, nF = A.tips.length, NS = 4, RING = [0.28, 0.54, 0.78, 1], amp0 = sp.amp != null ? sp.amp : 3, sag = sp.sag != null ? sp.sag : 0.3;
-  /* a hártya két legyezőből áll: (1) a csuklóból az ujjak közti mezők (ujjhegyek + íves szegélyek + a testhez rögzített B pont), (2) a könyökből a belső mező (W–B–test-vonal–S) */
-  const bdA = [], bdB = [{ k: 'W', rib: 1 }, { k: 'B', rib: 1 }];
-  for (let i = 0; i < nF; i++) { bdA.push({ k: 'tip', i: i, rib: 1 }); for (let q = 1; q <= NS; q++) bdA.push({ k: 'sc', i: i, u: q / (NS + 1), s: i % 2 ? -1 : 1, rib: 0 }); }   // az utolsó ujj után a B-be futó szegély
-  bdA.push({ k: 'B', rib: 1 });
-  [0.2, 0.4, 0.6, 0.8].forEach((t, q) => bdB.push({ k: 'bl', t: t, s: q % 2 ? 1 : -1, rib: 0.3 })); bdB.push({ k: 'S', rib: 1 });
-  const fans = [{ c: 'W', bd: bdA, ring: RING }, { c: 'E', bd: bdB, ring: [0.5, 1] }];
-  let nv = 0; fans.forEach(f => { f.v0 = nv; nv += 1 + f.ring.length * f.bd.length; });
-  const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = [];
-  /* színek: a csukló környékén sötétebb (vastagabb hártya), kifelé világosabb; a csontok mentén (rib) mélyebb tónus */
-  const c0 = cs.mem0, c1 = cs.mem1, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-  fans.forEach(f => {
-    const NB = f.bd.length, NR = f.ring.length, v0 = f.v0;
-    for (let i = 0; i < NB - 1; i++) idx.push(v0, v0 + 1 + i, v0 + 2 + i);
-    for (let r = 0; r < NR - 1; r++) for (let i = 0; i < NB - 1; i++) { const a = v0 + 1 + r * NB + i, b = a + 1, c = a + NB, d = c + 1; idx.push(a, c, b, b, c, d); }
-    col.set(mix(c0, c1, 0.1), v0 * 3);
-    for (let r = 0; r < NR; r++) for (let i = 0; i < NB; i++) { const k = f.ring[r], c = mix(c0, c1, Math.pow(k, 1.3) * (0.6 + 0.4 * (1 - f.bd[i].rib * 0.9))), sh = 0.8 + 0.2 * (1 - f.bd[i].rib), o = (v0 + 1 + r * NB + i) * 3; col[o] = c[0] * sh; col[o + 1] = c[1] * sh; col[o + 2] = c[2] * sh; }
-  });
-  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.setIndex(idx);
-  const mem = new T.Mesh(geo, M.mem); mem.castShadow = true; mem.receiveShadow = true; mem.frustumCulled = false; g.add(mem);
-  /* csontok */
-  const bones = [], mkBone = () => { const gg = l3TubeGeo(10, 6), m = new T.Mesh(gg, M.bone); m.castShadow = true; m.frustumCulled = false; g.add(m); return { g: gg, m: m }; };
-  const hum = mkBone(), ulna = mkBone(); for (let i = 0; i < nF; i++) bones.push(mkBone());
-  const ball = r => { const m = new T.Mesh(new T.SphereGeometry(r, 10, 8), M.bone); m.castShadow = true; g.add(m); return m; };
-  const jS = ball(3.0), jE = ball(2.5), jW = ball(2.7);
-  const thumb = new T.Mesh(new T.ConeGeometry(1.7, 8.5, 7), M.claw); thumb.castShadow = true; g.add(thumb);
-  const tipClaw = new T.Mesh(new T.ConeGeometry(0.9, 4, 6), M.claw); tipClaw.castShadow = true; g.add(tipClaw);
-  const up = new T.Vector3(0, 1, 0), orient = (m, from, dir) => { m.position.set(from[0], from[1], from[2]); m.quaternion.setFromUnitVectors(up, new T.Vector3(dir[0], dir[1], dir[2]).normalize()); };
-
-  function pose(u) {
-    const t = B2 ? Math.min(1, Math.max(0, u)) : 0, Bp = B2 || A, lerp = wgV.lerp;
-    const E = lerp(A.E, Bp.E, t), W = lerp(A.W, Bp.W, t), Bb = lerp(A.B, Bp.B, t), n = wgV.norm(lerp(A.n, Bp.n, t)), amp = amp0 * (1 - t) + amp0 * 0.18 * t;
-    const tips = A.tips.map((a, i) => {
-      const b = Bp.tips[i], da = wgV.norm(wgV.sub(a, A.W)), db = wgV.norm(wgV.sub(b, Bp.W)), L = wgV.len(wgV.sub(a, A.W)) * (1 - t) + wgV.len(wgV.sub(b, Bp.W)) * t;
-      return wgV.add(W, wgV.mul(wgV.norm(lerp(da, db, t)), L));
-    });
-    const S0 = [0, 0, 0], bp = q => {   // a perem egy pontja: [pozíció, redő-amplitúdó]
-      if (q.k === 'tip') return [tips[q.i], 0];
-      if (q.k === 'sc') {
-        const p0 = tips[q.i], p1 = q.i < nF - 1 ? tips[q.i + 1] : Bb, m = lerp(p0, p1, q.u), sg = sag * (q.i < nF - 1 ? 1 : 1.5) * 4 * q.u * (1 - q.u);
-        return [wgV.add(m, wgV.mul(wgV.sub(W, m), sg)), amp * q.s * Math.sin(q.u * Math.PI)];
-      }
-      if (q.k === 'B') return [Bb, 0]; if (q.k === 'W') return [W, 0]; if (q.k === 'S') return [S0, 0];
-      return [lerp(Bb, S0, q.t), amp * 0.5 * q.s];
-    };
-    fans.forEach(f => {
-      const C = f.c === 'W' ? W : E, NB = f.bd.length, NR = f.ring.length, pts = f.bd.map(bp), o0 = f.v0 * 3;
-      pos[o0] = C[0]; pos[o0 + 1] = C[1]; pos[o0 + 2] = C[2];
-      for (let r = 0; r < NR; r++) {
-        const k = f.ring[r], kd = Math.pow(k, 1.25);
-        for (let i = 0; i < NB; i++) {
-          const p = pts[i][0], a = pts[i][1] * kd, o = (f.v0 + 1 + r * NB + i) * 3;
-          pos[o] = C[0] + (p[0] - C[0]) * k + n[0] * a; pos[o + 1] = C[1] + (p[1] - C[1]) * k + n[1] * a; pos[o + 2] = C[2] + (p[2] - C[2]) * k + n[2] * a;
-        }
-      }
-    });
-    geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
-    wgBoneSet(hum.g, S0, E, 3.5, 2.8, A.hb ? wgV.mul(n, A.hb * (1 - t)) : null);
-    wgBoneSet(ulna.g, E, W, 2.8, 2.3, A.ub ? wgV.mul(n, A.ub * (1 - t)) : null);
-    tips.forEach((tp, i) => { const bnd = A.bend && A.bend[i] ? wgV.mul(A.bend[i], 1 - t) : null; wgBoneSet(bones[i].g, W, tp, i === 0 ? 2.5 : 2.0, i === 0 ? 0.8 : 0.55, bnd); });
-    jS.position.set(0, 0, 0); jE.position.set(E[0], E[1], E[2]); jW.position.set(W[0], W[1], W[2]);
-    const fw = wgV.norm(sp.fwd || [-1, 0, 0]), fo = wgV.norm(wgV.add(wgV.sub(W, E), wgV.mul(fw, 9)));
-    orient(thumb, wgV.add(W, wgV.mul(fo, 3)), fo);
-    const d0 = wgV.norm(wgV.sub(tips[0], W)); orient(tipClaw, wgV.add(tips[0], wgV.mul(d0, 0.8)), d0);
-  }
-  pose(0);
-  const api = { g: g, pose: pose, mem: mem };
-  g.traverse(o => { if (o.isMesh) o.userData.wing = true; });
-  return api;
-}
-
-
-/* ===== 3D dísz: fekvő sárkány a könyvhalmon (sarkany-fekvo). A fekete, fújó sárkány (kis-sarkany): lib3d-fly.js (közös fej-szerelvény: dgHeadRig) =====
-   v13: teljes átépítés – felemelt nyak és fej (olvasható sziluett), ék alakú fej szemöldök-gerinccel és résnyi pupillájú, nehéz szemhéjú szemmel,
-   izmos láb/comb, hasi lemezek (valódi dombormű), pikkely-bump + „sütött” AO (SDF-mintavétel) csúcsszínekben, nyújtott szárny csontokkal,
-   ráncolt hártyával és íves élekkel, sötét bőrkötetű könyvhalom aranyozott, címkézett gerinccel.
-   Modell-egységek: a dísz alja a polcon, X jobbra, Y fel, Z a néző felé; kRoot(it, DG_VH) skáláz. */
-'use strict';
-
-const DG_VH = 124;
-const dgC = {};
-function dgColInit() {
-  if (dgC.back) return;
-  Object.assign(dgC, { back: lc('#151a10'), body: lc('#5a4424'), belly: lc('#7c6434'), bellyD: lc('#9a7e42'), mem0: lc('#34290f'), mem1: lc('#86692f'), memEdge: lc('#b89c58'), jawIn: lc('#2e2010'), hornB: lc('#3a2c16'), hornT: lc('#bba064') });   // antik bronz
-}
-const dgMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const dgSm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-/* SDF-gradiens (felület-normál) */
-function dgNormY(f, x, y, z) { const e = 0.8; const gx = f(x + e, y, z) - f(x - e, y, z), gy = f(x, y + e, z) - f(x, y - e, z), gz = f(x, y, z + e) - f(x, y, z - e), l = Math.hypot(gx, gy, gz) || 1; return [gx / l, gy / l, gz / l]; }
-/* sütött ambient occlusion: a normál mentén mintavételezett SDF-ből (zugokban sötétebb) */
-function dgAO(f, x, y, z, n) {
-  let occ = 0, w = 1;
-  for (let i = 1; i <= 4; i++) { const h = 0.5 + i * i * 0.55, d = f(x + n[0] * h, y + n[1] * h, z + n[2] * h); occ += Math.max(0, h - d) / h * w; w *= 0.62; }
-  return Math.max(0.3, 1 - 0.5 * occ);
-}
-/* csúcsszín: a hát sötét, az oldal vörös, a has meleg bronz; zugokban AO. dorsal(x,y,n) a „hát felé” mutató összetevőt adja (nyakon más, mint a törzsön) */
-function dgShade(f, cs, o) {
-  o = o || {};
-  return (x, y, z) => {
-    const n = dgNormY(f, x, y, z), dd = o.dorsal ? o.dorsal(x, y, z, n) : n[1], up = dgSm(-0.15, 0.6, dd), dn = dgSm(0.12, 0.62, -n[1]) * (o.noBelly ? 0 : 1);
-    let c = dgMix(cs.body, cs.back, up);
-    if (dn > 0) c = dgMix(c, dgMix(cs.belly, cs.bellyD, dgSm(0.4, 0.95, dn)), dn);
-    const ao = dgAO(f, x, y, z, n);
-    return [c[0] * ao, c[1] * ao, c[2] * ao];
-  };
-}
-/* felület-pont fentről (tüskék, páncél-lemezek): (x,z) fölül lefelé lépkedve */
-function dgTop(f, x, z, y0, y1) {
-  for (let y = y0; y > y1; y -= 0.6) if (f(x, y, z) < 0) { let a = y, b = y + 0.6; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (f(x, m, z) < 0) a = m; else b = m; } const yy = (a + b) / 2, n = dgNormY(f, x, yy, z); return { p: [x, yy, z], n: n }; }
-  return null;
-}
-function dgOrient(m, n) { const T = THREE, v = new T.Vector3(n[0], n[1], n[2]).normalize(); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v); }
-/* tűzsugár: n db additív fénypamacs a from pontból a dir irányba (hossz len), sárga → narancs → vörös, nő a méret */
-function dgJet(parent, from, dir, len, scale) {
-  const T = THREE, d = dir.clone().normalize(), N = 15;
-  for (let i = 0; i < N; i++) setTimeout(() => {
-    if (!L3.on) return;
-    const sp = l3Sprite(l3Glow(), 0xffffff, 8, 0); sp.material.blending = T.AdditiveBlending; sp.material.depthWrite = false; sp.renderOrder = 8; parent.add(sp);
-    const c = new T.Color(); const life = 0.55 + Math.random() * 0.25, v = (len / life) * (0.75 + Math.random() * 0.5), wob = Math.random() * 6, sz = (6 + Math.random() * 3) * (scale || 1);
-    l3Anim(life, u => {
-      const t = u * life; sp.position.set(from.x + d.x * v * t + Math.sin(t * 9 + wob) * 1.4, from.y + d.y * v * t + 6 * t * t + Math.cos(t * 7 + wob) * 1.2, from.z + d.z * v * t);
-      c.setRGB(1, 0.95 - u * 0.62, 0.55 - u * 0.5); sp.material.color.copy(c); sp.material.opacity = Math.min(1, u * 8) * (1 - u * u) * 0.95; const k = sz * (0.7 + u * 1.9); sp.scale.set(k, k, 1);
-    }, () => { parent.remove(sp); sp.material.dispose(); });
-  }, i * 38);
-}
-/* hártya: legyező a gyökértől az élpontokig, 3 gyűrűvel (színátmenet + enyhe ráncolás), kétoldalas; rip(i,k) a z-eltolás */
-function dgFan(root, edge, c0, c1, mat, parent, rip, tipTint) {
-  const T = THREE, n = edge.length, pos = [], col = [], idx = [], RK = [0.34, 0.68, 1];
-  pos.push(root[0], root[1], root[2]); col.push(c0[0], c0[1], c0[2]);
-  RK.forEach((k, li) => {
-    for (let i = 0; i < n; i++) {
-      const e = edge[i], z = root[2] + (e[2] - root[2]) * k + (rip ? rip(i, k) : 0) + li * 0.25;
-      pos.push(root[0] + (e[0] - root[0]) * k, root[1] + (e[1] - root[1]) * k, z);
-      const c = dgMix(c0, c1, k * k), tt = 1 + ((tipTint && tipTint(i)) - 1) * k * k; col.push(c[0] * tt, c[1] * tt, c[2] * tt);
-    }
-  });
-  for (let i = 0; i < n - 1; i++) idx.push(0, 1 + i, 2 + i);
-  for (let r = 0; r < 2; r++) for (let i = 0; i < n - 1; i++) { const a = 1 + r * n + i, b = a + 1, c = a + n, d = c + 1; idx.push(a, c, b, b, c, d); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; if (parent) parent.add(m); return m;
-}
-/* csont: vékony, enyhén ívelt cső a→b (b felé vékonyodik) */
-function dgBone(a, b, r0, r1, mat, parent, bend) {
-  const g = l3TubeGeo(8, 6), mid = [(a[0] + b[0]) / 2 + (bend ? bend[0] : 0), (a[1] + b[1]) / 2 + (bend ? bend[1] : 0), (a[2] + b[2]) / 2 + (bend ? bend[2] : 0)];
-  l3TubeSet(g, t => { const u = 1 - t; return [u * u * a[0] + 2 * u * t * mid[0] + t * t * b[0], u * u * a[1] + 2 * u * t * mid[1] + t * t * b[1], u * u * a[2] + 2 * u * t * mid[2] + t * t * b[2]]; }, t => r0 + (r1 - r0) * t, null, [0, 0, 1]);
-  const m = new THREE.Mesh(g, mat); m.castShadow = true; if (parent) parent.add(m); return m;
-}
-/* kapszula-lánc SDF (farok, nyak): pts = [[x,y,z,r],…] */
-function dgChain(x, y, z, pts, k) {
-  let d = 1e9; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], s = sdCone(x, y, z, a[0], a[1], a[2], b[0], b[1], b[2], a[3], b[3]); d = i ? smin(d, s, k) : s; } return d;
-}
-/* csúcsszín egy csőre a hossz mentén (szarv: sötét tő → csontszínű hegy) */
-function dgTubeCol(g, fn) {
-  const n = g.userData.n, m = g.userData.m, a = new Float32Array((n + 1) * (m + 1) * 3);
-  for (let i = 0; i <= n; i++) { const c = fn(i / n); for (let j = 0; j <= m; j++) { const o = (i * (m + 1) + j) * 3; a[o] = c[0]; a[o + 1] = c[1]; a[o + 2] = c[2]; } }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-}
-/* szem: sötét, fényes szemgolyó + íriszsapka (borostyán, függőleges résnyi pupilla) + két fényfolt + nehéz felső szemhéj; a csoport a szemgolyó közepe */
-function dgIrisTex() {
-  return kTex(256, 256, (g, W) => {
-    const c = W / 2, gr = g.createRadialGradient(c, c, 4, c, c, c);
-    gr.addColorStop(0, '#ffe9a0'); gr.addColorStop(0.35, '#ffc23a'); gr.addColorStop(0.72, '#d96a12'); gr.addColorStop(0.92, '#7a2208'); gr.addColorStop(1, '#1d0803');
-    g.fillStyle = gr; g.fillRect(0, 0, W, W);
-    g.strokeStyle = 'rgba(120,40,0,.35)'; g.lineWidth = 2; for (let i = 0; i < 56; i++) { const a = i / 56 * 6.283; g.beginPath(); g.moveTo(c + Math.cos(a) * 30, c + Math.sin(a) * 30); g.lineTo(c + Math.cos(a) * 112, c + Math.sin(a) * 112); g.stroke(); }
-    const sl = g.createRadialGradient(c, c, 2, c, c, 46); sl.addColorStop(0, 'rgba(0,0,0,1)'); sl.addColorStop(0.7, 'rgba(0,0,0,1)'); sl.addColorStop(1, 'rgba(0,0,0,0)');
-    g.save(); g.translate(c, c); g.scale(0.26, 1.55); g.translate(-c, -c); g.fillStyle = sl; g.beginPath(); g.arc(c, c, 46, 0, 6.283); g.fill(); g.restore();
-  }, 'dgIris');
-}
-function dgEye(parent, x, y, z, r, M, yaw) {
-  const T = THREE, g = new T.Group(); g.position.set(x, y, z); g.rotation.y = yaw || 0; parent.add(g);
-  const ball = new T.Mesh(new T.SphereGeometry(r, 22, 16), M.rim); ball.scale.set(1, 0.96, 0.96); g.add(ball);
-  const pg = new T.Group(); g.add(pg);
-  const cg = new T.SphereGeometry(r * 1.012, 30, 14, 0, Math.PI * 2, 0, 0.95); cg.rotateX(Math.PI / 2);
-  { const p = cg.attributes.position, uv = cg.attributes.uv, R = r * 1.012 * Math.sin(0.95); for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (2 * R), 0.5 + p.getY(i) / (2 * R)); uv.needsUpdate = true; }
-  const iris = new T.Mesh(cg, M.iris); pg.add(iris);
-  const h1 = new T.Mesh(new T.SphereGeometry(r * 0.2, 8, 6), M.glint); h1.position.set(r * 0.34, r * 0.38, r * 0.86); pg.add(h1);
-  const h2 = new T.Mesh(new T.SphereGeometry(r * 0.1, 8, 6), M.glint); h2.position.set(-r * 0.24, -r * 0.32, r * 0.9); pg.add(h2);
-  const pu = pg;
-  const lid = new T.Group(); g.add(lid);
-  const lm = new T.Mesh(new T.SphereGeometry(r * 1.13, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.lid); lm.castShadow = true; lid.add(lm);
-  const arc = new T.Mesh(new T.TorusGeometry(r * 0.8, r * 0.09, 6, 16, Math.PI), M.line); arc.rotation.z = Math.PI; arc.position.set(0, r * 0.1, r * 0.94); arc.scale.y = 0.5; arc.visible = false; g.add(arc);
-  return { g: g, pg: pg, pu: pu, lid: lid, arc: arc, r: r };
-}
-
-/* ---------- könyvhalom: sötét bőrkötetek aranyozott gerinccel (a gerinc a néző felé néz) ---------- */
-function dgPagesTex() {
-  return kTex(64, 64, (g, W, H) => { g.fillStyle = '#e9dcc0'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(120,92,52,.55)'; g.lineWidth = 1; for (let y = 2; y < H; y += 2.6) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }, 'dgPages');
-}
-const DG_BOOKS = [
-  { c: '#4a0f1d', t: 'A SÁRKÁNY KÖNYVE', w: 212, h: 14, d: 112, x: 2, z: 10, ry: 0.0 },
-  { c: '#1c1a2e', t: 'ÉJFÉLI MESÉK', w: 204, h: 12, d: 104, x: 0, z: 9, ry: 0.03 },
-  { c: '#2f1d12', t: 'SÖTÉT LÁNGOK', w: 196, h: 11, d: 98, x: 6, z: 8, ry: -0.025 }
-];
-function dgSpineTex(b, i) {
-  return kTex(1024, 128, (g, W, H) => {
-    g.fillStyle = b.c; g.fillRect(0, 0, W, H);
-    const rng = dcRng(30 + i); for (let k = 0; k < 2600; k++) { g.fillStyle = 'rgba(' + (rng() < 0.5 ? '255,235,210' : '0,0,0') + ',' + (0.025 + rng() * 0.06).toFixed(3) + ')'; g.fillRect(rng() * W, rng() * H, 1 + rng() * 5, 1 + rng() * 2); }
-    const gold = g.createLinearGradient(0, 0, 0, H); gold.addColorStop(0, '#f1d78b'); gold.addColorStop(0.5, '#c79a3a'); gold.addColorStop(1, '#8a6420');
-    g.fillStyle = gold; g.fillRect(0, 7, W, 3); g.fillRect(0, H - 10, W, 3); g.fillRect(0, 13, W, 1.4); g.fillRect(0, H - 15, W, 1.4);
-    [0.11, 0.2, 0.8, 0.89].forEach(q => { const x = q * W; g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x - 9, 0, 18, H); g.fillStyle = b.c; g.fillRect(x - 7, 0, 14, H); g.fillStyle = gold; g.fillRect(x - 6, 0, 3, H); g.fillRect(x + 3, 0, 3, H); g.fillRect(x - 1, 0, 2, H); });
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(W * 0.3, 20, W * 0.4, H - 40); g.strokeStyle = gold; g.lineWidth = 3; g.strokeRect(W * 0.3 + 2, 22, W * 0.4 - 4, H - 44);
-    g.font = '600 50px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(b.t, W / 2 + 2, H / 2 + 4); g.fillStyle = gold; g.fillText(b.t, W / 2, H / 2 + 2);
-    [0.265, 0.735].forEach(q => { g.fillStyle = gold; g.beginPath(); g.moveTo(q * W, H / 2 - 12); g.lineTo(q * W + 9, H / 2); g.lineTo(q * W, H / 2 + 12); g.lineTo(q * W - 9, H / 2); g.fill(); });
-    const sh = g.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(255,255,255,.1)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
-  }, 'dgSpine' + i);
-}
-function dgBook(parent, M, i, y) {
-  const T = THREE, b = DG_BOOKS[i], g = new T.Group(); g.position.set(b.x, y + b.h / 2, b.z); g.rotation.y = b.ry; const cov = M.cov[i];
-  const mk = (bw, bh, bd, mat, px, py, pz) => { const m = new T.Mesh(new T.BoxGeometry(bw, bh, bd), mat); m.position.set(px, py, pz); m.castShadow = true; m.receiveShadow = true; m.userData.part = 'book'; g.add(m); parts.push(m); return m; };
-  const w = b.w, h = b.h, d = b.d, cb = 2.5;
-  mk(w, cb, d, cov, 0, -h / 2 + cb / 2, 0); mk(w, cb, d, cov, 0, h / 2 - cb / 2, 0);                  // fedlap és hátlap
-  mk(w - 3.5, h - 2 * cb + 0.4, d - 7, M.pages, 0, 0, -3.2);                                           // lapok (hátul, a gerinc ellenében)
-  const sp = new T.Mesh(new T.BoxGeometry(w, h - 2 * cb + 0.4, 3.2), [cov, cov, cov, cov, M.spine[i], cov]); sp.position.set(0, 0, d / 2 - 1.6); sp.castShadow = true; sp.receiveShadow = true; sp.userData.part = 'book'; g.add(sp); parts.push(sp);
-  mk(w - 3.5, h - 2 * cb + 0.4, 3, cov, 0, 0, -d / 2 + 1.5);                                          // hátsó borító-él
-  parent.add(g); return g;
-}
-
-/* ---------- a fekvő sárkány: formák ---------- */
-const DG_NECK = [[-30, 60, 7, 13.2], [-39, 68, 12, 11.4], [-46, 79, 16, 9.8], [-50, 90, 19, 8.7], [-51, 98, 21, 8.2]];
-const dgE = (x, y, z, cx, cy, cz, rx, ry, rz) => sdEll(x - cx, y - cy, z - cz, rx, ry, rz);
-function dgLieBody(x, y, z) {
-  let d = dgE(x, y, z, -24, 55, 1, 24, 19.5, 21);                                                    // mellkas
-  d = smin(d, dgE(x, y, z, 4, 53, 0, 30, 17.5, 20), 12);                                             // törzs
-  d = smin(d, dgE(x, y, z, 38, 54, 1, 22, 18, 19.5), 10);                                            // csípő
-  d = smin(d, dgChain(x, y, z, DG_NECK, 8), 9);                                                      // nyak
-  d = smin(d, dgE(x, y, z, 40, 51, 15, 16.5, 16, 10.5), 8);                                          // hátsó comb
-  d = smin(d, sdCone(x, y, z, 47, 44, 19, 40, 39.5, 31, 8.4, 5.6), 6);                               // hátsó lábszár
-  d = smin(d, dgE(x, y, z, 33, 38.4, 37, 12, 4.4, 8.5), 4);                                          // hátsó talp
-  d = smin(d, dgE(x, y, z, -27, 50, 13, 11, 14, 9), 7);                                              // váll
-  d = smin(d, sdCone(x, y, z, -27, 52, 13, -35, 43, 28, 9, 6.4), 6);                                 // mellső láb felső
-  d = smin(d, sdCone(x, y, z, -35, 43, 28, -43, 39.6, 38, 6.4, 5.2), 4);                             // alsó
-  d = smin(d, dgE(x, y, z, -45, 38.5, 43.5, 8.6, 4.3, 7.8), 3);                                      // mancs
-  d = smin(d, sdCone(x, y, z, -17, 49, 8, -12, 42, 24, 8, 5.8), 6);                                  // távolabbi mellső láb
-  d = smin(d, dgE(x, y, z, -10, 38.6, 35, 7.8, 4.1, 7.2), 3);                                        // távolabbi mancs
-  const bw = Math.min(1, Math.max(0, (48 - y) / 7)), rid = bw > 0 ? 0.55 * bw * Math.pow(0.5 + 0.5 * Math.sin(x * 1.15), 0.7) : 0;   // hasi lemezek: valódi dombormű
-  return d + rid * (z > 6 ? 1 : 0.6) - 0.28 * bw;
-}
-const DG_TAIL = [[58, 53, 2, 12.2], [76, 50, -3, 10.4], [92, 46, -1, 8.6], [103, 43, 7, 7], [102, 41, 20, 5.6], [92, 39.6, 30, 4.5], [78, 38.8, 34, 3.6], [66, 38.4, 34, 3]];
-function dgLieTail(x, y, z) { return dgChain(x, y, z, DG_TAIL, 4.5); }
-const DG_DORSAL = (x, y, z, n) => { const w = dgSm(62, 76, y); return n[1] * (1 - w) + (0.82 * n[0] + 0.45 * n[1]) * w; };
-function dgLieBodyGeo() { dgColInit(); return drGeoOnce('dgLieBody', () => sdfGeo(dgLieBody, [-64, 33, -26], [66, 107, 52], 1.25, dgShade(dgLieBody, dgC, { dorsal: DG_DORSAL }))); }
-function dgLieTailGeo() { dgColInit(); const P = DG_TAIL[0], f = (x, y, z) => dgLieTail(x + P[0], y + P[1], z + P[2]); return drGeoOnce('dgLieTail', () => sdfGeo(f, [-16, -24, -18], [56, 14, 42], 1.2, dgShade(f, dgC, {}))); }
-function dgHeadF(x, y, z) {   // fej-lokális: az origó a koponya közepe, +z előre (pofa), +y fel
-  const ax = Math.abs(x), E = (cx, cy, cz, rx, ry, rz) => sdEll(x - cx, y - cy, z - cz, rx, ry, rz), Q = (cx, cy, cz, rx, ry, rz) => sdEll(ax - cx, y - cy, z - cz, rx, ry, rz);   // Q: tükrözött (x előjele nem számít)
-  let d = E(0, 0, -1, 10.4, 9, 11.6);                                       // koponya
-  d = smin(d, E(0, -2.6, 13.4, 6.6, 4.9, 11.4), 5.5);                       // hosszú felső pofa
-  d = smin(d, E(0, -1.8, 24.6, 4.6, 3.5, 4.6), 3);                          // orrvég
-  d = smin(d, Q(6.6, 5.4, 3.6, 4.3, 2.5, 6.6), 2.4);                        // szemöldök-gerinc
-  d = smin(d, Q(8.4, -2.8, -1.6, 3.6, 4.4, 7.2), 4);                        // arccsont
-  d = smin(d, Q(3, -0.4, 27.4, 2.3, 1.6, 2.2), 1.8);                        // orrlyuk-dudor
-  d = smin(d, E(0, 6.6, -4, 1.9, 2.2, 8), 3);                               // koponya-taréj
-  d = smax(d, -sdSph(ax - 7.9, y - 2.5, z - 5.4, 3.7), 1.4);                // szemüreg
-  d = smax(d, -sdEll(ax - 3, y + 0.4, z - 27.2, 1.3, 0.8, 1.6), 0.8);       // orrlyuk
-  return d;
-}
-function dgJawF(x, y, z) {   // csukló-lokális (a csukló az origó); előre +z
-  const ax = Math.abs(x);
-  let d = sdEll(x, y + 0.6, z - 11.4, 5.0, 2.5, 12.4);
-  d = smin(d, sdEll(ax - 4.4, y - 1.0, z - 3.4, 2.4, 2.9, 6.0), 3);
-  d = smin(d, sdSph(x, y + 0.6, z - 22.8, 2.9), 2);
-  return d;
-}
-const dgFaceShade = (f, o) => dgShade(f, dgC, o || { dorsal: (x, y, z, n) => n[1] * 0.8 + 0.2 * n[2] });
-function dgHeadGeo(cs, key) { dgColInit(); cs = cs || dgC; return drGeoOnce(key || 'dgHead', () => sdfGeo(dgHeadF, [-14, -14, -14], [14, 13, 31], 0.75, dgShade(dgHeadF, cs, { dorsal: (x, y, z, n) => n[1] * 0.8 + 0.2 * n[2] }))); }
-function dgJawGeo(cs, key) { dgColInit(); cs = cs || dgC; return drGeoOnce((key || 'dgHead') + 'J', () => sdfGeo(dgJawF, [-9, -5, -7], [9, 6, 27], 0.7, dgShade(dgJawF, cs, { dorsal: (x, y, z, n) => n[1] * 0.5 }))); }
-
-function dgMats(bk) {   // bk: fekete (repülő) sárkány – sötét kék-szürke fényű színek, könyvek nélkül
-  const T = THREE;
-  const M = {
-    body: l3Skin({ color: '#ffffff', kind: 'scale', cell: 3.3, amt: 0.55, rough: 0.5, metal: 0.88, env: 1.15, vcol: true }),
-    skin: l3Skin({ color: bk ? '#17181f' : '#6a5028', kind: 'scale', cell: 3.3, amt: 0.4, rough: 0.46, metal: 0.9, env: 1.2 }),
-    horn: l3Skin({ color: '#ffffff', kind: 'grain', cell: 3, amt: 0.3, rough: 0.4, metal: 0.85, env: 1.2, vcol: true }), spike: l3Skin({ color: bk ? '#0b0b0f' : '#3e2e16', kind: 'grain', cell: 3, amt: 0.2, rough: 0.4, metal: 0.9, env: 1.2 }), claw: kVinyl('#c9b27a', { roughness: 0.32, metalness: 0.8 }), tooth: kVinyl('#d8c590', { roughness: 0.3, metalness: 0.8 }),
-    iris: new T.MeshStandardMaterial({ map: dgIrisTex(), roughness: 0.18, metalness: 0, emissive: l3Col('#ff9a10'), emissiveMap: dgIrisTex(), emissiveIntensity: 0.28 }), rim: new T.MeshStandardMaterial({ color: l3Col('#241008'), roughness: 0.3 }),
-    glint: new T.MeshBasicMaterial({ color: 0xffffff }), line: new T.MeshBasicMaterial({ color: 0x1a0507 }),
-    lid: l3Skin({ color: bk ? '#0e0f14' : '#3a0910', kind: 'scale', cell: 2.6, amt: 0.45, rough: 0.5, env: 0.6 }),
-    mem: new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.5, metalness: 0.85, side: T.DoubleSide, envMapIntensity: 1.0 }),
-    bone: kVinyl(bk ? '#0e0f13' : '#5a4220', { roughness: 0.4, metalness: 0.9 }),
-    nos: new T.MeshBasicMaterial({ color: 0x0c0507 }), mouth: new T.MeshStandardMaterial({ color: l3Col('#7a1a2a'), roughness: 0.6 }), tongue: new T.MeshStandardMaterial({ color: l3Col('#c4546a'), roughness: 0.5 }),
-    brow: kVinyl(bk ? '#0b0b0f' : '#1b0a0d', { roughness: 0.35 }),
-    pages: bk ? null : new T.MeshStandardMaterial({ map: dgPagesTex(), roughness: 0.9 }),
-    cov: bk ? [] : DG_BOOKS.map(b => l3Skin({ color: b.c, kind: 'grain', cell: 3, amt: 0.45, rough: 0.62, env: 0.4 })),
-    spine: bk ? [] : DG_BOOKS.map((b, i) => new T.MeshStandardMaterial({ map: dgSpineTex(b, i), roughness: 0.5, metalness: 0.12, envMapIntensity: 0.6 }))
-  };
-  return M;
-}
-let parts = null;   // dgBook használja a build alatt
-/* összecsukott szárny: váll → könyök (hátra-fel) → csukló (előre-fel) → 4 ujj hátrafelé; hártya ráncolt, íves élű */
-function dgWing(M, far, cs) {
-  cs = cs || dgC;
-  const T = THREE, g = new T.Group(), w = new T.Group(); g.add(w);
-  const R = [0, 0, 0], E = [12, 30, 0], Wr = [-4, 47, 0], F = [[48, 41, 1.5], [62, 28, 2.4], [70, 14, 3.2], [68, 1, 3.6]], B = [48, -3, 2];
-  const root = [26, 10, 0], tips = [Wr, F[0], F[1], F[2], F[3], B], edge = [];
-  tips.forEach((t, i) => {   // a hártya széle: ívesen befelé hajló „függöny” két ujjcsúcs között (több mintapont → sima ív, nem V-alakú csúcs)
-    edge.push(t);
-    if (i < tips.length - 1) { const a = t, b = tips[i + 1]; [0.2, 0.4, 0.6, 0.8].forEach(u => { const mx = a[0] + (b[0] - a[0]) * u, my = a[1] + (b[1] - a[1]) * u, sag = 0.34 * 4 * u * (1 - u); edge.push([mx + (root[0] - mx) * sag, my + (root[1] - my) * sag, a[2] + (b[2] - a[2]) * u + 1]); }); }
-  });
-  edge.push(R);
-  const k = far ? 0.72 : 1, c0 = dgMix(cs.mem0, cs.back, 0.2).map(v => v * k), c1 = cs.mem1.map(v => v * k);
-  const mm = dgFan(root, edge, c0, c1, M.mem, w, (i, kk) => Math.sin(i * 1.1) * 0.5 * kk, i => (i % 4 === 0 ? 1.25 : 0.75 + 0.1 * (i % 4))); mm.userData.part = 'wing'; if (parts) parts.push(mm);
-  dgBone(R, E, 2.9, 2.2, M.bone, w, [2, -3, 0]); dgBone(E, Wr, 2.3, 1.7, M.bone, w, [-3, 1, 0]);
-  F.forEach((f, i) => dgBone(Wr, f, 2.0, 0.7, M.bone, w, [0, i ? 1.5 : 3, 0]));
-  const th = new T.Mesh(new T.ConeGeometry(1.5, 6, 6), M.claw); th.position.set(Wr[0] - 1.5, Wr[1] + 3.2, 0); th.rotation.z = 0.35; w.add(th);
-  g.userData.w = w; return g;
-}
-/* a fej szerelvénye (fej + állkapocs + fogak + orrlyuk + szem + szemöldök + szarvak); a fej-csoportot (head) a hívó helyezi el. cs: színpaletta, key: a háló gyorsítótár-kulcsa */
-function dgHeadRig(M, cs, P, key, head) {
-  const T = THREE;
-  const hm = new T.Mesh(dgHeadGeo(cs, key), M.body); hm.castShadow = true; hm.receiveShadow = true; head.add(P(hm, 'head'));
-  const jaw = new T.Group(); jaw.position.set(0, -5.4, -1.2); head.add(jaw);
-  const jm = new T.Mesh(dgJawGeo(cs, key), M.body); jm.castShadow = true; jaw.add(P(jm, 'head'));
-  const mo = new T.Mesh(new T.SphereGeometry(1, 14, 8), M.mouth); mo.scale.set(4.6, 1.2, 9.5); mo.position.set(0, 3.2, 11); mo.visible = false; jaw.add(mo);
-  const tg = new T.Mesh(new T.SphereGeometry(1, 12, 8), M.tongue); tg.scale.set(2.8, 1.2, 6.4); tg.position.set(0, 3.0, 12); tg.visible = false; jaw.add(tg);
-  [-1, 1].forEach(sx => {   // fogak: alsó agyarak + felső fogsor
-    const t = new T.Mesh(new T.ConeGeometry(0.8, 2.6, 5), M.tooth); t.position.set(sx * 3.4, 3.2, 20.6); jaw.add(t);
-    [0, 1, 2].forEach(k => { const u = new T.Mesh(new T.ConeGeometry(0.62 - k * 0.06, 2.0 - k * 0.2, 5), M.tooth); u.position.set(sx * (3.7 + k * 0.5), -8.3, 19.0 - k * 4.2); u.rotation.x = Math.PI; head.add(u); });
-  });
-  const nostrils = [-1, 1].map(sx => { const n = new T.Mesh(new T.SphereGeometry(1, 8, 6), M.nos); n.scale.set(0.9, 0.55, 0.9); n.position.set(sx * 3, -0.8, 27.4); head.add(n); return n; });
-  const eyes = [-1, 1].map(sx => dgEye(head, sx * 7.4, 2.6, 5.2, 2.75, M, sx * 0.62));
-  const brows = [-1, 1].map(sx => { const b = new T.Mesh(new T.SphereGeometry(1, 12, 8), M.brow); b.scale.set(4.6, 1.2, 6.4); b.position.set(sx * 7.0, 8.0, 3.8); b.rotation.z = sx * -0.28; b.castShadow = true; head.add(b); b.userData.sx = sx; return b; });
-  [-1, 1].forEach(sx => {   // szarvak: hátra ívelő fő szarv + rövid pofaszarv + pofa-tüskék + fül-uszony
-    const g = l3TubeGeo(20, 10), cv = l3CatmullPts([[sx * 5.6, 6.4, -5], [sx * 8.4, 12, -10], [sx * 10.4, 17, -19], [sx * 9.6, 18.2, -30]]);
-    l3TubeSet(g, cv, t => 3.5 * Math.pow(1 - t, 0.9) + 0.22, (t, a) => 1 + 0.06 * Math.sin(t * 40), [0, 0, 1]); dgTubeCol(g, t => dgMix(cs.hornB, cs.hornT, dgSm(0.55, 1, t)));
-    const m = new T.Mesh(g, M.horn); m.castShadow = true; head.add(P(m, 'head'));
-    const g2 = l3TubeGeo(10, 8); l3TubeSet(g2, l3CatmullPts([[sx * 8.6, -1.2, -6], [sx * 12.4, -3, -10], [sx * 14.6, -2.4, -15]]), t => 2 * Math.pow(1 - t, 0.9) + 0.2, null, [0, 0, 1]); dgTubeCol(g2, t => dgMix(cs.hornB, cs.hornT, dgSm(0.5, 1, t)));
-    const m2 = new T.Mesh(g2, M.horn); m2.castShadow = true; head.add(P(m2, 'head'));
-    [[8.8, 1.4, 6.4, 2.6], [8.2, -2.2, 2.2, 2.2], [7.4, -4.8, -2, 1.8]].forEach(c => { const cm = new T.Mesh(new T.ConeGeometry(c[3] * 0.55, c[3] * 1.9, 6), M.spike); cm.position.set(sx * c[0], c[1], c[2]); cm.rotation.set(0, 0, -sx * Math.PI / 2 + sx * 0.4); cm.rotation.x = 0.3; head.add(cm); });
-  });
-  return { head: head, jaw: jaw, mo: mo, tg: tg, nostrils: nostrils, eyes: eyes, brows: brows };
-}
-/* a fekvő sárkány szárnya: a test felületéhez simuló összehajtott póz (A) és a kitárt, felemelt póz (B); a z-t a test SDF-éből számoljuk (az ujjak a hátra és az oldalra fekszenek) */
-function dgSurfZ(f, x, y, z0) { for (let z = 44; z > 0; z -= 0.5) if (f(x, y, z) < 0) return z; return z0 == null ? 7 : z0; }
-function dgLieWingSpec(side) {
-  const sz = (x, y) => dgSurfZ(dgLieBody, x, y, 8), amp = 5.6, zs = sz(-10, 66) - 3, S = [-10, 66, zs];
-  const P = (x, y, dz) => [x, y, sz(x, y) + (dz || 0)], R = p => [p[0] - S[0], p[1] - S[1], (p[2] - S[2]) * side];
-  const A = { E: R([10, 84, zs + 9]), W: R([-8, 104, zs + 7]), tips: [P(61, 85, amp + 1), P(57, 73, amp + 1.2), P(50, 62, amp + 1.4), P(43, 51, amp + 1.6)].map(R), B: R(P(34, 52, amp * 0.5 + 0.8)), n: [0, 0.25, side], bend: [[0, -8, 0], [0, -6, 0], [0, -4, 0], [0, -3, 0]], hb: 2, ub: 1.5 };
-  const Bp = { E: R([12, 94, zs + 24]), W: R([0, 128, zs + 38]), tips: [[62, 126, zs + 56], [52, 112, zs + 62], [42, 99, zs + 62], [32, 88, zs + 56]].map(R), B: R([30, 64, zs + 8]), n: [0, 0.78, side * 0.62] };
-  return { S: [S[0], S[1], S[2] * side], fwd: [-1, 0, 0], A: A, B: Bp, amp: amp, sag: 0.4 };
-}
-function dgLieBuild(it) {
-  dgColInit(); const T = THREE, K = kRoot(it, DG_VH), root = K.r; parts = [];
-  const M = dgMats();
-  const P = (m, part) => { m.userData.part = part; parts.push(m); return m; };
-  // könyvhalom
-  let by = 0; DG_BOOKS.forEach((b, i) => { dgBook(root, M, i, by); by += b.h + 0.4; });
-  const dg = new T.Group(); dg.position.y = by - 34.4; root.add(dg);   // a sárkány (lélegzik): a talpak a halom tetején (a modell-koordináták a ~34-es talp-magassághoz készültek)
-  const body = new T.Mesh(dgLieBodyGeo(), M.body); body.castShadow = true; body.receiveShadow = true; dg.add(P(body, 'body'));
-  // farok (a csípőnél forog)
-  const TP = DG_TAIL[0], tailG = new T.Group(); tailG.position.set(TP[0], TP[1], TP[2]); dg.add(tailG);
-  const tail = new T.Mesh(dgLieTailGeo(), M.body); tail.castShadow = true; tail.receiveShadow = true; tailG.add(P(tail, 'tail'));
-  const ts = t => { const q = t * (DG_TAIL.length - 1), i = Math.min(DG_TAIL.length - 2, Math.floor(q)), f = q - i, a = DG_TAIL[i], b = DG_TAIL[i + 1]; return [a[0] + (b[0] - a[0]) * f - TP[0], a[1] + (b[1] - a[1]) * f - TP[1], a[2] + (b[2] - a[2]) * f - TP[2], a[3] + (b[3] - a[3]) * f]; };
-  // farok-hegy: levél alakú lapát
-  const e = DG_TAIL[DG_TAIL.length - 1], tipG = new T.Group(); tipG.position.set(e[0] - TP[0] - 2, e[1] - TP[1] - 0.9, e[2] - TP[2] - 0.5); tailG.add(tipG);
-  const tipM = new T.Mesh(new T.SphereGeometry(1, 16, 10), M.skin); tipM.scale.set(9, 1.9, 5.4); tipM.rotation.y = 0.1; tipM.position.set(-6, 0, 0); tipM.castShadow = true; tipG.add(P(tipM, 'tail'));
-  // hátgerinc: tüskék a nyakon, a háton és a farkon (a hátsó vonal mentén kisebbedő sor)
-  const sp = (pos, nrm, h, r, par) => { const cm = new T.Mesh(new T.ConeGeometry(r, h, 6), M.spike); cm.position.set(pos[0] + nrm[0] * h * 0.25, pos[1] + nrm[1] * h * 0.25, pos[2] + nrm[2] * h * 0.25); dgOrient(cm, nrm); cm.castShadow = true; par.add(cm); };
-  DG_NECK.forEach((nk, i) => { if (!i) return; const r = nk[3], dir = [0.84, 0.5, -0.18]; sp([nk[0] + dir[0] * r * 0.92, nk[1] + dir[1] * r * 0.92, nk[2] + dir[2] * r * 0.92], [dir[0] + 0.1, dir[1] + 0.35, dir[2]], 6.6 - i * 0.7, 2.6 - i * 0.25, dg); });
-  const spine = [[-14, 0], [-5, -1], [4, -2], [13, -3], [22, -3], [31, -3], [40, -3], [49, -2]];
-  spine.forEach((s2, i) => { const r = dgTop(dgLieBody, s2[0], s2[1], 100, 33); if (!r) return; sp(r.p, [r.n[0] * 0.5 + 0.18, r.n[1] + 0.3, r.n[2] * 0.5], 6.2 - i * 0.4, 2.8 - i * 0.1, dg); });
-  for (let i = 0; i < 8; i++) { const q = 0.06 + i * 0.105, s2 = ts(q), r = dgTop(dgLieTail, s2[0] + TP[0], s2[2] + TP[2], s2[1] + TP[1] + 14, s2[1] + TP[1] - 12); if (!r) continue; sp([r.p[0] - TP[0], r.p[1] - TP[1], r.p[2] - TP[2]], [r.n[0] * 0.5, r.n[1] + 0.3, r.n[2] * 0.5], Math.max(1.8, 5 - i * 0.4), Math.max(0.8, 2.3 - i * 0.2), tailG); }
-  // karmok és lábujjak
-  const toe = (px, py, pz, sx, sz, ry) => { const g = new T.Group(); g.position.set(px, py, pz); g.rotation.y = ry; const t = new T.Mesh(new T.SphereGeometry(1, 10, 8), M.skin); t.scale.set(sx, 2.7, sz); t.castShadow = true; g.add(t); const c = new T.Mesh(new T.ConeGeometry(1.25, 4.4, 6), M.claw); c.rotation.x = Math.PI / 2 + 0.35; c.position.set(0, -0.3, sz + 1.5); c.castShadow = true; g.add(c); dg.add(g); };
-  [-1, 0, 1].forEach(k => { toe(-45 + k * 4.6, 37.6, 49.5 - Math.abs(k) * 1.0, 2.6, 4.2, -k * 0.3); toe(-10 + k * 4.2, 37.6, 40.6 - Math.abs(k) * 1.0, 2.4, 3.9, -k * 0.3); toe(33 + k * 4.8, 37.6, 42.6 - Math.abs(k) * 1.0, 2.7, 4.2, -k * 0.28); });
-  // szárnyak (v17): csontos, ráncolt hártyájú, a váll mögött a háton összehajtva; a távolabbi kicsit kisebb és lejjebb ül
-  const wings = [1, -1].map(side => {
-    const rig = dgWingRig(M, dgC, dgLieWingSpec(side)); if (side < 0) rig.g.scale.setScalar(0.9);
-    rig.g.traverse(o => { if (o.isMesh) { o.userData.part = 'wing'; parts.push(o); } }); dg.add(rig.g); rig.side = side; return rig;
-  });
-  // fej
-  const HP = [-52, 99, 21], head = new T.Group(); head.position.set(HP[0], HP[1], HP[2]); head.rotation.y = -0.55; dg.add(head);
-  const HR = dgHeadRig(M, dgC, P, 'dgHead', head), jaw = HR.jaw, mo = HR.mo, tg = HR.tg, nostrils = HR.nostrils, eyes = HR.eyes, brows = HR.brows;
-  kHit(head, 10, 0, -2, 19, 'nose');
-  // ----- állapot + animáció -----
-  const S = kState({ hx: 0, hy: 0, hz: 0, jaw: 0, lid: 0.2, brow: 0, lx: 0, ly: 0, tail: 0, tailZ: 0, wing: 0, breath: 0, vib: 0, tipw: 0, smile: 0 }, S => {
-    head.rotation.set(0.07 + S.hx, -0.55 + S.hy + S.lx * 0.16, S.hz); head.position.set(HP[0] + S.vib * 0.2, HP[1], HP[2]);
-    jaw.rotation.x = S.jaw * 0.5; mo.visible = S.jaw > 0.12; tg.visible = S.jaw > 0.12; mo.scale.y = 1.2 + S.jaw * 2.2; tg.position.y = 3.0 - S.jaw * 1.2;
-    eyes.forEach(e => { const c = Math.min(1, Math.max(0, S.lid)); e.lid.rotation.x = -0.35 + c * (Math.PI / 2 + 0.35); e.arc.visible = c > 0.93; e.pg.position.x = S.lx * 0.5; e.pg.position.y = -S.ly * 0.4; e.g.scale.y = 1; });
-    brows.forEach(b => { b.rotation.z = b.userData.sx * (-0.28 - S.brow * 0.45); b.position.y = 8.0 - S.brow * 1.5; });
-    dg.scale.set(1 + S.breath * 0.006, 1 + S.breath * 0.016, 1 + S.breath * 0.006); dg.position.x = S.vib * 0.3;
-    tailG.rotation.y = S.tail; tailG.rotation.z = S.tailZ; tipG.rotation.y = S.tipw;
-    wings.forEach(w => w.pose(S.wing * 0.9));
-  });
-  S.__apply();
-  const smokeAt = (n, big) => { for (let i = 0; i < n; i++) setTimeout(() => { if (!L3.on) return; [0, 1].forEach(k => { const lp = root.worldToLocal(nostrils[k].getWorldPosition(new T.Vector3())); drParticle(root, 'smoke', lp, { vx: (k ? 4 : -4) + (Math.random() - 0.5) * 4, vy: 9 + Math.random() * 5, vz: 8 + Math.random() * 5, life: 1.5, big: big || 1 }); }); }, i * 170); };
-  const hearts = n => { for (let i = 0; i < n; i++) setTimeout(() => { if (!L3.on) return; drParticle(root, 'heart', new T.Vector3(-56 + (Math.random() - 0.5) * 30, 126, 34 + Math.random() * 6), { vx: (Math.random() - 0.5) * 8, vy: 15 + Math.random() * 6, life: 1.8, big: 0.95 }); }, i * 220); };
-  const flame = () => {   // tűzcsóva a szájból: additív fénypamacsok sora + füst
-    const m = root.worldToLocal(jaw.getWorldPosition(new T.Vector3())), a = head.rotation.y;
-    dgJet(root, new T.Vector3(m.x - 4 + Math.sin(a) * 18, m.y - 1, m.z + 8 + Math.cos(a) * 12), new T.Vector3(Math.sin(a) * 0.9 - 0.1, -0.12, 1), 48, 1);
-    smokeAt(3, 1.5);
-  };
-  const ctl = {
-    S: S, root: root, awake: false,
-    look(p) { if (ctl.busy) return; const v = kLookVec(head, p, 200); if (Math.abs(v.x - S.lx) + Math.abs(v.y - S.ly) > 0.06) { S.lx = v.x; S.ly = v.y; S.__apply(); l3Inv('v'); } },
-    boop() {
-      crStop(ctl); ctl.busy = true;
-      ctl.seq = l3Seq().to(S, { hx: -0.2, lid: 0.5, brow: 1, tail: 0.35 }, 0.14, 'out').call(() => smokeAt(2, 1)).to(S, { tail: -0.2, tailZ: 0.1 }, 0.3, 'io').wait(0.5).to(S, { hx: 0, lid: 0.2, brow: 0, tail: 0, tailZ: 0 }, 0.5, 'io').call(() => { ctl.busy = false; }).play();
-    },
-    rage() {
-      crStop(ctl); ctl.busy = true;
-      ctl.seq = l3Seq().to(S, { hx: -0.3, jaw: 1, lid: 0.6, brow: 1.4, wing: 1 }, 0.22, 'out').call(() => flame()).to(S, { tail: 0.6 }, 0.12).to(S, { tail: -0.5 }, 0.14).to(S, { tail: 0.4 }, 0.14).wait(0.7).to(S, { hx: 0, jaw: 0, lid: 0.2, brow: 0, wing: 0, tail: 0 }, 0.7, 'io').call(() => { ctl.busy = false; }).play();
-      l3Anim(1.4, u => { S.vib = Math.sin(u * 80) * (1 - u) * 2; S.__apply(); }, () => { S.vib = 0; S.__apply(); });
-    },
-    pet() {
-      crStop(ctl); ctl.busy = true;
-      ctl.seq = l3Seq().to(S, { lid: 1, hz: 0.1, hx: 0.08, brow: -0.3 }, 0.3, 'out').call(() => hearts(6)).play();
-      l3Anim(2.6, u => { S.vib = Math.sin(u * 2.6 * 38) * Math.min(1, u * 6, (1 - u) * 5) * 0.8; S.breath = Math.sin(u * 2.6 * 6) * 0.9; S.tail = Math.sin(u * 2.6 * 4) * 0.22 * Math.min(1, u * 5); S.__apply(); }, () => { S.vib = 0; S.breath = 0; S.tail = 0; l3Seq().to(S, { lid: 0.2, hz: 0, hx: 0, brow: 0 }, 0.45, 'io').call(() => { ctl.busy = false; }).play(); });
-    },
-    wag() { crStop(ctl); l3Anim(1.5, u => { S.tail = Math.sin(u * 1.5 * 12) * 0.34 * (1 - u); S.tipw = Math.sin(u * 1.5 * 14) * 0.3 * (1 - u); S.hy = Math.sin(u * Math.PI) * -0.22; S.__apply(); }, () => { S.tail = 0; S.tipw = 0; S.hy = 0; S.__apply(); }); },
-    flap() { crStop(ctl); ctl.seq = l3Seq().to(S, { wing: 1 }, 0.25, 'out').to(S, { wing: 0.25 }, 0.18, 'io').to(S, { wing: 1 }, 0.2, 'out').to(S, { wing: 0 }, 0.55, 'io').play(); },
-    yawn() { crStop(ctl); ctl.busy = true; ctl.seq = l3Seq().to(S, { hx: -0.22, jaw: 1, lid: 0.95, wing: 0.55 }, 0.5, 'io').wait(0.9).to(S, { hx: 0, jaw: 0, lid: 0.2, wing: 0 }, 0.6, 'io').call(() => { ctl.busy = false; }).play(); },
-    blink() { l3Seq().to(S, { lid: 1 }, 0.08, 'out').to(S, { lid: 0.2 }, 0.14, 'io').play(); },
-    idle() { if (ctl.busy) return; const r = Math.random(); if (r < 0.45) ctl.blink(); else if (r < 0.75) smokeAt(1, 0.7); else if (r < 0.9) l3Anim(1.0, u => { S.tipw = Math.sin(u * 20) * 0.35 * (1 - u); S.__apply(); }, () => { S.tipw = 0; S.__apply(); }); else l3Anim(2.4, u => { S.breath = Math.sin(u * 2.4 * 2.4); S.__apply(); }, () => { S.breath = 0; S.__apply(); }); }
-  };
-  S.lid = 0.25; S.__apply();
-  const res = { grp: K.g, parts: parts, mats: kMatsAll(M).concat(M.cov, M.spine), d: 60, ctl: ctl };
-  parts = null; return res;
-}
-registerDecor3({
-  id: 'sarkany-fekvo', build: dgLieBuild,
-  onClick(it, A, e, part) {
-    const c = it.ctl, st = A.st, now = Date.now();
-    if (part === 'nose') { st.n = now - st.last < 9000 ? st.n + 1 : 1; st.last = now; if (st.n >= 3) { c.rage(); st.n = 0; } else c.boop(); return; }
-    st.n = 0;
-    if (part === 'tail') c.wag(); else if (part === 'wing') c.flap(); else if (part === 'body' || part === 'book') c.yawn(); else c.pet();
-  }
-});
-
-
-/* ===== 3D dísz: repülő fekete sárkány + füstoszlop-könyvtámasz (kis-sarkany) – v17, teljes átépítés =====
-   Ötlet (a felhasználó leírása): a sárkány a levegőben lebeg, szájából nagy adag füst/tűz tör elő, a füst felhőoszloppá gomolyog, és ez az oszlop TARTJA a könyveket, nehogy eldőljenek.
-   v17: az oszlop a könyvsor tényleges eleme: a polcon utána álló valódi könyvek (T.lean, l3Layout) megdőlnek és az oszlop sík hátának támaszkodnak – a dísznek már nincsenek saját könyvei.
-   Modell-egységek: a dísz alja a polcon (y = 0), X jobbra, Z a néző felé, az origó a dísz vízszintes közepe; kRoot(it, FY_VH) skáláz. A jobb szél (FY_XR) a talajon az 1. könyv bal alsó éle;
-   az oszlop jobb oldala a könyvek ferde síkja (FY_TILT). Rész-nevek: body (sárkány), cloud (oszlop + füstsugár). ===== */
-'use strict';
-
-const FY_VH = 150, FY_AR = 1.3, FY_XR = FY_AR * FY_VH / 2, FY_TILT = 0.3, FY_A = Math.atan(FY_TILT), FY_CA = Math.cos(FY_A), FY_SA = Math.sin(FY_A);
-const FY_SH = [-20, 84];                                                    // a váll (a szárnyak gyökere)
-const FY_NECK = [[-14, 80, 0, 8.2], [-9, 86, 0, 6.8], [-4, 90.5, 0, 5.8], [0.5, 92.5, 0, 5]];
-const FY_TORSO = [[-14, 81, 0, 9.2], [-25, 75.5, 0, 10], [-35, 69.5, 0, 9.3], [-42, 63, 0, 7.4]];
-const FY_TAIL = [[-42, 63, 0, 7.4], [-49.6, 58, 0, 6.2], [-57.3, 53.5, 0, 5], [-63, 49.5, 0, 4], [-67, 44.5, 0, 3.2], [-67, 39, 0, 2.5], [-63, 36.5, 0, 1.9], [-59.4, 39, 0, 1.3]];
-const FY_HP = [6.5, 94, 0], FY_HS = 0.8, FY_HROT = -0.32, FY_DX = -14, FY_DY = -26, FY_DS = 1.2;   // a sárkány helye + mérete (a modell-keret felső széléig nő)                 // a fej helye, mérete, lehajtása
-const FY_C = {};
-function fyColInit() {
-  if (FY_C.back) return;
-  Object.assign(FY_C, { back: lc('#06070b'), body: lc('#13151f'), belly: lc('#232a3c'), bellyD: lc('#323a52'), mem0: lc('#12131c'), mem1: lc('#3a4060'), memEdge: lc('#5a6288'), jawIn: lc('#401820'), hornB: lc('#0c0c10'), hornT: lc('#7a7c8c') });
-}
-
-/* ---------- a sárkány teste (torzó + nyak + lábak; a farok külön, hogy csóválható legyen) ---------- */
-const fyE = (x, y, z, cx, cy, cz, rx, ry, rz) => sdEll(x - cx, y - cy, z - cz, rx, ry, rz);
-function fyBody(x, y, z) {
-  const az = Math.abs(z);
-  let d = dgChain(x, y, z, FY_TORSO, 7);
-  d = smin(d, dgChain(x, y, z, FY_NECK, 4), 4.5);
-  d = smin(d, fyE(x, y, z, -15, 80.5, 0, 10.5, 9, 8.6), 4);                               // mellkas
-  d = smin(d, dgChain(x, y, az, [[-37, 64, 7, 5.2], [-43, 55.5, 10, 3.9], [-39, 47.5, 10.4, 2.8]], 3), 3);   // hátsó láb
-  d = smin(d, fyE(x, y, az, -36.4, 46, 10.8, 3.6, 1.7, 2.6), 1.6);                         // hátsó talp
-  d = smin(d, dgChain(x, y, az, [[-21, 77, 6.5, 4.6], [-23, 70.5, 8.4, 3.3], [-18.5, 66.5, 8.8, 2.5]], 3), 3);    // mellső láb
-  d = smin(d, fyE(x, y, az, -15.8, 65, 9, 3.4, 1.5, 2.4), 1.6);                         // mellső mancs
-  return d;
-}
-const fyDorsal = (x, y, z, n) => -n[0] * 0.5 + n[1] * 0.85;
-function fyBodyGeo() { fyColInit(); return drGeoOnce('fyBody2', () => sdfGeo(fyBody, [-50, 38, -16], [12, 100, 16], 0.78, dgShade(fyBody, FY_C, { dorsal: fyDorsal }))); }
-const FY_TP = FY_TAIL[0];
-function fyTail(x, y, z) { return dgChain(x + FY_TP[0], y + FY_TP[1], z + FY_TP[2], FY_TAIL, 3.2); }
-function fyTailGeo() { fyColInit(); return drGeoOnce('fyTail2', () => sdfGeo(fyTail, [-24, -42, -10], [10, 12, 10], 0.72, dgShade(fyTail, FY_C, { dorsal: fyDorsal }))); }
-
-/* ---------- a füstoszlop: gomolygó, sík hátú (a könyvek oldalán) felhő-torony kunkori szálakkal ---------- */
-const FY_BILL = (() => {   // [y, R]: a gomolyok sugara felfelé fogy; a jobb szélük kissé átlóg a síkon (ott lapos folt marad, ahol a könyvek támaszkodnak)
-  const ys = [16, 38, 59, 78, 95, 110], Rs = [20.5, 17.8, 15.2, 12.6, 10.1, 7.6];
-  return ys.map((y, i) => { const R = Rs[i], cx = FY_XR - (R * 0.74 + y * FY_SA) / FY_CA; return [cx, y, R]; });
-})();
-/* kunkori szál: archimédeszi spirál a síkban (középpont, kezdő sugár, tekercsek, kezdőszög, irány) → kapszula-lánc pontjai */
-function fySpiral(cx, cy, r0, turns, a0, dir, rad0, rad1, z) {
-  const n = 14, p = [];
-  for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + dir * t * turns * 6.2832, r = r0 * (1 - 0.8 * t); p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, (z || 0), rad0 + (rad1 - rad0) * t]); }
-  return p;
-}
-/* minden gomolyhoz egy „felhő-tekercs”: a gomoly bal oldalából kinyúló, felfelé és vissza kunkorodó farok (mint a hagyományos felhő-motívum), váltakozó forgásirányban */
-const FY_CURLS = FY_BILL.map((b, i) => { const R = b[2], dir = i % 2 ? -1 : 1; return fySpiral(b[0] - R * 1.42, b[1] + (i % 2 ? -0.1 : 0.14) * R, R * 0.66, 1.4, dir > 0 ? 0.3 : 2.85, dir, R * 0.34, R * 0.1, R * 0.3); });
-function fyCloud(x, y, z) {
-  let d = 1e9;
-  for (let i = 0; i < FY_BILL.length; i++) {
-    const b = FY_BILL[i], R = b[2], s = sdSph(x - b[0], y - b[1], z, R);
-    d = i ? smin(d, s, 4.5) : s;
-    d = smin(d, dgChain(x, y, z, FY_CURLS[i], 2.2), 2.6);
-  }
-  d = smin(d, sdEll(x - (FY_XR - 34), y - 2.6, z, 40, 5, 17), 4);                      // a talajon szétterülő köd
-  d += 0.3 * Math.sin(x * 0.5 + z * 0.3) * Math.sin(y * 0.45 + x * 0.12) * Math.sin(z * 0.4 + y * 0.2);   // puha gomolyodás
-  d = smax(d, (x - FY_XR) * FY_CA + y * FY_SA + 0.5, 1.2);                              // a könyvek sík háta
-  d = smax(d, -y + 0.1, 0.8);                                                           // a polc lapja
-  return d;
-}
-function fyCloudGeo() {
-  fyColInit();
-  return drGeoOnce('fyCloud2', () => sdfGeo(fyCloud, [FY_XR - 112, -2, -24], [FY_XR + 1, 138, 24], 0.95, (x, y, z) => {
-    const n = dgNormY(fyCloud, x, y, z), ao = dgAO(fyCloud, x, y, z, n), up = 0.5 + 0.5 * n[1], t = Math.max(0.2, ao), h = Math.min(1, y / 120);
-    const k = (0.15 + 0.1 * h) * (0.78 + 0.22 * up), sh = 0.3 + 0.7 * t;   // lent sötétebb hamuszürke (a sárkány felől), fent világosabb, a mélyedésekben árnyék
-    return [0.96 * k * Math.pow(sh, 1.0), 0.98 * k * Math.pow(sh, 1.05), 1.04 * k * Math.pow(sh, 1.12)];
-  }));
-}
-/* a füstsugár: a szájból (helyi origó) indul vékonyan, gomolyogva vastagodik, és az oszlop bal oldalába torkollik */
-const FY_STR = [[0, 0, 0, 1.3], [6, -0.9, 0, 2.6], [13, -2.6, 0, 4.2], [21, -5.2, 0, 6.1], [29, -8.5, 0, 8]];
-function fyStream(x, y, z) {
-  let d = dgChain(x, y, z, FY_STR, 3.5);
-  [[9, -1.6, 2.6, 2.7], [15, -4.4, -2.6, 4], [20.5, -2.2, 3.4, 3.6], [24.5, -8.6, -3, 5.2], [27, -3, 1.5, 4.4]].forEach(l => { d = smin(d, sdSph(x - l[0], y - l[1], z - l[2], l[3]), 2.4); });
-  d += 0.3 * Math.sin(x * 0.7 + y * 0.4) * Math.sin(z * 0.6 + x * 0.3);
-  return d;
-}
-function fyStreamGeo() {
-  fyColInit();
-  return drGeoOnce('fyStream2', () => sdfGeo(fyStream, [-3, -20, -12], [38, 8, 12], 0.62, (x, y, z) => {
-    const n = dgNormY(fyStream, x, y, z), ao = dgAO(fyStream, x, y, z, n), t = Math.max(0.3, ao), f = Math.min(1, x / 24), up = 0.5 + 0.5 * n[1], k = (0.14 + 0.08 * f) * (0.8 + 0.2 * up), e = Math.max(0, 1 - x / 11) * 0.9;   // a szájnál izzó parázs, aztán hamuszürke
-    const g = [0.96 * k * t, 0.98 * k * Math.pow(t, 1.1), 1.04 * k * Math.pow(t, 1.25)];
-    return [g[0] + (1.0 - g[0]) * e, g[1] + (0.46 - g[1]) * e, g[2] + (0.12 - g[2]) * e];
-  }));
-}
-/* puha, gomolygó füst-textúra a részecskékhez (több egymásra rajzolt lágy folt, nem tökéletes kör) */
-function fySmokeTex() {
-  return kTex(128, 128, (g, W) => {
-    const rng = dcRng(7);
-    for (let i = 0; i < 11; i++) { const a = rng() * 6.283, r = rng() * 24, x = W / 2 + Math.cos(a) * r, y = W / 2 + Math.sin(a) * r, R = 26 + rng() * 20, gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(0.55, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, W); }
-  }, 'fySmoke');
-}
-
-/* ---------- építés ---------- */
-function fyBuild(it) {
-  fyColInit(); const T = THREE, K = kRoot(it, FY_VH), root = K.r, parts = [], mats = [];
-  const M = dgMats(true), P = m => { m.userData.part = 'body'; parts.push(m); return m; };
-  M.body.dispose(); M.body = l3Skin({ color: '#ffffff', kind: 'scale', cell: 2.9, amt: 0.5, rough: 0.42, env: 1.0, vcol: true });
-  M.mem.dispose(); M.mem = new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.52, metalness: 0.35, side: T.DoubleSide, envMapIntensity: 0.9 });
-  M.resin = l3Skin({ color: '#ffffff', kind: 'grain', cell: 3.5, amt: 0.2, rough: 0.62, env: 0.5, vcol: true });
-  const piece = (geo, mat, part, parent) => { const m = new T.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.userData.part = part; parts.push(m); (parent || root).add(m); return m; };
-  /* a füstoszlop (a talaj-pontján billen/nyúlik) */
-  const cloud = new T.Group(); cloud.position.set(FY_XR, 0, 0); root.add(cloud); const cm = piece(fyCloudGeo(), M.resin, 'cloud', cloud); cm.position.x = -FY_XR;
-  /* a sárkány (lebeg: bob; a váll körül forog) */
-  const dg = new T.Group(); dg.position.set(FY_DX, FY_DY, 0); dg.scale.setScalar(FY_DS); root.add(dg);
-  piece(fyBodyGeo(), M.body, 'body', dg);
-  const tailG = new T.Group(); tailG.position.set(FY_TP[0], FY_TP[1], FY_TP[2]); dg.add(tailG); piece(fyTailGeo(), M.body, 'body', tailG);
-  { const e = FY_TAIL[FY_TAIL.length - 1], lf = new T.Mesh(new T.SphereGeometry(1, 14, 8), M.skin); lf.scale.set(5.6, 1.7, 3.2); lf.position.set(e[0] - FY_TP[0] + 1.4, e[1] - FY_TP[1] + 2.3, 0); lf.rotation.z = 1.05; lf.castShadow = true; tailG.add(P(lf)); }
-  /* hátgerinc: kúp-tüskék a nyak, a törzs és a farok hátoldalán */
-  const spk = (p, nrm, h, r, par) => { const c = new T.Mesh(new T.ConeGeometry(r, h, 6), M.spike); c.position.set(p[0] + nrm[0] * h * 0.3, p[1] + nrm[1] * h * 0.3, p[2]); dgOrient(c, [nrm[0], nrm[1], 0]); c.castShadow = true; par.add(P(c)); };
-  const along = (pts, sgn, n, h0, par, off) => { for (let i = 0; i < n; i++) { const q = (i + 0.5) / n * (pts.length - 1), a = Math.floor(q), f = q - a, p0 = pts[a], p1 = pts[Math.min(pts.length - 1, a + 1)], x = p0[0] + (p1[0] - p0[0]) * f, y = p0[1] + (p1[1] - p0[1]) * f, r = p0[3] + (p1[3] - p0[3]) * f, tx = p1[0] - p0[0], ty = p1[1] - p0[1], l = Math.hypot(tx, ty) || 1, nx = -sgn * ty / l, ny = sgn * tx / l; spk([x + nx * r * 0.92 - (off ? off[0] : 0), y + ny * r * 0.92 - (off ? off[1] : 0), 0], [nx + 0.0, ny + 0.2, 0], Math.max(1.5, h0 - i * 0.28), Math.max(0.6, 1.5 - i * 0.07), par); } };
-  along(FY_NECK, -1, 3, 3.4, dg); along(FY_TORSO, 1, 4, 3.8, dg); along(FY_TAIL, 1, 6, 3.4, tailG, FY_TP);
-  /* lábujjak + karmok: begörbülve */
-  const toe = (px, py, pz, rz, len) => { const g = new T.Group(); g.position.set(px, py, pz); g.rotation.z = rz; const t = new T.Mesh(new T.SphereGeometry(1, 8, 6), M.skin); t.scale.set(len, 0.8, 0.8); t.castShadow = true; g.add(P(t)); const c = new T.Mesh(new T.ConeGeometry(0.5, 2.2, 6), M.claw); c.rotation.z = -Math.PI / 2 - 0.9; c.position.set(len * 0.95, -0.5, 0); c.castShadow = true; g.add(c); dg.add(g); };
-  [-1, 1].forEach(sx => { [-1, 0, 1].forEach(k => { toe(-34.2, 45.2, sx * (10.8 + k * 1.5), -0.35, 2.4); toe(-13.8, 64.2, sx * (9 + k * 1.4), -0.5, 2.2); }); });
-  /* szárnyak: két póz között (0 = felemelve, 1 = lenyomva) – a távolabbi kisebb és kissé hátrébb */
-  const wings = [1, -1].map(side => {
-    const rig = dgWingRig(M, FY_C, fyWingSpec(side)); if (side < 0) rig.g.scale.setScalar(0.92);
-    rig.g.traverse(o => { if (o.isMesh) { o.userData.part = 'body'; parts.push(o); } }); dg.add(rig.g); return rig;
-  });
-  /* fej: a közös, részletes fej-szerelvény, lehajtva a füstsugár felé */
-  const hp = new T.Group(); hp.position.set(FY_HP[0], FY_HP[1], FY_HP[2]); hp.rotation.z = FY_HROT; dg.add(hp);
-  const hj = new T.Group(); hj.rotation.y = Math.PI / 2; hj.scale.setScalar(FY_HS); hp.add(hj);
-  const head = new T.Group(); hj.add(head);
-  const HR = dgHeadRig(M, FY_C, P, 'fyHead2', head), jaw = HR.jaw, mo = HR.mo, tg = HR.tg, eyes = HR.eyes, brows = HR.brows;
-  root.updateMatrixWorld(true);
-  const mouth = root.worldToLocal(jaw.localToWorld(new T.Vector3(0, 0.5, 23)));      // a száj hegye (modell-koordinátában)
-  /* a füstsugár a szájból indul */
-  const stream = new T.Group(); stream.position.copy(mouth); stream.position.z = 0; root.add(stream); piece(fyStreamGeo(), M.resin, 'cloud', stream);
-  let hitX = mouth.x + 24; for (let xx = mouth.x + 6; xx < FY_XR; xx += 0.5) { if (fyCloud(xx, mouth.y - 6, 0) < 0) { hitX = xx; break; } }
-  const sx0 = Math.max(0.55, Math.min(2.2, (hitX + 3 - mouth.x) / 29)), mx0 = mouth.x, my0 = mouth.y;
-  /* kattintási zóna a sárkány köré (vékony szárnyak/lábak miatt) */
-  const zone = new T.Mesh(new T.BoxGeometry(94, 96, 42), new T.MeshBasicMaterial({ visible: false })); zone.visible = false; zone.position.set(-34 * FY_DS + FY_DX, 82 * FY_DS + FY_DY, 6); zone.userData.part = 'body'; root.add(zone); parts.push(zone); mats.push(zone.material);
-  const glow = kGlowSprite(0xffb560, 20, 0, true); glow.position.set(mouth.x + 2, mouth.y - 1, 12); root.add(glow); const gx0 = glow.position.x, gy0 = glow.position.y;
-
-  const S = kState({ bob: 0, recoil: 0, blast: 0, wing: 0, swell: 0, squash: 0, tail: 0, lid: 0.25, lx: 0, ly: 0, jaw: 0.12, rear: 0 }, S => {
-    dg.position.set(FY_DX - S.recoil * 2.2, FY_DY + S.bob * 2.6, 0); dg.rotation.z = S.recoil * 0.03 + S.bob * 0.008;
-    wings.forEach(w => w.pose(S.wing)); tailG.rotation.z = S.tail;
-    stream.position.set(mx0 - S.recoil * 2.2, my0 + S.bob * 2.6, 0); stream.scale.set(sx0 * (1 + S.blast * 0.3), 1 + S.blast * 0.5, 1 + S.blast * 0.5); glow.material.opacity = Math.min(1, S.blast) * 0.9; glow.scale.set(18 + S.blast * 16, 18 + S.blast * 16, 1);
-    cloud.scale.set(1 + S.swell * 0.05 + S.squash * 0.09, 1 + S.swell * 0.045 - S.squash * 0.06, 1 + S.swell * 0.05); cloud.rotation.z = 0;
-    jaw.rotation.x = S.jaw * 0.5 + S.blast * 0.3; mo.visible = tg.visible = jaw.rotation.x > 0.06; mo.scale.y = 1.2 + S.jaw * 2.2; tg.position.y = 3.0 - S.jaw * 1.2;
-    hp.rotation.z = FY_HROT + S.rear * 0.5 + S.blast * 0.1; head.rotation.y = S.lx * 0.12; head.rotation.x = -S.ly * 0.08;
-    eyes.forEach(e => { const c = Math.min(1, Math.max(0, S.lid)); e.lid.rotation.x = -0.35 + c * (Math.PI / 2 + 0.35); e.arc.visible = c > 0.93; e.pg.position.x = S.lx * 0.5; e.pg.position.y = -S.ly * 0.4; });
-    brows.forEach(b => { b.rotation.z = b.userData.sx * (-0.28 - S.blast * 0.35); });
-  });
-  S.__apply();
-  /* gomolygó füst: nagy, puha foltok, amik felszállnak és szétterülnek (normál keverés, nem additív) */
-  const smoke = (x, y, n, big, vx, vy, spread, lfk) => {
-    for (let i = 0; i < n; i++) setTimeout(() => {
-      if (!L3.on) return;
-      const sp2 = l3Sprite(fySmokeTex(), 0xc9c4bc, 9, 0); sp2.material.rotation = Math.random() * 6.28; sp2.renderOrder = 14; sp2.position.set(x + (Math.random() - 0.5) * (spread || 9), y, 18); root.add(sp2);
-      const life = (1.7 + Math.random() * 0.8) * (lfk || 1), ax = (vx || 0) + (Math.random() - 0.5) * 6, ay = (vy == null ? 10 : vy) + Math.random() * 5, x0 = sp2.position.x, rr = (Math.random() - 0.5) * 0.8;
-      l3Anim(life, u => { const t = u * life; sp2.position.set(x0 + ax * t, y + ay * t, 18); sp2.material.opacity = Math.sin(Math.min(1, u * 1.1) * Math.PI) * 0.62; sp2.material.rotation += rr * 0.01; const k = (9 + u * 20) * (big || 1); sp2.scale.set(k, k, 1); }, () => { root.remove(sp2); sp2.material.dispose(); });
-    }, i * 130);
-  };
-  const bl = i => FY_BILL[i], bx = (i, o) => bl(i)[0] - bl(i)[2] * (o == null ? 0.5 : o);   // gomoly-pont (az oszlop bal oldala felé tolva)
-  const ctl = {
-    S: S, root: root, busy: false,
-    look(p) { if (ctl.busy) return; const v = kLookVec(eyes[0].g, p, 220); if (Math.abs(v.x - S.lx) + Math.abs(v.y - S.ly) > 0.06) { S.lx = v.x; S.ly = v.y; S.__apply(); l3Inv('v'); } },
-    blast() {   // nagy adag: a sárkány hátrahúzza a fejét, a szárnyak felcsapnak, majd a száj kinyílik: tűz + füst ömlik az oszlopba
-      crStop(ctl); ctl.busy = true;
-      ctl.seq = l3Seq().to(S, { rear: 1, wing: 0.55, jaw: 0.05, lid: 0.5, bob: 1 }, 0.3, 'io')
-        .to(S, { rear: 0, blast: 1, recoil: 1, swell: 1, jaw: 0.7, wing: 0 }, 0.18, 'out')
-        .call(() => { const m = jaw.getWorldPosition(new T.Vector3()), lp = root.worldToLocal(m); dgJet(root, new T.Vector3(mouth.x, mouth.y - 0.5, 14), new T.Vector3(1, -0.28, 0), 32, 1.2); smoke(mx0 + 4, my0 - 1, 7, 0.5, 34, -5, 2, 0.75); smoke(hitX + 3, my0 - 8, 6, 1.1, -1.5, 8, 9); smoke(bx(4), bl(4)[1], 5, 1.2, -2, 9, 8); smoke(bx(2), bl(2)[1], 4, 1.2, -3, 7, 12); })
-        .wait(0.9).to(S, { blast: 0, recoil: 0, swell: 0, jaw: 0.12, lid: 0.25, bob: 0 }, 0.8, 'io').call(() => { ctl.busy = false; }).play();
-    },
-    flap() {   // három erőteljes szárnycsapás, a sárkány közben emelkedik-süllyed
-      crStop(ctl); ctl.busy = true;
-      l3Anim(1.9, u => { const e = Math.min(1, u * 5, (1 - u) * 4); S.wing = (0.5 - 0.5 * Math.cos(u * Math.PI * 6)) * e; S.bob = (Math.sin(u * Math.PI * 6 - 0.8) * 0.5 + 0.5) * e; S.tail = Math.sin(u * Math.PI * 6) * 0.07 * e; S.__apply(); }, () => { S.wing = 0; S.bob = 0; S.tail = 0; S.__apply(); ctl.busy = false; });
-    },
-    puff() {
-      crStop(ctl);
-      l3Anim(1.3, u => { S.squash = Math.sin(u * Math.PI * 8) * 0.5 * (1 - u); S.__apply(); }, () => { S.squash = 0; S.__apply(); });
-      smoke(bx(4), bl(4)[1], 5, 1.2, -2, 9, 8); smoke(bx(2), bl(2)[1], 4, 1.2, -3, 7, 12); smoke(bx(0), bl(0)[1] + 4, 3, 1.1, -2, 6, 14);
-    },
-    blink() { l3Seq().to(S, { lid: 1 }, 0.08, 'out').to(S, { lid: 0.25 }, 0.14, 'io').play(); },
-    idle() {
-      if (ctl.busy) return; const r = Math.random();
-      if (r < 0.34) ctl.blink();
-      else if (r < 0.6) smoke(bx(4), bl(4)[1] + 4, 2, 1, -1, 8);
-      else if (r < 0.8) l3Anim(1.5, u => { S.wing = (0.5 - 0.5 * Math.cos(u * Math.PI * 4)) * 0.55 * Math.min(1, (1 - u) * 4); S.bob = Math.sin(u * Math.PI) * 0.7; S.__apply(); }, () => { S.wing = 0; S.bob = 0; S.__apply(); });
-      else l3Anim(1.6, u => { S.tail = Math.sin(u * Math.PI * 4) * 0.12 * (1 - u); S.__apply(); }, () => { S.tail = 0; S.__apply(); });
-    }
-  };
-  S.__apply();
-  return { grp: K.g, parts: parts, mats: kMatsAll(M).concat(mats), d: 50, ctl: ctl };
-}
-/* a repülő sárkány szárnya: A = felemelve (a kép pillanata), B = lenyomva; a váll a törzs felső oldalán */
-function fyWingSpec(side) {
-  const R = p => [p[0], p[1], p[2] * side];
-  const A = { E: R([-8, 21, 7]), W: R([-12, 42, 13]), tips: [[-44, 56, 20], [-46, 44, 24], [-42, 32, 24], [-36, 20, 19]].map(R), B: R([-22, -17, 1]), n: [0, 0.25, side], bend: [[0, 6, 3 * side], [0, 5, 3 * side], [0, 4, 3 * side], [0, 3, 2 * side]], hb: 1.5, ub: 1.5 };
-  const B = { E: R([-8, 12, 14]), W: R([-8, 14, 28]), tips: [[-30, 0, 40], [-28, -12, 41], [-23, -20, 39], [-16, -22, 36]].map(R), B: R([-22, -17, 1]), n: [0, 0.55, side] };
-  return { S: [FY_SH[0], FY_SH[1], 6.5 * side], fwd: [1, 0, 0], A: A, B: B, amp: 3.2, sag: 0.3 };
-}
-registerDecor3({
-  id: 'kis-sarkany', build: fyBuild,
-  onClick(it, A, e, part) {
-    const c = it.ctl, st = A.st, now = Date.now();
-    if (part === 'cloud') { c.puff(); st.n = 0; return; }
-    st.n = now - st.last < 9000 ? st.n + 1 : 1; st.last = now;
-    if (st.n % 2 === 1) c.blast(); else c.flap();
-  }
-});
-
-
 /* ===== Napló + kedvencek, Súgó, bevezető túra, Beállítások, mentés/visszatöltés ===== */
 'use strict';
 
@@ -8441,8 +7434,8 @@ function renderHelp() {
         h('ul', null,
           h('li', null, h('b', null, 'Könyvtár fül'), ': valódi polcokon álló gerincek. Ha az egeret ráviszed egy könyvre, kissé megbillen; kattintásra megnyílik: itt állíthatod a státuszát, színét, stílusát, magasságát és vastagságát. A dobásból kiválasztott könyv kiemelve áll a polcon.'),
           h('li', null, h('b', null, 'Átrendezés'), ': húzd a könyveket másik helyre vagy másik polcra (telefonon is). Billentyűvel ', kbd('Shift'), ' + nyilak. A polcok átnevezhetők, hozzáadhatók, törölhetők, a ', h('b', null, 'Rendezés…'), ' gomb cím, szerző, szín, vastagság, műfaj vagy státusz szerint sorba rakja őket.'),
-          h('li', null, h('b', null, 'Díszek'), ': a polcon kis kiegészítők élnek (egyszerre akár ' + MAX_DECOR + ' is, pl. mind a három üvegablak-lámpa). Kattints rájuk: a bronz fekvő sárkány-szobor orrát megbökheted (háromszor már tüzet okád), ha máshova kattintasz, dorombol; az olvasó fehér szellem megijed, kezével eltakarja a szemét, vagy a könyvét olvasva fürkészi a sorokat; a gyertyás lámpást elfújhatod és újra meggyújthatod; az üvegablak-lámpák alján kapcsolod a fényt, az üvegre kattintva pedig életre kel a jelenet; a kis fekete repülő sárkány szürke füstöt fúj, ami kunkorodó füstoszloppá gomolyog – a sor utána álló, valódi könyvei neki dőlnek és az oszlop tartja őket: kattintásra nagyot fúj (a szája kigyúl, az oszlop megduzzad), aztán csapkod, a füstoszlopra kattintva megpuffan; az alvó macskát felébresztheted, megsimogathatod – háromszor már morcos; a bagoly körülnéz, huhog, megrémül; a pozsgás kinyílik, és katicabogár mászik rajta; a book-nook egy berendezett mini szoba: a lámpáját kapcsolhatod, a szobára kattintva (3D nézetben) felnagyul a kis világ, és bele lehet nézni – a kandalló, az ablak, a cica, a földgömb, a növény, a fotel és az óra is megkattintható (Esc: vissza a polcra); 2D nézetben éjszakai sikátor, kinyíló ajtóval. A ', h('b', null, 'Díszek'), ' gombbal újabbakat tehetsz a polcra; átrendezés módban a helyükre húzhatod, rákattintva eltávolíthatod őket. Billentyűvel is játszhatók (', kbd('Enter'), '). Kímélő módban a szem nem követi az egeret.'),
-          h('li', null, h('b', null, '3D könyvtár'), ': a polcok, a könyvek és a díszek valódi 3D-ben látszanak fénnyel és árnyékkal; a könyvekre vigyed az egeret (kihajolnak a polcból), kattints (megnyílik), átrendezés módban húzd őket. A könyvek mintája, színe, díszítése és gerince a könyv szerkesztésénél (Szerkesztés / Kinézet) tetszés szerint állítható. Egyszerre legfeljebb ' + MAX_DECOR + ' dísz állhat a polcon (tele polcnál az új a legrégebbit cseréli) – így szép és gyors marad. Ha a gép lassú, az oldal először csendben visszavesz a részletességből, aztán a díszeket lapos képre cseréli, végül felajánlja a 2D nézetet; a díszek 3D-jét a Beállításokban ki is kapcsolhatod. A Könyvtár fejlécében a ', h('b', null, '2D nézet'), ' / ', h('b', null, '3D nézet'), ' gombbal és a Beállításokban is válthatsz.'),
+          h('li', null, h('b', null, 'Díszek'), ': a polcon kis kiegészítők élnek (bármennyit kitehetsz, pl. mind a három üvegablak-lámpát). Kattints rájuk: az olvasó fehér szellem megijed, kezével eltakarja a szemét, vagy a könyvét olvasva fürkészi a sorokat; a gyertyás lámpást elfújhatod és újra meggyújthatod; az üvegablak-lámpák alján kapcsolod a fényt, az üvegre kattintva pedig életre kel a jelenet; az alvó macskát felébresztheted, megsimogathatod – háromszor már morcos; a bagoly körülnéz, huhog, megrémül; a pozsgás kinyílik, és katicabogár mászik rajta; a book-nook egy berendezett mini szoba: a lámpáját kapcsolhatod, a szobára kattintva (3D nézetben) felnagyul a kis világ, és bele lehet nézni – a kandalló, az ablak, a cica, a földgömb, a növény, a fotel és az óra is megkattintható (Esc: vissza a polcra); 2D nézetben éjszakai sikátor, kinyíló ajtóval. A ', h('b', null, 'Díszek'), ' gombbal újabbakat tehetsz a polcra; átrendezés módban a helyükre húzhatod, rákattintva eltávolíthatod őket. Billentyűvel is játszhatók (', kbd('Enter'), '). Kímélő módban a szem nem követi az egeret.'),
+          h('li', null, h('b', null, '3D könyvtár'), ': a polcok, a könyvek és a díszek valódi 3D-ben látszanak fénnyel és árnyékkal; a könyvekre vigyed az egeret (kihajolnak a polcból), kattints (megnyílik), átrendezés módban húzd őket. A könyvek mintája, színe, díszítése és gerince a könyv szerkesztésénél (Szerkesztés / Kinézet) tetszés szerint állítható. Díszből bármennyit kitehetsz. Ha a gép lassú, az oldal először csendben visszavesz a részletességből, aztán a díszeket lapos képre cseréli, végül felajánlja a 2D nézetet; a díszek 3D-jét a Beállításokban ki is kapcsolhatod. A Könyvtár fejlécében a ', h('b', null, '2D nézet'), ' / ', h('b', null, '3D nézet'), ' gombbal és a Beállításokban is válthatsz.'),
           h('li', null, h('b', null, 'Szerkesztés fül'), ': a teljes lista keresővel, szűrőkkel, tömeges kezeléssel.'),
           h('li', null, 'Könyvet felvehetsz kézzel, vagy ', h('b', null, 'importálhatsz'), ': Goodreads CSV-t, saját CSV-t (fejléc: cím, szerző, műfaj, hangulat, oldal, státusz), JSON listát vagy egyszerű sorokat („Cím – Szerző”).'),
           h('li', null, 'Az importálás előnézetet mutat, a duplikátumokat kihagyja, és hozzáadás vagy csere közül választhatsz.'),
@@ -8528,7 +7521,7 @@ function settingsModal() {
         h('div', { class: 'set-row' }, h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: st.view3d !== false, disabled: !l3GL(), onchange: e => { st.view3d = e.target.checked; if (e.target.checked) { delete st.perf3dAsked; if (typeof L3 !== 'undefined') { L3.deg = L3.weak || l3Pref() === 'fast' ? 1 : 0; L3.slow = 0; l3SaveDeg(0); if (L3.r) l3Quality(); } } persist(); if (typeof drawLibrary === 'function' && location.hash === '#polc') drawLibrary(); } }), h('span', { class: 'tr' }), h('span', null, '3D könyvtár')),
           h('span', { class: 'hint' }, l3GL() ? 'Valódi 3D polcok, könyvek és díszek fénnyel-árnyékkal. Gyengébb gépen kikapcsolva a gyorsabb 2D nézet látszik. Kímélő módban mindig 2D.' : 'Ez a böngésző nem támogatja a 3D-t (WebGL), ezért a 2D nézet látszik.')),
         h('div', { class: 'set-row' }, h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: !st.flatDecor, disabled: !l3GL(), onchange: e => { st.flatDecor = !e.target.checked; if (!st.flatDecor) delete st.flatDecor; persist(); if (typeof drawLibrary === 'function' && location.hash === '#polc') drawLibrary(); } }), h('span', { class: 'tr' }), h('span', null, 'Díszek 3D modellként')),
-          h('span', { class: 'hint' }, 'Kikapcsolva a díszek lapos képként állnak a 3D polcon: sokkal gyorsabb, ha akadozik az oldal. A könyvek és a polc ettől még 3D. Egyszerre ' + MAX_DECOR + ' dísz állhat kint.'))),
+          h('span', { class: 'hint' }, 'Kikapcsolva a díszek lapos képként állnak a 3D polcon: sokkal gyorsabb, ha akadozik az oldal. A könyvek és a polc ettől még 3D.'))),
       h('div', { class: 'set-sec' }, h('h3', null, '3D minőség'),
         h('div', { class: 'set-row' }, h('div', { class: 'field' }, h('label', { for: 'set-q3d' }, 'Könyvtár: felbontás és árnyék'), q3),
           h('span', { class: 'hint', style: 'padding-left:0' }, 'Automatikus: az oldal méri a sebességet, és ha akadozik, magától visszavesz, a következő alkalomra is megjegyzi. Éles: nagyobb felbontás és finomabb árnyék, erősebb gépre. Gyors: kisebb felbontás, olcsó árnyék, nincs mélység-parallax. Az élsimítás átváltása az oldal újratöltése után lép életbe.'))),

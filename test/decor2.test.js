@@ -27,9 +27,10 @@ const { chromium } = require('playwright'); const path = require('path');
   await page.screenshot({ path: out + '-modal.png' });
   await page.click('.dc-modal .btn.primary:has-text("Kész")'); await page.waitForTimeout(300);
   // minden új dísz a 0. polcra
-  await page.evaluate(() => { ['szellem', 'lampas', 'uveg-rozsa', 'uveg-var', 'uveg-kard'].forEach(id => addDecorSet(DECOR_SETS.find(s => s.id === id), 0)); persist(); drawLibrary(); });
+  await page.evaluate(() => { S.decor.filter(d => d.type === 'szellem' || d.type === 'lampas').forEach(d => removeDecor(d.id));   // v18: a kezdő készletben is van szellem és lámpás → az egyértelműség kedvéért levesszük őket
+    ['szellem', 'lampas', 'uveg-rozsa', 'uveg-var', 'uveg-kard'].forEach(id => addDecorSet(DECOR_SETS.find(s => s.id === id), 0)); persist(); drawLibrary(); });
   await page.waitForTimeout(300);
-  ok((await page.$$('.lb-deco')).length === 11, '11 dísz a polcon (6 kezdő + 5)');
+  ok((await page.$$('.lb-deco')).length === 9, '9 dísz a polcon (4 kezdő + 5)');
   await page.screenshot({ path: out + '-shelf.png', fullPage: true });
 
   // szellem
@@ -83,7 +84,8 @@ const { chromium } = require('playwright'); const path = require('path');
   for (const [w, hh] of [[390, 800], [360, 740]]) {
     ({ page, errs } = await mk(w, hh));
     await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(800);
-    await page.evaluate(() => { ['szellem', 'lampas', 'uveg-rozsa', 'uveg-var', 'uveg-kard'].forEach(id => addDecorSet(DECOR_SETS.find(s => s.id === id), 0)); persist(); drawLibrary(); });
+    await page.evaluate(() => { S.decor.filter(d => d.type === 'szellem' || d.type === 'lampas').forEach(d => removeDecor(d.id));   // v18: a kezdő készletben is van szellem és lámpás → az egyértelműség kedvéért levesszük őket
+    ['szellem', 'lampas', 'uveg-rozsa', 'uveg-var', 'uveg-kard'].forEach(id => addDecorSet(DECOR_SETS.find(s => s.id === id), 0)); persist(); drawLibrary(); });
     await page.waitForTimeout(400);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth), cw = await page.evaluate(() => document.documentElement.clientWidth);
     ok(sw <= cw, w + 'px: sok dísszel sincs vízszintes görgetés (' + sw + '/' + cw + ')');

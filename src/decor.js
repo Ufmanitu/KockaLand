@@ -77,19 +77,10 @@ function decorLifeStart(root) {
 }
 
 /* ---------- modell: felvétel, törlés, kezdő díszek ---------- */
-/* a 3D polc sok díszt nem bír el (egy dísz 30–100 draw call): legfeljebb MAX_DECOR dísz lehet kint egyszerre */
-let MAX_DECOR = window.__MAX_DECOR || 3;   // egyszerre legfeljebb 3 dísz (a 3 üvegablak-lámpa együtt kitehető; a tesztek az __MAX_DECOR-rel emelik)
-const decorLeft = () => Math.max(0, MAX_DECOR - (Array.isArray(S.decor) ? S.decor.length : 0));
-function trimDecor() {   // a limit feletti díszeket levesszük (a polcok sorrendjében az első MAX_DECOR marad); visszaadja, hányat vett le
-  if (!Array.isArray(S.decor) || S.decor.length <= MAX_DECOR) return 0;
-  const order = []; S.shelves.forEach(s => s.ids.forEach(id => { if (S.decor.some(d => d.id === id)) order.push(id); }));
-  const keep = new Set(order.slice(0, MAX_DECOR)), n = S.decor.length - keep.size;
-  S.decor = S.decor.filter(d => keep.has(d.id)); S.shelves.forEach(s => { s.ids = s.ids.filter(id => keep.has(id) || !isDecorId(id)); });
-  return n;
-}
-function starterDecor() {   // kezdő díszek: fekvő sárkány az 1. polcon, a többi szétosztva (a polcok száma szerint), hogy az első látogatáskor is "lakott" legyen a könyvtár
-  const a = newDecor('sarkany-fekvo'), k = newDecor('kis-sarkany'), n = newDecor('book-nook'), o = newDecor('bagoly'), c = newDecor('macska'), p = newDecor('noveny');
-  return { decor: [a, k, n, o, c, p], place: [[a.id, 'start', 0], [k.id, 'end', 1], [n.id, 'start', 2], [o.id, 'end', 2], [c.id, 'start', 3], [p.id, 'end', 3]] };
+/* v18: a dísznek nincs darabszám-korlátja (a 3D polc elbírja; gyenge gépen a lassúság-őr ritkít / lapos díszekre vált) */
+function starterDecor() {   // kezdő díszek (csak a tesztek kérik: window.__STARTER): a polcok szerint szétosztva
+  const n = newDecor('book-nook'), o = newDecor('bagoly'), c = newDecor('macska'), p = newDecor('noveny'), g = newDecor('szellem'), l = newDecor('lampas');
+  return { decor: [n, o, c, p, g, l], place: [[n.id, 'start', 0], [o.id, 'end', 0], [g.id, 'start', 1], [l.id, 'end', 1], [c.id, 'start', 2], [p.id, 'end', 2]] };
 }
 function placeDecor(pairs, shelfIdx) {
   pairs.forEach(p => {
@@ -97,9 +88,8 @@ function placeDecor(pairs, shelfIdx) {
     if (p[1] === 'start') sh.ids.unshift(p[0]); else sh.ids.push(p[0]);
   });
 }
-function addDecorSet(set, shelfIdx) {   // ha a polcon már áll dísz, az újjal lecseréljük (a limitnél a régi helyére kerül)
-  syncShelves(); if (set.parts.length > MAX_DECOR) return false;
-  while (S.decor.length && S.decor.length + set.parts.length > MAX_DECOR) { const o = S.decor.shift(); S.shelves.forEach(s => { s.ids = s.ids.filter(x => x !== o.id); }); }
+function addDecorSet(set, shelfIdx) {   // a díszek hozzáadódnak (nincs csere, nincs limit)
+  syncShelves();
   const link = set.parts.length > 1 ? Engine.uid() : null, pairs = [];
   set.parts.forEach(p => { const d = newDecor(p.type, link); S.decor.push(d); pairs.push([d.id, p.at]); });
   placeDecor(pairs, shelfIdx); return true;
@@ -125,8 +115,8 @@ function decorModal() {
   const list = h('div', { class: 'dc-list' }, DECOR_SETS.map(set => h('div', { class: 'dc-card panel' },
     decorPreviewEl(set),
     h('div', { class: 'dc-info' }, h('h3', null, set.name), h('p', { class: 'muted small' }, set.desc), h('p', { class: 'dc-tip small' }, ic('sparkle', 13), set.tip)),
-    btn((S.decor || []).length >= MAX_DECOR ? 'Csere erre' : 'Kirakom', { icon: 'plus', kind: 'primary sm', onclick: () => { if (!addDecorSet(set, shelfIdx)) { toast('Ez a készlet nem fér ki a polcra.'); return; } persist(); m.close(); drawLibrary(); toast(set.name + ' a polcon. Kattints rá!'); } }))));
-  const m = openModal({ title: 'Díszek a polcra', wide: true, cls: 'dc-modal', body: [h('p', { class: 'muted' }, 'Egy kis kiegészítő a polcra: rákattintva megmozdul. Hozzáadás után átrendezés módban a helyére húzhatod.'), h('p', { class: 'small dc-count' }, (S.decor || []).length ? 'Most kint van (' + S.decor.length + '/' + MAX_DECOR + '): ' + S.decor.map(d => DECOR[d.type] ? DECOR[d.type].name : 'dísz').join(', ') + (S.decor.length >= MAX_DECOR ? ' — az újjal a legrégebbit cseréled le.' : '.') : 'Egyszerre legfeljebb ' + MAX_DECOR + ' dísz lehet kint, hogy az oldal gyors maradjon.'), h('div', { class: 'field dc-shelfsel' }, h('label', { for: 'dc-shelf' }, 'Melyik polcra kerüljön'), sel), list], actions: [{ label: 'Kész', kind: 'primary' }] });
+    btn('Kirakom', { icon: 'plus', kind: 'primary sm', onclick: () => { if (!addDecorSet(set, shelfIdx)) { toast('Ez a készlet nem fér ki a polcra.'); return; } persist(); m.close(); drawLibrary(); toast(set.name + ' a polcon. Kattints rá!'); } }))));
+  const m = openModal({ title: 'Díszek a polcra', wide: true, cls: 'dc-modal', body: [h('p', { class: 'muted' }, 'Egy kis kiegészítő a polcra: rákattintva megmozdul. Hozzáadás után átrendezés módban a helyére húzhatod.'), h('p', { class: 'small dc-count' }, (S.decor || []).length ? 'Most kint van (' + S.decor.length + '): ' + S.decor.map(d => DECOR[d.type] ? DECOR[d.type].name : 'dísz').join(', ') + '.' : 'Még nincs dísz a polcon – bármennyit kirakhatsz.'), h('div', { class: 'field dc-shelfsel' }, h('label', { for: 'dc-shelf' }, 'Melyik polcra kerüljön'), sel), list], actions: [{ label: 'Kész', kind: 'primary' }] });
   return m;
 }
 function decorPopup(el) {

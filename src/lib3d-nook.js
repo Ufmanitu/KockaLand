@@ -5,6 +5,13 @@
    A lámpa kapcsol (mentődik: d.off). Egy szoba-építő (nkRoom) szolgál mindkét nézetet. */
 'use strict';
 
+/* kis segédek (a sárkányok kivétele óta itt élnek): keverés, simalépcső, SDF kúp-lánc */
+const dgMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const dgSm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function dgChain(x, y, z, pts, k) {
+  let d = 1e9; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], s = sdCone(x, y, z, a[0], a[1], a[2], b[0], b[1], b[2], a[3], b[3]); d = i ? smin(d, s, k) : s; } return d;
+}
+
 const NK = { W: 104, H: 100, D: 84, WX: -9, WY0: 42, WR: 13, WY1: 73 };
 const NK_LABEL = { sw: 'Lámpa', fire: 'Kandalló', window: 'Ablak', cat: 'Cica', globe: 'Földgömb', plant: 'Növény', chair: 'Fotel', shelf: 'Könyvespolc', clock: 'Óra', rug: 'Szőnyeg' };
 

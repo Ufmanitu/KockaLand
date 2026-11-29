@@ -1,4 +1,4 @@
-/* ===== 3D díszek: olvasó szellem – fehér, harang alakú figura a polc szélén ülve, apró fekete könyvet olvas (a sárkányok: lib3d-dragons2.js, lib3d-fly.js) ===== */
+/* ===== 3D díszek: olvasó szellem – fehér, harang alakú figura a polc szélén ülve, apró fekete könyvet olvas ===== */
 'use strict';
 
 /* közös: „soha ne fusson le üresen” tweenek, amik a ctl.seq-et cserélik */
@@ -18,11 +18,14 @@ function ghArmGeo() {   // a +x oldali kar a vállhoz képest: könyök kifelé-
   return drGeoOnce('ghArm2', () => sdfGeo((x, y, z) => { let d = smin(sdCone(x, y, z, 0, 0, 0, 4, -14, 18, 8.6, 7.8), sdCone(x, y, z, 4, -14, 18, -10, -23, 31, 7.8, 7.6), 4); return smin(d, sdSph(x + 10, y + 23, z - 31, 8.8), 3); }, [-24, -40, -12], [18, 12, 44], 1.4, () => [1, 1, 1]));
 }
 function ghSurfZ(x, y) { for (let z = 50; z > -40; z -= 0.4) if (ghF(x, y, z) < 0) return z; return 20; }
-function ghHemGeo() {
-  return drGeoOnce('ghHem', () => {
-    const T = THREE, bot = new T.SplineCurve([[30, -8], [28.5, -17], [23.5, -29], [17.5, -18], [11.5, -12], [6.5, -21], [0.5, -24], [-5, -15], [-11, -11], [-16.5, -22], [-22, -31], [-27.5, -18], [-30, -9]].map(p => new T.Vector2(p[0], p[1]))).getPoints(64);
-    const sh = new T.Shape(); sh.moveTo(-31, 3); sh.lineTo(31, 3); sh.lineTo(30, -8); bot.forEach(p => sh.lineTo(p.x, p.y)); sh.lineTo(-31, 3);
-    const g = new T.ExtrudeGeometry(sh, { depth: 3.2, bevelEnabled: true, bevelThickness: 1.4, bevelSize: 1.4, bevelSegments: 3, curveSegments: 4 }); g.translate(0, 0, -1.6); g.userData.shared = true; return g;
+function ghHemGeo() {   // v18: a szegély a polc deszkájának előlapjára lóg (a deszka 12 px ≈ 8 modell-egység): három lekerekített hullám, nem lóg túl a deszka alsó élén
+  return drGeoOnce('ghHem2', () => {
+    const T = THREE, vy = -2.2, lobes = [[-20, -6.6], [0, -7.9], [20, -7.0]], hw = 10, bot = [];   // völgy-magasság; [hullám közepe, hegye]
+    lobes.forEach(lb => { for (let k = 0; k <= 14; k++) { const u = -1 + 2 * k / 14; bot.push([lb[0] + u * hw, vy + (lb[1] - vy) * Math.pow(Math.max(0, 1 - u * u), 0.6)]); } });
+    const sh = new T.Shape(); sh.moveTo(-30, 3.2); sh.lineTo(30, 3.2); sh.lineTo(30, vy);
+    for (let i = bot.length - 1; i >= 0; i--) sh.lineTo(bot[i][0], bot[i][1]);
+    sh.lineTo(-30, vy); sh.lineTo(-30, 3.2);
+    const g = new T.ExtrudeGeometry(sh, { depth: 1.6, bevelEnabled: true, bevelThickness: 1.0, bevelSize: 0.9, bevelSegments: 3, curveSegments: 4 }); g.translate(0, 0, -0.8); g.userData.shared = true; return g;
   });
 }
 function ghFoldTex() {   // függőleges redők: a szegély UV-ja modell-egység (x, y), ezért a nyújtás a repeat-ben van
@@ -53,7 +56,7 @@ function ghBuild(it) {
   const bg = new T.Group(); root.add(bg);                       // minden, ami a testtel mozog (a hop/rejtőzés/nő)
   const body = new T.Mesh(ghBodyGeo(), M.body); body.position.z = GH.Z; body.castShadow = true; body.receiveShadow = true; bg.add(P(body));
   // szegély a polc peremén
-  const hem = new T.Mesh(ghHemGeo(), M.hem); hem.position.set(0, 1.6, -0.6); hem.castShadow = true; hem.receiveShadow = true; bg.add(P(hem));
+  const hem = new T.Mesh(ghHemGeo(), M.hem); hem.position.set(0, 0, 0.2); hem.castShadow = true; hem.receiveShadow = true; bg.add(P(hem));
   // karok (a vállnál forognak)
   const arms = [1, -1].map(sg => { const g = new T.Group(); g.position.set(sg * 29.5, 58, GH.Z + 15); g.scale.x = sg; const m = new T.Mesh(ghArmGeo(), M.body); m.castShadow = true; g.add(P(m)); bg.add(g); g.userData.sg = sg; return g; });
   // szem-lyukak: sötét, hosszúkás matrica a mellkas felszínén (a felület normálja mentén állítva)
