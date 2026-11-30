@@ -103,14 +103,17 @@ window.addEventListener('blur', dndBlur); document.addEventListener('visibilityc
 function dndAbort() {
   if (DND.fin) DND.fin();
   const s = DND.s; if (!s) return; DND.s = null;
-  clearTimeout(s.lp); cancelAnimationFrame(s.raf); dndOff(); if (typeof l3DndOff === 'function') l3DndOff();
+  dndPressClear(s); cancelAnimationFrame(s.raf); dndOff(); if (typeof l3DndOff === 'function') l3DndOff();
   if (s.ghost) s.ghost.remove();
   if (typeof l3MkFree === 'function') l3MkFree(s);
   document.documentElement.classList.remove('dragging'); DND.dragged = false;
 }
 const dndOwn = e => { const s = DND.s; return !s || !e || !/^pointer/.test(e.type) || s.pid == null || e.pointerId == null || e.pointerId === s.pid; };   // csak a megfogó mutató számít (második ujj / toll nem szakítja meg)
 const dndLost = e => e.type === 'pointermove' && e.pointerType === 'mouse' && e.buttons === 0;   // az egérgomb már fel van engedve, de a pointerup nem érkezett meg
-const DND_LP = 340;   // a felemeléshez szükséges nyomva tartás (ms)
+const DND_LP = 340;   // „Átrendezés” módban: ennyi ms nyomva tartás után kiemelkedik (rövid, nem kell várni)
+const DND_T1 = 750, DND_T2 = 1500;   // normál módban (v21): 0,75 mp → a könyv kidől; 1,5 mp → kiugrik és húzható
+function dndPressClear(s) { clearTimeout(s.lp); clearTimeout(s.lp1); clearTimeout(s.lp2); if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press', 'lb-tip', 'lb-wig'); }
+function dndTip(s) { if (s.slot && s.slot.classList) s.slot.classList.add('lb-tip'); try { if (navigator.vibrate && s.touch) navigator.vibrate(8); } catch (e) { } }
 document.addEventListener('touchmove', e => { if (DND.s && DND.s.on && e.cancelable) e.preventDefault(); }, { passive: false });   // húzás közben az érintés nem görgeti az oldalt
 document.addEventListener('contextmenu', e => { if (DND.s && e.target.closest && e.target.closest('.lb')) e.preventDefault(); });
 function dndStart(e) {
@@ -118,8 +121,13 @@ function dndStart(e) {
   let sp = e.target.closest && e.target.closest('.lb-sp'); if (!sp) return;
   if (DND.fin) { const id0 = sp.dataset.id; DND.fin(); sp = $('.lb-sp[data-id="' + id0 + '"]'); if (!sp) return; }   // újrafogás a lerakás alatt: az előző lerakás azonnal befejeződik (a polc újraépül, ezért újra megkeressük a könyvet)
   const s = DND.s = { id: sp.dataset.id, sp: sp, slot: sp.parentNode, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, gap: null, ghost: null, raf: 0, last: '', touch: e.pointerType === 'touch', lp: 0, pid: e.pointerId };
-  s.lp = setTimeout(() => { if (DND.s === s && !s.on) dndBegin(); }, DND_LP);
-  if (s.slot && s.slot.classList) s.slot.classList.add('lb-press');   // „megfogtad”: a könyv kijjebb jön
+  const q = SH.edit;   // „Átrendezés” módban rövid várakozás, egyébként két lépcső: kidől (DND_T1), majd kiugrik (DND_T2)
+  s.lp = setTimeout(() => { if (DND.s === s && !s.on) dndBegin(); }, q ? DND_LP : DND_T2);
+  if (q) { if (s.slot && s.slot.classList) s.slot.classList.add('lb-press'); }   // „megfogtad”: a könyv kijjebb jön
+  else {
+    s.lp1 = setTimeout(() => { if (DND.s === s && !s.on) dndTip(s); }, DND_T1);
+    s.lp2 = setTimeout(() => { if (DND.s === s && !s.on && s.slot && s.slot.classList) s.slot.classList.add('lb-wig'); }, DND_T2 - 300);   // az utolsó 0,3 mp-ben remeg: mindjárt kiugrik
+  }
   window.addEventListener('pointermove', dndMove);
   window.addEventListener('pointerup', dndEnd);
   window.addEventListener('pointercancel', dndEnd);
@@ -133,12 +141,12 @@ function dndMove(e) {
   if (dndLost(e)) { dndEnd({ type: 'pointerup', pointerId: e.pointerId }); return; }
   s.x = e.clientX; s.y = e.clientY;
   if (s.on) { e.preventDefault(); return; }
-  if (Math.hypot(s.x - s.x0, s.y - s.y0) < (s.touch ? 9 : 6)) return;
+  if (Math.hypot(s.x - s.x0, s.y - s.y0) < (SH.edit ? (s.touch ? 9 : 6) : (s.touch ? 12 : 9))) return;   // a hosszabb tartásnál nagyobb remegés-tűrés
   if (SH.edit) { dndBegin(); return; }   // „Átrendezés” módban nem kell várni
-  clearTimeout(s.lp); if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press'); dndOff(); DND.s = null; dndFlush();   // a nyomva tartás előtt elmozdult: nem húzás (görgetés)
+  dndPressClear(s); dndOff(); DND.s = null; dndFlush();   // a nyomva tartás előtt elmozdult: nem húzás (görgetés)
 }
 function dndBegin() {
-  const s = DND.s; if (!s || s.on) return; clearTimeout(s.lp);
+  const s = DND.s; if (!s || s.on) return; dndPressClear(s);
   s.on = true; DND.dragged = true;
   const r = s.slot.getBoundingClientRect(), br = s.sp.getBoundingClientRect();
   s.w = r.width; s.hh = br.height; s.bw = br.width;
@@ -148,9 +156,9 @@ function dndBegin() {
   document.body.appendChild(s.ghost);
   s.gap = h('div', { class: 'lb-slot lb-gap' }); s.gap.style.cssText = css; s.gap.style.width = r.width + 'px';
   s.slot.parentNode.insertBefore(s.gap, s.slot);
-  s.slot.classList.remove('lb-press'); s.slot.classList.add('lb-src');
+  s.slot.classList.add('lb-src');
   document.documentElement.classList.add('dragging');
-  try { if (navigator.vibrate && s.touch) navigator.vibrate(14); } catch (e) { }
+  try { if (navigator.vibrate && s.touch) navigator.vibrate(22); } catch (e) { }
   s.raf = requestAnimationFrame(dndTick);
 }
 function dndTick() {
@@ -201,8 +209,7 @@ function dndKey(e) { if (e.key === 'Escape' && DND.s && DND.s.on) { e.preventDef
 function dndEnd(e) {
   const s = DND.s; if (!s || s.l3 || !dndOwn(e)) return;
   DND.s = null; dndOff();
-  clearTimeout(s.lp); cancelAnimationFrame(s.raf);
-  if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press');
+  dndPressClear(s); cancelAnimationFrame(s.raf);
   if (!s.on) { dndFlush(); return; }
   document.documentElement.classList.remove('dragging');
   const abort = s.cancel || (e && e.type === 'pointercancel');

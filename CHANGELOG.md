@@ -1,5 +1,13 @@
 # Változásnapló
 
+## v21 — Hosszú nyomás két lépcsőben (2026-11-29)
+Kérés: „azért még szeretném ha a hosszú nyomásra kidőlne, de mondjuk 0,75 mp után kidől, 1,5 mp után kiugrik és tudod mozgatni is”.
+- **Normál nézetben**: 0,75 mp nyomva tartás után a könyv kidől (3D: `l3Tip` → `ht = 1`, `pr` = 1; 2D: `.lb-tip`), utána egyre feszültebb (3D: `pt` 1 → 1,4), az utolsó ~0,3 mp-ben remeg (3D `it.wg` rotation.z, 2D `.lb-wig` `rotate` animáció); 1,5 mp-nél kiugrik a polcról: rövid felpattanás (3D: `hop` +26 y/z és +9% méret 0,34 mp-ig, a kidőlt dőlésből simul a kézben tartott állásba; 2D: `lbpop` keyframes) és húzható. Rezgés (érintés): 8 ms a kidőlésnél, 22 ms a kiugrásnál.
+- Állítható: `L3T1`/`L3T2` (lib3d.js), `DND_T1`/`DND_T2` (library-ui.js). „Átrendezés” módban változatlanul gyors a felvétel (`L3LP`/`DND_LP` = 340 ms; egérrel 6–7 px mozgásra azonnal).
+- Elmozdulás-tűrés a hosszabb tartás miatt nagyobb: 9 px egér / 12 px érintés (átrendezés módban 7/9). Ha a kidőlés után megmozdítod a könyvet, a hosszú nyomás megszakad: a könyv visszaáll (nincs húzás). Elengedés a kidőlt állapotban = sima kattintás (részletek).
+- 3D: a nyomva tartás alatt a megnyomott könyv egérrel „rávitt” marad (`l3Hover` press-ág), érintésnél csak a kidőlés lépcsőtől döl.
+- Teszt: `test/longpress.test.js` átírva (lépcsők időzítése `s.t1 - s.td` / `s.t0 - s.td`, kidőlés utáni megszakítás, 2D érintés); `dragclean` 2D tartási idők 1,7 mp.
+
 ## v20 — Húzás-javítás: nincs több „szellem-könyv” (2026-11-29)
 Visszajelzés: „Kissé bugos, időnként a kiemelt könyv ottmarad a helyén is és a kezemben is, plusz lesz hogy le tudok tenni 2-t abból.”
 - **Gyökérok (3D)**: a felemelt könyv csoportját a húzás a polc-csoportból a jelenet gyökerébe teszi át; a lerakás után az újraépítés (`l3Clear`) csak a szekrény-csoportokat törölte, így a könyv régi modellje (3 háló: gerinc, borító, orr) **árván a jelenetben maradt** – minden húzás után eggyel több szellem-példány, a lerakott helyen és (a következő húzáskor) a régi helyen is látszott. Reprodukálva: 13 hiba a régi buildben, egy húzás után már 3 árva háló.

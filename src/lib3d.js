@@ -329,7 +329,7 @@ function l3Pose(it) {   // könyv: kihúzódik és megdől hover/fókusz/kivála
   const hv = it.hv, lift = it.lf || 0;
   const pr = it.pr || 0;   // v19: hosszú nyomás közben a könyv még jobban kihúzódik („megfogtad”)
   it.grp.position.set(it.bx, it.by + lift * 0.35 + (it.kind === 'book' ? 4 * hv + 5 * pr : 3 * pr), it.bz + (it.kind === 'book' ? 30 : 10) * hv + 15 * it.pk + lift + 16 * pr);
-  it.grp.rotation.x = it.kind === 'book' ? 0.3 * hv + 0.03 * it.pk + 0.05 * (lift ? 1 : 0) + 0.12 * pr : 0; it.grp.rotation.z = it.ln || 0;
+  it.grp.rotation.x = it.kind === 'book' ? 0.3 * hv + 0.03 * it.pk + 0.05 * (lift ? 1 : 0) + 0.12 * pr : 0; it.grp.rotation.z = (it.ln || 0) + (it.wg || 0);
 }
 
 /* ---------- kamera, fény, kirajzolás ---------- */
@@ -369,8 +369,9 @@ function l3Frame(now) {
     const t = it.ht, lf = it.lt != null ? it.lt : 0;
     if (Math.abs(t - it.hv) > 0.004) { it.hv += (t - it.hv) * (1 - Math.pow(0.0005, dt)); busy = true; l3Pose(it); }
     else if (it.hv !== t) { it.hv = t; l3Pose(it); }
+    const ps = DND.s; if (ps && ps.l3 && !ps.on && ps.t1 && ps.it === it) { const nw = performance.now(), f = Math.min(1, (nw - ps.t1) / (L3T2 - L3T1)); it.pt = 1 + 0.4 * f; it.wg = f > 0.78 ? Math.sin(nw / 21) * 0.03 * ((f - 0.78) / 0.22) : 0; }   // a kidőlt könyv egyre feszültebb, az utolsó negyedben remeg: mindjárt kiugrik
     const pt = it.pt || 0, pr0 = it.pr || 0;
-    if (pr0 !== pt) { const st = dt / (pt ? L3LP / 1000 : 0.12); it.pr = Math.abs(pt - pr0) <= st ? pt : pr0 + Math.sign(pt - pr0) * st; busy = true; l3Pose(it); }
+    if (pr0 !== pt) { const st = dt / (pt ? (it.prt || 0.3) : 0.12); it.pr = Math.abs(pt - pr0) <= st ? pt : pr0 + Math.sign(pt - pr0) * st; busy = true; l3Pose(it); }
     if (it.lt != null && Math.abs(lf - it.lf) > 0.05) { it.lf += (lf - it.lf) * (1 - Math.pow(0.0002, dt)); busy = true; l3Pose(it); }
   });
   if (DND.s && DND.s.l3 && DND.s.on) { l3DndStep(dt); busy = true; L3.sd = true; }
@@ -412,10 +413,11 @@ function l3PickHit(x, y) {
 }
 function l3Pick(x, y) { const h = l3PickHit(x, y); return h ? h.item : null; }
 function l3Hover() {
-  const p = L3.ptr, it = p && !DND.s ? l3Pick(p.x, p.y) : null;
+  const p = L3.ptr, press = DND.s && DND.s.l3 && !DND.s.on ? DND.s : null;   // nyomva tartás közben a megnyomott könyv marad „rávitt” (egérrel)
+  const it = p && (!DND.s || (press && !press.touch)) ? (press ? press.it : l3Pick(p.x, p.y)) : null;
   if (!DND.s) L3.items.forEach(x => { if (x.ctl && x.ctl.look) x.ctl.look(p); });
   if (it !== L3.hov) {
-    if (L3.hov && L3.hov !== L3.foc) L3.hov.ht = 0; if (it) it.ht = 1; L3.hov = it;
+    if (L3.hov && L3.hov !== L3.foc && !(press && press.tip && L3.hov === press.it)) L3.hov.ht = 0; if (it) it.ht = 1; L3.hov = it;
     if (L3.box) L3.box.style.cursor = it ? (SH.edit ? 'grab' : 'pointer') : '';
     l3Inv();
   }
@@ -469,7 +471,8 @@ function l3DecorEl(d) {
 }
 
 /* ---------- húzás 3D-ben (v19: hosszú nyomásra bármikor; „Átrendezés” módban egérrel azonnal): a könyv felemelkedik, követi az egeret, a szomszédok félrecsúsznak és a rés felé dőlnek ---------- */
-const L3LP = 340;   // ennyi ms nyomva tartás kell a felemeléshez (ms)
+const L3LP = 340;   // „Átrendezés” módban: ennyi ms nyomva tartás után kiemelkedik (rövid, nem kell várni)
+const L3T1 = 750, L3T2 = 1500;   // normál módban (v21): 0,75 mp nyomva tartás → a könyv kidől; 1,5 mp → kiugrik a polcról és húzható
 function l3World(x, y, z) {   // képernyő-pont → világ-pont a z síkon
   const c = l3Cam(), nd = new THREE.Vector2(x / c.vw * 2 - 1, -(y / c.vh) * 2 + 1); L3.ray.setFromCamera(nd, L3.cam);
   const o = L3.ray.ray.origin, d = L3.ray.ray.direction, t = (z - o.z) / d.z; return new THREE.Vector3(o.x + d.x * t, o.y + d.y * t, z);
@@ -478,40 +481,55 @@ function l3Down(e) {
   if (e.button !== 0 || DND.s || !e.target.closest || !e.target.closest('.lb-frame')) return;
   if (DND.fin) DND.fin();   // újrafogás a lerakás alatt: az előző lerakás azonnal befejeződik (a polc újraépül, ezért az elemet utána keressük meg)
   const it = l3Pick(e.clientX, e.clientY); if (!it) return;
-  const s = DND.s = { l3: true, id: it.id, it: it, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType === 'touch', tgt: null, last: '', tilt: 0, px: e.clientX, cancel: false, pid: e.pointerId };
-  s.lp = setTimeout(() => { if (DND.s === s && !s.on) l3DndBegin(); }, L3LP);
-  it.pt = 1; l3Inv();   // „megfogtad”: a könyv fokozatosan kijjebb jön, amíg a nyomva tartás tart
+  const s = DND.s = { l3: true, id: it.id, it: it, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType === 'touch', tgt: null, last: '', tilt: 0, px: e.clientX, cancel: false, pid: e.pointerId, td: performance.now() };
+  const q = SH.edit;   // „Átrendezés” módban rövid várakozás, egyébként két lépcső: kidől (L3T1), majd kiugrik (L3T2)
+  s.lp = setTimeout(() => { if (DND.s === s && !s.on) l3DndBegin(); }, q ? L3LP : L3T2);
+  if (q) { it.prt = L3LP / 1000; it.pt = 1; } else s.lp1 = setTimeout(() => { if (DND.s === s && !s.on) l3Tip(s); }, L3T1);
+  l3Inv();
   addEventListener('pointermove', l3DndMove); addEventListener('pointerup', l3DndEnd); addEventListener('pointercancel', l3DndEnd); addEventListener('keydown', l3DndKey, true);
 }
 function l3DndOff() { removeEventListener('pointermove', l3DndMove); removeEventListener('pointerup', l3DndEnd); removeEventListener('pointercancel', l3DndEnd); removeEventListener('keydown', l3DndKey, true); }
+function l3Tip(s) {   // 1. lépcső: a könyv kidől (mint rávitt egérnél, de erősebben)
+  const it = s.it; s.tip = true; s.t1 = performance.now(); it.prt = 0.3; it.ht = 1; it.pt = 1;
+  try { if (navigator.vibrate && s.touch) navigator.vibrate(8); } catch (e) { }
+  l3Inv();
+}
+function l3PressEnd(s) {   // a nyomva tartás véget ért húzás nélkül (felengedés / elmozdulás / mégse): időzítők le, a könyv visszaáll
+  clearTimeout(s.lp); clearTimeout(s.lp1); const it = s.it; it.pt = 0; it.wg = 0;
+  if (s.tip && L3.hov !== it && L3.foc !== it) it.ht = 0;
+  l3Inv();
+}
 function l3MkFree(s) { if (s.mk) { L3.scene.remove(s.mk); s.mk.geometry.dispose(); s.mk.material.dispose(); s.mk = null; } }
 function l3DndMove(e) {
   const s = DND.s; if (!s || !s.l3 || !dndOwn(e)) return;
   if (dndLost(e)) { l3DndEnd({ type: 'pointerup', pointerId: e.pointerId }); return; }
   s.x = e.clientX; s.y = e.clientY;
   if (s.on) return;
-  if (Math.hypot(s.x - s.x0, s.y - s.y0) > (s.touch ? 9 : 7)) {
+  if (Math.hypot(s.x - s.x0, s.y - s.y0) > (SH.edit ? (s.touch ? 9 : 7) : (s.touch ? 12 : 9))) {   // a hosszabb tartásnál nagyobb remegés-tűrés
     if (SH.edit && !s.touch) { l3DndBegin(); return; }   // „Átrendezés” módban egérrel nem kell várni
-    clearTimeout(s.lp); s.it.pt = 0; l3DndOff(); DND.s = null; l3Inv(); dndFlush();   // a nyomva tartás előtt elmozdult: nem húzás (görgetés / csak mozgatja az egeret)
+    l3PressEnd(s); l3DndOff(); DND.s = null; dndFlush();   // a nyomva tartás előtt elmozdult: nem húzás (görgetés / csak mozgatja az egeret)
   }
 }
 function l3DndBegin() {
-  const s = DND.s; if (!s) return; s.on = true; DND.dragged = true; document.documentElement.classList.add('dragging'); clearTimeout(s.lp);
+  const s = DND.s; if (!s) return; s.on = true; DND.dragged = true; document.documentElement.classList.add('dragging'); clearTimeout(s.lp); clearTimeout(s.lp1);
   const it = s.it, w = new THREE.Vector3(); it.grp.getWorldPosition(w);
-  it.drag = true; it.hv = it.ht = 0; it.pt = it.pr = 0; it.tx = null; L3.scene.add(it.grp); it.grp.position.copy(w); it.grp.rotation.set(0.1, 0, 0); L3.hov = null;
+  const rx = it.grp.rotation.x;   // a kidőlt állásból indul, és a lépésekben simul a kézben tartott dőlésbe
+  it.drag = true; it.hv = it.ht = 0; it.pt = it.pr = 0; it.wg = 0; it.tx = null; L3.scene.add(it.grp); it.grp.position.copy(w); it.grp.rotation.set(rx, 0, 0); L3.hov = null;
   s.si0 = s.si = it.shelf; s.idx0 = s.idx = S.shelves[it.shelf].ids.indexOf(it.id); s.pz = w.z; s.t0 = performance.now(); s.nudge = true;
   const T = THREE, mk = new T.Mesh(new T.PlaneGeometry(it.w + 6, it.h + 8), new T.MeshBasicMaterial({ color: 0xf4d37a, transparent: true, opacity: 0.2, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); mk.visible = false; mk.renderOrder = 5; L3.scene.add(mk); s.mk = mk;   // a „hová esne” jelzés a polcon
-  try { if (navigator.vibrate && s.touch) navigator.vibrate(14); } catch (e) { }
+  try { if (navigator.vibrate && s.touch) navigator.vibrate(22); } catch (e) { }
   l3Inv();
 }
 function l3DndKey(e) { if (e.key === 'Escape' && DND.s && DND.s.l3) { e.preventDefault(); e.stopPropagation(); DND.s.cancel = true; l3DndEnd(e); } }
 function l3DndStep(dt) {
   const s = DND.s, it = s.it, vh = innerHeight;
   if (s.y < 90) scrollBy(0, -Math.ceil((90 - s.y) / 4)); else if (s.y > vh - 90) scrollBy(0, Math.ceil((s.y - (vh - 90)) / 4));
-  const P = l3World(s.x, s.y, 64), k = 1 - Math.pow(0.0003, dt), g = it.grp;
-  g.position.x += (P.x - g.position.x) * k; g.position.y += (P.y - it.h * 0.55 - g.position.y) * k; g.position.z += (64 - g.position.z) * k;
+  const P = l3World(s.x, s.y, 64), k = 1 - Math.pow(0.0003, dt), g = it.grp, nw = performance.now(), hop = Math.sin(Math.min(1, (nw - s.t0) / 340) * Math.PI);   // hop: „kiugrik” a polcról (rövid felpattanás)
+  if (s.bx == null) { s.bx = g.position.x; s.by = g.position.y; s.bz = g.position.z; }
+  s.bx += (P.x - s.bx) * k; s.by += (P.y - it.h * 0.55 - s.by) * k; s.bz += (64 - s.bz) * k;
+  g.position.set(s.bx, s.by + hop * 26, s.bz + hop * 26); g.rotation.x += (0.1 - g.rotation.x) * (1 - Math.pow(0.002, dt));
   const tl = Math.max(-0.28, Math.min(0.28, (s.x - s.px) * -0.012)); s.px = s.x; s.tilt += (tl - s.tilt) * 0.2; g.rotation.z = s.tilt;
-  g.scale.setScalar(1 + 0.07 * Math.min(1, (performance.now() - s.t0) / 160));   // „felpattan” a kezedbe
+  g.scale.setScalar(1 + 0.07 * Math.min(1, (nw - s.t0) / 160) + 0.09 * hop);   // „felpattan” a kezedbe
   const mk = s.mk, sl = s.slot && L3.rects[s.slot.si];
   if (mk) {   // a jelzés finoman csúszik az új helyre; piros, ha oda már nem fér
     mk.visible = !!sl; if (sl) { const tx = sl.x + s.slot.x, ty = -sl.y + s.slot.y + it.h / 2, kk = 1 - Math.pow(0.0006, dt); if (!s.mkOn) { mk.position.set(tx, ty, -22); s.mkOn = true; } mk.position.x += (tx - mk.position.x) * kk; mk.position.y += (ty - mk.position.y) * kk; mk.material.color.setHex(s.bad ? 0xd0445c : 0xf4d37a); mk.material.opacity = 0.17 + 0.07 * Math.sin((performance.now() - s.t0) / 160); }
@@ -551,7 +569,7 @@ function l3Preview(s) {   // a szomszédok az új elrendezés szerint odébb cs�
 function l3DndEnd(e) {
   const s = DND.s; if (!s || !s.l3 || !dndOwn(e)) return;
   l3DndOff(); clearTimeout(s.lp); DND.s = null;
-  if (!s.on) { s.it.pt = 0; l3Inv(); dndFlush(); return; }
+  if (!s.on) { l3PressEnd(s); dndFlush(); return; }
   document.documentElement.classList.remove('dragging'); setTimeout(() => { DND.dragged = false; }, 0);
   const abort = s.cancel || (e && e.type === 'pointercancel') || s.bad, it = s.it, g = it.grp;
   let fired = false;

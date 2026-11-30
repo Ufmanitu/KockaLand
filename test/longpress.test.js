@@ -1,4 +1,4 @@
-// node test/longpress.test.js <out-prefix>  — v19: hosszú nyomásra (normál nézetben is) felemelhető és áthelyezhető a könyv; a polc reagál (2D + 3D)
+// node test/longpress.test.js <out-prefix>  — v19/v21: hosszú nyomásra (normál nézetben is) két lépcsőben: 0,75 mp → kidől, 1,5 mp → kiugrik és áthelyezhető; a polc reagál (2D + 3D)
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 (async () => {
   const out = process.argv[2] || '/tmp/lp';
@@ -33,10 +33,14 @@ const { chromium } = require('playwright'); const path = require('path'); const 
 
   // hosszú nyomás → megfogás-jelzés, majd felemelés
   const o0 = await order(page); bb = await box(A);
-  await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(120);
-  ok(await page.$('.lb-slot.lb-press') != null && !(await page.$('.lb-ghost')), '2D: nyomva tartás közben „megfogva” jelzés (lb-press), még nincs szellem');
-  await page.waitForTimeout(450);
-  ok(await page.$('.lb-ghost') != null && await page.$('.lb-gap') != null && !(await page.$('.lb-slot.lb-press')), '2D: ~fél másodperc után felemelkedik (szellem + rés), normál nézetben is');
+  await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(300);
+  ok(!(await page.$('.lb-slot.lb-tip')) && !(await page.$('.lb-ghost')), '2D: 0,3 mp-nél még nem történik semmi (se kidőlés, se szellem)');
+  await page.waitForTimeout(650);
+  ok(await page.$('.lb-slot.lb-tip') != null && !(await page.$('.lb-ghost')), '2D: ~0,75 mp után a könyv kidől (lb-tip), még nincs szellem');
+  const tipT = await page.evaluate(() => getComputedStyle(document.querySelector('.lb-slot.lb-tip .lb-bk')).transform);
+  ok(tipT && tipT !== 'none', '2D: a kidőlt könyv el van döntve: ' + String(tipT).slice(0, 60));
+  await page.waitForTimeout(800);
+  ok(await page.$('.lb-ghost') != null && await page.$('.lb-gap') != null && !(await page.$('.lb-slot.lb-tip')), '2D: ~1,5 mp után kiugrik és húzható (szellem + rés), normál nézetben is');
   // mozgatás ugyanazon a soron belül egy másik könyv mögé
   const tb = await box(info.ids[4]);
   await page.mouse.move(tb.x + tb.w * 0.75, tb.y + tb.h / 2, { steps: 12 }); await page.waitForTimeout(350);
@@ -53,7 +57,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
 
   // másik polcra
   const B = JSON.parse(o1)[0][0]; const o2 = o1; bb = await box(B);
-  await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(520);
+  await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(1700);
   const rows = await page.$$('.lb-row'); const r2 = await rows[1].boundingBox();
   await page.mouse.move(r2.x + 80, r2.y + r2.height / 2, { steps: 14 }); await page.waitForTimeout(300); await page.mouse.up(); await page.waitForTimeout(500);
   const o3 = JSON.parse(await order(page));
@@ -62,18 +66,26 @@ const { chromium } = require('playwright'); const path = require('path'); const 
 
   // korai elmozdulás = nem húzás (görgetés / simán mozgatás)
   const o4 = await order(page); const C = JSON.parse(o4)[0][0]; bb = await box(C);
-  await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(60); await page.mouse.move(bb.x + bb.w / 2 + 60, bb.y + bb.h / 2 + 40, { steps: 4 }); await page.waitForTimeout(600);
-  ok(!(await page.$('.lb-ghost')) && !(await page.$('.lb-slot.lb-press')), '2D: ha a nyomva tartás előtt elmozdulsz, nem indul húzás');
+  await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(60); await page.mouse.move(bb.x + bb.w / 2 + 60, bb.y + bb.h / 2 + 40, { steps: 4 }); await page.waitForTimeout(1900);
+  ok(!(await page.$('.lb-ghost')) && !(await page.$('.lb-slot.lb-tip')) && !(await page.$('.lb-slot.lb-press')), '2D: ha a nyomva tartás előtt elmozdulsz, nem indul húzás (és később sem dől ki)');
   await page.mouse.up(); await page.waitForTimeout(300); if (await page.$('.lb-modal')) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (await page.$('.lb-modal')) await page.click('.lb-modal .btn.primary').catch(() => { }); }
   ok(await order(page) === o4, '2D: a korai elmozdulás nem rendezett át semmit');
 
+  // kidőlés után (0,75 mp) elmozdulás: megszakad, a könyv visszaáll, nincs húzás
+  bb = await box(C); await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(1000);
+  ok(await page.$('.lb-slot.lb-tip') != null, '2D: 1 mp-nél a könyv ki van dőlve');
+  await page.mouse.move(bb.x + bb.w / 2 + 50, bb.y + bb.h / 2 + 30, { steps: 4 }); await page.waitForTimeout(1200);
+  ok(!(await page.$('.lb-slot.lb-tip')) && !(await page.$('.lb-ghost')), '2D: kidőlés után elmozdulva megszakad (visszaáll, nincs húzás)');
+  await page.mouse.up(); await page.waitForTimeout(300); if (await page.$('.lb-modal')) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (await page.$('.lb-modal')) await page.click('.lb-modal .btn.primary').catch(() => { }); }
+  ok(await order(page) === o4, '2D: a megszakított hosszú nyomás nem rendezett át semmit');
+
   // felemelés után Esc → mégse
-  bb = await box(C); await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(520);
+  bb = await box(C); await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(1700);
   await page.mouse.move(bb.x + 220, bb.y + 20, { steps: 6 }); await page.waitForTimeout(150); await page.keyboard.press('Escape'); await page.mouse.up(); await page.waitForTimeout(300);
   ok(await order(page) === o4 && !(await page.$('.lb-ghost')), '2D: Esc a felemelés után: semmi sem változik');
 
   // felemelés mozgatás nélkül, elengedés → a helyén marad, nincs ablak
-  bb = await box(C); await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(520); await page.mouse.up(); await page.waitForTimeout(450);
+  bb = await box(C); await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(1700); await page.mouse.up(); await page.waitForTimeout(450);
   ok(await order(page) === o4 && !(await page.$('.lb-modal')), '2D: felemelés + elengedés mozgatás nélkül: marad a helyén, nem nyílik ablak');
   ok(errs.length === 0, '2D: nincs konzolhiba' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await page.context().close();
@@ -84,8 +96,10 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const cdp = await page.context().newCDPSession(page);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type: type, touchPoints: type === 'touchEnd' ? [] : [{ x: x, y: y, id: 1 }] });
   const t0 = await order(page); const T1 = JSON.parse(t0)[0][0]; const tb1 = await box(T1);
-  await touch('touchStart', tb1.x + tb1.w / 2, tb1.y + tb1.h / 2); await page.waitForTimeout(560);
-  ok(await page.$('.lb-ghost') != null, 'érintés: hosszú nyomásra felemelkedik');
+  await touch('touchStart', tb1.x + tb1.w / 2, tb1.y + tb1.h / 2); await page.waitForTimeout(1000);
+  ok(await page.$('.lb-slot.lb-tip') != null && !(await page.$('.lb-ghost')), 'érintés: ~0,75 mp után kidől');
+  await page.waitForTimeout(800);
+  ok(await page.$('.lb-ghost') != null, 'érintés: ~1,5 mp után kiugrik és húzható');
   const rows2 = await page.$$('.lb-row'); const rr = await rows2[1].boundingBox();
   for (let i = 1; i <= 8; i++) { await touch('touchMove', tb1.x + tb1.w / 2 + (rr.x + 100 - tb1.x - tb1.w / 2) * i / 8, tb1.y + tb1.h / 2 + (rr.y + rr.height / 2 - tb1.y - tb1.h / 2) * i / 8); await page.waitForTimeout(40); }
   await page.waitForTimeout(250); const sy = await page.evaluate(() => scrollY); await touch('touchEnd'); await page.waitForTimeout(500);
@@ -109,9 +123,19 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (await page.$('.lb-modal')) await page.click('.lb-modal .btn.primary').catch(() => { }); await page.waitForTimeout(400);
 
   // hosszú nyomás: megfogás (kijjebb jön), majd felemelés
-  pa = await scr(a3); await page.mouse.move(pa.x, pa.y); await page.waitForTimeout(300); await page.mouse.down();
-  ok(await until(page, id => { const it = L3.items.get(id); return DND.s && !DND.s.on && it.pr > 0.15; }, a3, 8000), '3D: nyomva tartás közben a könyv fokozatosan kijjebb jön (pr > 0)');
-  ok(await until(page, () => DND.s && DND.s.on, null, 15000) && await page.evaluate(() => !SH.edit), '3D: ~fél másodperc után felemelkedik, normál nézetben is');
+  pa = await scr(a3); await page.mouse.move(pa.x, pa.y); await page.waitForTimeout(300);
+  await page.evaluate(() => { window.__ts = { maxScale: 0, prTip: 0 }; const t0 = performance.now(), iv = setInterval(() => { const s = DND.s, T = window.__ts; if (!s) return; if (s.tip && T.tip == null) { T.tip = s.t1 - s.td; T.ht = s.it.ht; } if (!s.on && s.tip) T.prTip = Math.max(T.prTip, s.it.pr || 0); if (s.on) { if (T.on == null) T.on = s.t0 - s.td; T.maxScale = Math.max(T.maxScale, s.it.grp.scale.x); if (performance.now() - t0 > 2600) clearInterval(iv); } }, 15); });
+  await page.mouse.down();
+  await page.waitForTimeout(350);
+  ok(await page.evaluate(() => !!DND.s && !DND.s.tip && !DND.s.on && (L3.items.get(DND.s.id).pr || 0) < 0.05), '3D: 0,35 mp-nél még nem történik semmi (se kidőlés, se felemelés)');
+  ok(await until(page, () => DND.s && DND.s.on, null, 15000) && await page.evaluate(() => !SH.edit), '3D: ~1,5 mp után kiugrik és húzható, normál nézetben is');
+  await page.waitForTimeout(500);
+  const T3 = await page.evaluate(() => window.__ts);
+  ok(T3.tip != null && T3.ht === 1, '3D: ~0,75 mp után a könyv kidől (tip jelző, ht = 1) – szoftveres GL-ben lassú képkockák miatt az időzítőkből mérjük');
+  ok(T3.tip >= 650 && T3.tip <= 1150, '3D: a kidőlés ideje ≈ 0,75 mp (' + Math.round(T3.tip) + ' ms)');
+  ok(T3.on >= 1400 && T3.on <= 2000, '3D: a kiugrás ideje ≈ 1,5 mp (' + Math.round(T3.on) + ' ms)');
+  ok(T3.prTip > 1.05, '3D: a kidőlt könyv a kiugrásig egyre feszültebb (pr max ' + T3.prTip.toFixed(2) + ')');
+  ok(T3.maxScale > 1.11, '3D: kiugráskor a könyv „felpattan” (legnagyobb méret ' + T3.maxScale.toFixed(2) + '×)');
   const tb3 = await scr(ids3[4]);
   await page.mouse.move(tb3.x + 8, tb3.y, { steps: 14 });
   ok(await until(page, () => DND.s && DND.s.idx >= 3, null, 20000), '3D: a cél-hely követi az egeret (idx ≥ 3)');
@@ -129,10 +153,18 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok(await page.evaluate(() => { persistNow(); return JSON.parse(localStorage.getItem('kockazzunk.v1')).shelves[0].ids.length > 0; }), '3D: mentve');
 
   // korai elmozdulás: nem húzás
-  pa = await scr(a3); await page.mouse.move(pa.x, pa.y); await page.waitForTimeout(250); await page.mouse.down(); await page.mouse.move(pa.x + 40, pa.y + 30, { steps: 3 }); await page.waitForTimeout(700);
-  ok(await page.evaluate(() => !DND.s), '3D: ha a nyomva tartás előtt elmozdulsz, nem indul húzás');
+  pa = await scr(a3); await page.mouse.move(pa.x, pa.y); await page.waitForTimeout(250); await page.mouse.down(); await page.mouse.move(pa.x + 40, pa.y + 30, { steps: 3 }); await page.waitForTimeout(1900);
+  ok(await page.evaluate(() => !DND.s), '3D: ha a nyomva tartás előtt elmozdulsz, nem indul húzás (később sem)');
   await page.mouse.up(); await page.waitForTimeout(400); if (await page.$('.lb-modal')) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (await page.$('.lb-modal')) await page.click('.lb-modal .btn.primary').catch(() => { }); }
   ok(await order(page) === P1, '3D: a korai elmozdulás nem rendezett át semmit');
+
+  // kidőlés után elmozdulva: megszakad, a könyv visszaáll
+  pa = await scr(a3); await page.mouse.move(pa.x, pa.y); await page.waitForTimeout(250); await page.mouse.down();
+  ok(await until(page, () => DND.s && DND.s.tip, null, 8000), '3D: a megszakítási próba előtt a könyv kidőlt');
+  await page.mouse.move(pa.x + 60, pa.y + 40, { steps: 4 }); await page.waitForTimeout(900);
+  ok(await page.evaluate(id => !DND.s && (L3.items.get(id).pr || 0) < 0.05 && !L3.items.get(id).wg, a3), '3D: kidőlés után elmozdulva megszakad (nincs húzás, pr → 0)');
+  await page.mouse.up(); await page.waitForTimeout(400); if (await page.$('.lb-modal')) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (await page.$('.lb-modal')) await page.click('.lb-modal .btn.primary').catch(() => { }); }
+  ok(await order(page) === P1, '3D: a megszakított hosszú nyomás nem rendezett át semmit');
 
   // Esc → a könyv visszatér, a szomszédok kiegyenesednek
   pa = await scr(a3); await page.mouse.move(pa.x, pa.y); await page.waitForTimeout(250); await page.mouse.down(); await until(page, () => DND.s && DND.s.on, null, 15000);

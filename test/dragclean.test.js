@@ -91,10 +91,10 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const i2 = await page.evaluate(() => S.shelves[0].ids.filter(i => !isDecorId(i)).slice(0, 8));
   const box = id => page.$eval('.lb-sp[data-id="' + id + '"]', e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   const o2d = await order(page);
-  let p = await box(i2[0]); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(520);
+  let p = await box(i2[0]); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(1700);
   let t = await box(i2[4]); await page.mouse.move(t.x + 6, t.y, { steps: 10 }); await page.waitForTimeout(300); await page.mouse.up();
   await page.waitForTimeout(60);   // a lerakás animációja még tart…
-  p = await box(i2[2]); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(560);
+  p = await box(i2[2]); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(1700);
   t = await box(i2[6]); await page.mouse.move(t.x + 6, t.y, { steps: 10 }); await page.waitForTimeout(300); await page.mouse.up(); await page.waitForTimeout(600);
   const d2 = await page.evaluate(() => { const l = Array.from(document.querySelectorAll('.lb-sp')).map(e => e.dataset.id); return { dup: l.length - new Set(l).size, ghost: document.querySelectorAll('.lb-ghost').length, gap: document.querySelectorAll('.lb-gap').length, src: document.querySelectorAll('.lb-src').length, press: document.querySelectorAll('.lb-press').length, dnd: !!DND.s, cls: document.documentElement.classList.contains('dragging') }; });
   ok(d2.dup === 0 && d2.ghost === 0 && d2.gap === 0 && d2.src === 0 && d2.press === 0 && !d2.dnd && !d2.cls, '2D: gyors újrafogás a lerakás alatt: nincs kettős/szellem/rés (' + JSON.stringify(d2) + ')');
@@ -102,12 +102,12 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok(!fv.fv, '2D: lerakás után a könyv nem kap fókusz-kiemelést (nem dől ki magától) (' + JSON.stringify(fv) + ')');
   const oN = JSON.parse(await order(page)); ok(oN.flat().length === JSON.parse(o2d).flat().length && new Set(oN.flat()).size === oN.flat().length, '2D: nincs elveszett/duplázott azonosító');
   // elveszett pointerup / blur
-  p = await box(i2[1]); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(520);
+  p = await box(i2[1]); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(1700);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   ok(await until(page, () => !DND.s, null, 8000), '2D: blur → a húzás véget ér');
   await page.mouse.up(); await page.waitForTimeout(500);
   ok(await page.evaluate(() => !document.querySelector('.lb-ghost') && !document.querySelector('.lb-gap') && !document.querySelector('.lb-src')), '2D: blur után nincs szellem/rés');
-  p = await box(i2[3]); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(520);
+  p = await box(i2[3]); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(1700);
   await page.evaluate(() => { const s = DND.s; window.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', pointerId: s.pid, buttons: 0, clientX: s.x + 4, clientY: s.y, bubbles: true })); });
   ok(await until(page, () => !DND.s, null, 8000), '2D: elveszett pointerup (buttons=0) → a könyv nem marad a kézben');
   await page.mouse.up(); await page.waitForTimeout(500);

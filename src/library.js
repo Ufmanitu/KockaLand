@@ -159,7 +159,7 @@ function drawLibrary() {
   }
   root.appendChild(h('p', { class: 'muted small lb-hint' }, SH.edit
     ? 'Húzd át a könyveket másik helyre vagy másik polcra (itt rögtön húzhatsz, nem kell várni). Billentyűvel: Shift + nyilak (balra/jobbra a polcon belül, fel/le másik polcra). Kattintással a részletek nyílnak.'
-    : 'Kattints egy gerincre: részletek, szín, stílus, státusz. Tartsd lenyomva egy könyvet, és húzd másik helyre vagy polcra – a többi félrehúzódik, elengedéskor a helyére ül (Esc: mégsem).'));
+    : 'Kattints egy gerincre: részletek, szín, stílus, státusz. Tartsd lenyomva egy könyvet: háromnegyed másodperc után kidől, másfél másodperc után kiugrik – ekkor húzd másik helyre vagy polcra: a többi félrehúzódik, elengedéskor a helyére ül (Esc: mégsem).'));
 
   if (!S.books.length) root.appendChild(emptyShelfPanel());
 

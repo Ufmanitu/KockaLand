@@ -122,9 +122,14 @@
 .lb-gap { background: rgba(255, 255, 255, .12); outline: 2px dashed rgba(244, 211, 122, .85); outline-offset: -3px; border-radius: 3px; animation: lbgap .5s ease-in-out infinite alternate; }
 @keyframes lbgap { to { background: rgba(244, 211, 122, .22); } }
 .lb-ghost { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; will-change: transform; filter: drop-shadow(6px 10px 10px rgba(0, 0, 0, .5)); }
-.lb-ghost .lb-sp { position: absolute; inset: 0; width: auto; height: auto; animation: lbpop .18s ease-out; }
-@keyframes lbpop { from { transform: scale(1); } to { transform: scale(1.07); } }
+.lb-ghost .lb-sp { position: absolute; inset: 0; width: auto; height: auto; animation: lbpop .34s cubic-bezier(.2, .8, .2, 1); }
+@keyframes lbpop { 0% { transform: scale(1.02); } 45% { transform: translateY(-16px) scale(1.17); } 100% { transform: scale(1.07); } }   /* v21: „kiugrik” a polcról */
 .lb-ghost .lb-sp { transform: scale(1.07); }
+/* v21: hosszú nyomás, 1. lépcső (0,75 mp): a könyv kidől; az utolsó 0,3 mp-ben remeg (a 2. lépcsőnél, 1,5 mp-nél kiugrik és húzható) */
+.lb .lb-slot.lb-tip .lb-sp .lb-bk { transform: translateY(-15px) rotate(-19deg) !important; transition: transform .3s cubic-bezier(.2, .7, .2, 1) !important; box-shadow: 8px 12px 18px rgba(0, 0, 0, .6) !important; z-index: 4; }
+.lb .lb-slot.lb-tip.lb-wig .lb-sp .lb-bk { animation: lbwig .08s ease-in-out infinite alternate; }
+@keyframes lbwig { from { rotate: -1.8deg; } to { rotate: 1.8deg; } }
+@media (prefers-reduced-motion: reduce) { .lb .lb-slot.lb-tip.lb-wig .lb-sp .lb-bk { animation: none; } }
 .lb .lb-slot.lb-press .lb-sp .lb-bk { transform: translateY(-16px) rotate(-3deg) scale(1.04) !important; transition: transform .34s cubic-bezier(.2, .7, .2, 1) !important; box-shadow: 8px 14px 20px rgba(0, 0, 0, .6) !important; z-index: 4; }
 .lb-row .lb-gap + .lb-slot:not(.lean):not(.lb-src) .lb-bk { transform: rotate(-5deg); transform-origin: 50% 100%; }
 .lb-row .lb-slot:not(.lean):has(+ .lb-gap) .lb-bk { transform: rotate(5deg); transform-origin: 50% 100%; }
