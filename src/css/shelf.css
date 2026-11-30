@@ -134,6 +134,8 @@
 .lb-row .lb-gap + .lb-slot:not(.lean):not(.lb-src) .lb-bk { transform: rotate(-5deg); transform-origin: 50% 100%; }
 .lb-row .lb-slot:not(.lean):has(+ .lb-gap) .lb-bk { transform: rotate(5deg); transform-origin: 50% 100%; }
 .lb, .lb-shelves, .lb-frame, .lb-sp { -webkit-touch-callout: none; }
+.lb-shelves { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }   /* v22: a 0,75–1,5 mp-es nyomva tartás közben a rendszer ne indítson szövegkijelölést / előugró menüt */
+.lb-shelves input, .lb-shelves textarea { -webkit-user-select: text; user-select: text; }
 .dragging, .dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
 /* részletek-ablak */
 .lb-top { display: flex; gap: 18px; align-items: flex-end; }

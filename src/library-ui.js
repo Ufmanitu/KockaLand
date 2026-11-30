@@ -115,9 +115,19 @@ const DND_T1 = 750, DND_T2 = 1500;   // normál módban (v21): 0,75 mp → a kö
 function dndPressClear(s) { clearTimeout(s.lp); clearTimeout(s.lp1); clearTimeout(s.lp2); if (s.slot && s.slot.classList) s.slot.classList.remove('lb-press', 'lb-tip', 'lb-wig'); }
 function dndTip(s) { if (s.slot && s.slot.classList) s.slot.classList.add('lb-tip'); try { if (navigator.vibrate && s.touch) navigator.vibrate(8); } catch (e) { } }
 document.addEventListener('touchmove', e => { if (DND.s && DND.s.on && e.cancelable) e.preventDefault(); }, { passive: false });   // húzás közben az érintés nem görgeti az oldalt
-document.addEventListener('contextmenu', e => { if (DND.s && e.target.closest && e.target.closest('.lb')) e.preventDefault(); });
+const lbText = t => { const el = t && (t.nodeType === 1 ? t : t.parentElement); return !!(el && el.closest && el.closest('.lb-shelves') && !el.closest('input, textarea, select')); };   // a polcok felülete (a beviteli mezők nélkül)
+document.addEventListener('contextmenu', e => { if (lbText(e.target)) e.preventDefault(); });   // v22: a hosszú nyomás (0,75–1,5 mp) közben a böngésző/rendszer menüje (Android/iOS) ne vegye el az érintést
+document.addEventListener('selectstart', e => { if (lbText(e.target)) e.preventDefault(); });   // …és ne indítson szövegkijelölést
+function dndStale(e) {   // v22: új elsődleges lenyomás érkezik, de még él egy régi állapot → az előző mozdulat vége (pointerup/cancel) elveszett: takarítunk, hogy ne ragadjon be
+  const s = DND.s; if (!s) return false;
+  if (e.isPrimary === false || s.touch !== (e.pointerType === 'touch')) return false;   // második ujj / más típusú mutató: nem a régi vége
+  if (s.on) { (s.l3 ? l3DndEnd : dndEnd)({ type: 'pointercancel', pointerId: s.pid }); return true; }   // húzás közben veszett el a felengedés: visszamegy a helyére, az új lenyomást most nem kezdjük el
+  DND.s = null; if (s.l3) { l3PressEnd(s); l3DndOff(); } else { dndPressClear(s); dndOff(); }   // csak nyomva tartás volt: egyszerűen lezárjuk, az új lenyomás mehet
+  return false;
+}
 function dndStart(e) {
-  if (e.button !== 0 || DND.s) return;
+  if (e.button !== 0) return;
+  if (dndStale(e) || DND.s) return;
   let sp = e.target.closest && e.target.closest('.lb-sp'); if (!sp) return;
   if (DND.fin) { const id0 = sp.dataset.id; DND.fin(); sp = $('.lb-sp[data-id="' + id0 + '"]'); if (!sp) return; }   // újrafogás a lerakás alatt: az előző lerakás azonnal befejeződik (a polc újraépül, ezért újra megkeressük a könyvet)
   const s = DND.s = { id: sp.dataset.id, sp: sp, slot: sp.parentNode, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, gap: null, ghost: null, raf: 0, last: '', touch: e.pointerType === 'touch', lp: 0, pid: e.pointerId };
@@ -141,7 +151,7 @@ function dndMove(e) {
   if (dndLost(e)) { dndEnd({ type: 'pointerup', pointerId: e.pointerId }); return; }
   s.x = e.clientX; s.y = e.clientY;
   if (s.on) { e.preventDefault(); return; }
-  if (Math.hypot(s.x - s.x0, s.y - s.y0) < (SH.edit ? (s.touch ? 9 : 6) : (s.touch ? 12 : 9))) return;   // a hosszabb tartásnál nagyobb remegés-tűrés
+  if (Math.hypot(s.x - s.x0, s.y - s.y0) < (SH.edit ? (s.touch ? 9 : 6) : (s.touch ? 16 : 14))) return;   // a hosszabb tartásnál nagyobb remegés-tűrés (v22)
   if (SH.edit) { dndBegin(); return; }   // „Átrendezés” módban nem kell várni
   dndPressClear(s); dndOff(); DND.s = null; dndFlush();   // a nyomva tartás előtt elmozdult: nem húzás (görgetés)
 }

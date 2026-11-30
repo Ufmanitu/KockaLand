@@ -164,8 +164,9 @@ function l3GpuClass() {
 /* a minőség kézi választása (Beállítások): 'auto' (alap, a lassúság-őrrel) | 'high' (éles: telefonon 2×, asztalin 1,5× felbontás, 2048-as árnyék) | 'fast' (gyors: 1× felbontás, olcsó árnyék, parallax nélkül) */
 const l3Pref = () => S.settings.q3d === 'high' || S.settings.q3d === 'fast' ? S.settings.q3d : 'auto';
 /* a lassúság-őr által megtanult fokozat eszközönként (nem része a mentésnek), 7 napig él: a következő látogatáskor már a megfelelő szinten indul, nem kell újra végigszenvedni */
-function l3LoadDeg() { try { const o = JSON.parse(localStorage.getItem('kockazzunk.l3deg') || 'null'); return o && o.d > 0 && Date.now() - o.t < 7 * 864e5 ? 1 : 0; } catch (e) { return 0; } }
-function l3SaveDeg(d) { try { if (d > 0) localStorage.setItem('kockazzunk.l3deg', JSON.stringify({ d: Math.min(1, d), t: Date.now() })); else localStorage.removeItem('kockazzunk.l3deg'); } catch (e) { } }
+/* v22: új kulcs – a v19–v21 őr a húzás képkockáit is „lassúnak” számolta, ezért az azokkal megtanult fokozatot eldobjuk (a régi kulcs törlődik) */
+function l3LoadDeg() { try { localStorage.removeItem('kockazzunk.l3deg'); const o = JSON.parse(localStorage.getItem('kockazzunk.l3deg2') || 'null'); return o && o.d > 0 && Date.now() - o.t < 7 * 864e5 ? 1 : 0; } catch (e) { return 0; } }
+function l3SaveDeg(d) { try { if (d > 0) localStorage.setItem('kockazzunk.l3deg2', JSON.stringify({ d: Math.min(1, d), t: Date.now() })); else localStorage.removeItem('kockazzunk.l3deg2'); } catch (e) { } }
 /* ---------- színtér ---------- */
 function l3Init() {
   if (L3.r) return true;
@@ -384,6 +385,7 @@ function l3Frame(now) {
 function l3Perf(now) {
   if (L3.lowq || document.hidden) return;
   const pf = L3.pf || (L3.pf = { last: 0, d: [] });
+  if (DND.s || DND.fin) { pf.last = 0; pf.d = []; return; }   // v22: nyomva tartás / húzás / lerakás közben a képkockák nem számítanak (az árnyék-frissítés miatt természetesen nehezebbek) – különben egy húzástól „lassúnak” hinné a gépet és homályosra venné a képet
   if (pf.last && now - pf.last < 250) pf.d.push(now - pf.last);
   pf.last = now;
   if (pf.d.length >= 20) { const d = pf.d.slice(2).sort((x, y) => x - y); pf.d = []; l3PerfEval(d[d.length >> 1], d[Math.floor(d.length * 0.9)]); }
@@ -478,7 +480,8 @@ function l3World(x, y, z) {   // képernyő-pont → világ-pont a z síkon
   const o = L3.ray.ray.origin, d = L3.ray.ray.direction, t = (z - o.z) / d.z; return new THREE.Vector3(o.x + d.x * t, o.y + d.y * t, z);
 }
 function l3Down(e) {
-  if (e.button !== 0 || DND.s || !e.target.closest || !e.target.closest('.lb-frame')) return;
+  if (e.button !== 0 || !e.target.closest || !e.target.closest('.lb-frame')) return;
+  if (dndStale(e) || DND.s) return;   // v22: elveszett felengedés után a régi állapot nem ragadhat be; második ujj / egyéb mutató nem fog meg újat
   if (DND.fin) DND.fin();   // újrafogás a lerakás alatt: az előző lerakás azonnal befejeződik (a polc újraépül, ezért az elemet utána keressük meg)
   const it = l3Pick(e.clientX, e.clientY); if (!it) return;
   const s = DND.s = { l3: true, id: it.id, it: it, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType === 'touch', tgt: null, last: '', tilt: 0, px: e.clientX, cancel: false, pid: e.pointerId, td: performance.now() };
@@ -505,7 +508,7 @@ function l3DndMove(e) {
   if (dndLost(e)) { l3DndEnd({ type: 'pointerup', pointerId: e.pointerId }); return; }
   s.x = e.clientX; s.y = e.clientY;
   if (s.on) return;
-  if (Math.hypot(s.x - s.x0, s.y - s.y0) > (SH.edit ? (s.touch ? 9 : 7) : (s.touch ? 12 : 9))) {   // a hosszabb tartásnál nagyobb remegés-tűrés
+  if (Math.hypot(s.x - s.x0, s.y - s.y0) > (SH.edit ? (s.touch ? 9 : 7) : (s.touch ? 16 : 14))) {   // a hosszabb tartásnál nagyobb remegés-tűrés (v22: érintőpadon / kézremegésnél is kibírja a másfél másodpercet)
     if (SH.edit && !s.touch) { l3DndBegin(); return; }   // „Átrendezés” módban egérrel nem kell várni
     l3PressEnd(s); l3DndOff(); DND.s = null; dndFlush();   // a nyomva tartás előtt elmozdult: nem húzás (görgetés / csak mozgatja az egeret)
   }

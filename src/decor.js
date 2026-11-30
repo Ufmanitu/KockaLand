@@ -94,13 +94,13 @@ function addDecorSet(set, shelfIdx) {   // a díszek hozzáadódnak (nincs csere
   set.parts.forEach(p => { const d = newDecor(p.type, link); S.decor.push(d); pairs.push([d.id, p.at]); });
   placeDecor(pairs, shelfIdx); return true;
 }
-function removeDecor(id) {
+function removeDecor(id, after) {   // after: a Díszek ablak listájának frissítése (levétel és visszavonás után is)
   const snapD = JSON.stringify(S.decor), snapS = JSON.stringify(S.shelves), d = decorById(id);
   if (!d) return;
   S.decor = S.decor.filter(x => x.id !== id);
   S.shelves.forEach(s => { s.ids = s.ids.filter(x => x !== id); });
-  persist(); drawLibrary();
-  toastAction('Dísz levéve: ' + (DECOR[d.type] ? DECOR[d.type].name : 'dísz'), 'Visszavonás', () => { S.decor = JSON.parse(snapD); S.shelves = JSON.parse(snapS); persist(); drawLibrary(); });
+  persist(); drawLibrary(); if (after) after();
+  toastAction('Dísz levéve: ' + (DECOR[d.type] ? DECOR[d.type].name : 'dísz'), 'Visszavonás', () => { S.decor = JSON.parse(snapD); S.shelves = JSON.parse(snapS); persist(); drawLibrary(); if (after) after(); });
 }
 
 /* ---------- ablakok ---------- */
@@ -116,7 +116,15 @@ function decorModal() {
     decorPreviewEl(set),
     h('div', { class: 'dc-info' }, h('h3', null, set.name), h('p', { class: 'muted small' }, set.desc), h('p', { class: 'dc-tip small' }, ic('sparkle', 13), set.tip)),
     btn('Kirakom', { icon: 'plus', kind: 'primary sm', onclick: () => { if (!addDecorSet(set, shelfIdx)) { toast('Ez a készlet nem fér ki a polcra.'); return; } persist(); m.close(); drawLibrary(); toast(set.name + ' a polcon. Kattints rá!'); } }))));
-  const m = openModal({ title: 'Díszek a polcra', wide: true, cls: 'dc-modal', body: [h('p', { class: 'muted' }, 'Egy kis kiegészítő a polcra: rákattintva megmozdul. Hozzáadás után átrendezés módban a helyére húzhatod.'), h('p', { class: 'small dc-count' }, (S.decor || []).length ? 'Most kint van (' + S.decor.length + '): ' + S.decor.map(d => DECOR[d.type] ? DECOR[d.type].name : 'dísz').join(', ') + '.' : 'Még nincs dísz a polcon – bármennyit kirakhatsz.'), h('div', { class: 'field dc-shelfsel' }, h('label', { for: 'dc-shelf' }, 'Melyik polcra kerüljön'), sel), list], actions: [{ label: 'Kész', kind: 'primary' }] });
+  const out = h('div', { class: 'dc-out' });   // v22: a kint lévő díszek listája „Levétel” gombbal – mindig működő út az eltávolításhoz (nem függ a kattintástól / húzástól)
+  const fill = () => {
+    clear(out); const ds = (S.decor || []).filter(d => DECOR[d.type]);
+    if (!ds.length) { out.appendChild(h('p', { class: 'small dc-count' }, 'Még nincs dísz a polcon – bármennyit kirakhatsz.')); return; }
+    out.appendChild(h('p', { class: 'small dc-count' }, 'Most kint van (' + ds.length + '). Bármelyiket levehetsz:'));
+    ds.forEach(d => { const sh = shelfOf(d.id); out.appendChild(h('div', { class: 'dc-outrow', dataset: { id: d.id } }, h('span', { class: 'grow' }, DECOR[d.type].name, sh ? h('span', { class: 'muted small' }, ' · ' + sh.name) : null), btn('Levétel', { icon: 'trash', kind: 'sm danger', onclick: () => removeDecor(d.id, fill) }))); });
+  };
+  fill();
+  const m = openModal({ title: 'Díszek a polcra', wide: true, cls: 'dc-modal', body: [h('p', { class: 'muted' }, 'Egy kis kiegészítő a polcra: rákattintva megmozdul. Hozzáadás után átrendezés módban a helyére húzhatod, rákattintva eltávolíthatod.'), out, h('div', { class: 'field dc-shelfsel' }, h('label', { for: 'dc-shelf' }, 'Melyik polcra kerüljön'), sel), list], actions: [{ label: 'Kész', kind: 'primary' }] });
   return m;
 }
 function decorPopup(el) {

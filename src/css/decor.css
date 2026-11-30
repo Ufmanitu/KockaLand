@@ -22,4 +22,8 @@
 @media (max-width: 560px) { .dc-card { grid-template-columns: 1fr; justify-items: start; } }
 
 .dc-count { font-weight: 600; color: var(--fg2); }
+.dc-out { margin: 4px 0 10px; }
+.dc-outrow { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line, rgba(128,128,128,.25)); }
+.dc-outrow:last-child { border-bottom: 0; }
+.dc-outrow .grow { min-width: 0; overflow-wrap: anywhere; }
 .dc-count.full { color: var(--danger); }
