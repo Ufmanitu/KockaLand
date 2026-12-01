@@ -26,7 +26,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(800);
   const nSets = await page.evaluate(() => DECOR_SETS.length);
   ok(nSets >= 9, 'katalógus: ' + nSets + ' halmaz (v18: sárkányok nélkül)');
-  ok(await page.evaluate(() => !DECOR_SETS.some(x => /sarkany/.test(x.id)) && !Object.keys(DECOR).some(k => /sarkany/.test(k)) && !Object.keys(DECOR3).some(k => /sarkany/.test(k))), 'nincs sárkány a katalógusban és a 3D-regiszterben');
+  ok(await page.evaluate(() => { const old = /^(sarkany-fekvo|kis-sarkany|sarkany-fej|sarkany-farok)$/; return !DECOR_SETS.some(x => old.test(x.id)) && !Object.keys(DECOR).some(k => old.test(k)) && !Object.keys(DECOR3).some(k => old.test(k)); }), 'a régi (v18-ban kivett) sárkány-típusok nincsenek a katalógusban és a 3D-regiszterben');
   await page.click('button:has-text("Díszek")'); await page.waitForTimeout(300);
   ok((await page.$$('.dc-modal .dc-card')).length === nSets, 'a Díszek ablak minden halmazt mutat');
   await page.evaluate(() => document.querySelector('.dc-modal .dc-list').scrollTo(0, 99999)); await page.screenshot({ path: out + '-modal.png' });
