@@ -1,7 +1,7 @@
 /* ===== Díszek: book nook – kis, fa dobozba zárt minivilág =====
-   3D nézetben (lib3d-nook.js, lib3d-nookzoom.js) egy valódi, berendezett mini szoba: ablak, könyvespolc, kandalló, fotel, alvó cica, lámpa. Rákattintva felnagyul a kis világ, és bele lehet nézni.
+   3D nézetben (lib3d-nook.js, lib3d-nookzoom.js) egy valódi, berendezett mini szoba: ablak, könyvespolc, kandalló, fotel, a kandalló előtt alvó kutya, lámpa. Rákattintva felnagyul a kis világ, és bele lehet nézni.
    Ez a fájl a 2D tartalék (Kímélő mód / WebGL nélkül): kivilágított éjszakai sikátor boltíves ajtóval, ablakokkal, zászlófüzérrel és utcai lámpával.
-   A lámpára kattintva fel/le kapcsolod a fényeket (mentődik). 2D-ben a jelenetre kattintva kinyílik az ajtó: meleg fény ömlik ki, egy cica kuksol ki, aztán becsukódik. */
+   A lámpára kattintva fel/le kapcsolod a fényeket (mentődik). 2D-ben a jelenetre kattintva kinyílik az ajtó: meleg fény ömlik ki, egy kutya kuksol ki, aztán becsukódik. */
 'use strict';
 
 /* a sikátor perspektívája: a (65,98) tűnőpont felé; falak: bal x=10..48, jobb x=120..82; u = mélység (0 közel … 1 távol), v = magasság (0 talaj … 1 tető) */
@@ -21,7 +21,7 @@ function nkScene(u) {
   s += '<g class="d-lit"><path d="M52 76H58V83H52ZM72 76H78V83H72Z" fill="#ffd27a"/></g><path d="M52 76H58V83H52ZM72 76H78V83H72ZM55 76V83M75 76V83M52 79.500H58M72 79.500H78" fill="none" stroke="' + LEAD + '" stroke-width="1"/>';
   s += '<path d="M59 116.500V94Q59 87.500 65 87.500Q71 87.500 71 94V116.500Z" fill="#2a1a14"/>';
   s += '<g class="d-lit"><path d="M59.600 116.500V94.200Q59.600 88.200 65 88.200Q70.400 88.200 70.400 94.200V116.500Z" fill="url(#ng' + u + ')"/></g>';
-  s += '<g class="d-cat"><g transform="translate(65 116.500)" fill="#120a10"><ellipse cx="0" cy="-3.500" rx="3.400" ry="3.600"/><circle cx="0" cy="-8.800" r="2.700"/><path d="M-2.600 -10.200L-2.800 -13.200L-0.800 -11.500ZM2.600 -10.200L2.800 -13.200L0.800 -11.500Z"/><path class="d-cattail" d="M2.800 -2C6 -2 7 -6 5 -8" fill="none" stroke="#120a10" stroke-width="1.300" stroke-linecap="round"/></g></g>';
+  s += '<g class="d-cat"><g transform="translate(65 116.500)" fill="#120a10"><ellipse cx="0" cy="-3.600" rx="4.200" ry="3.400"/><circle cx="3.600" cy="-8" r="2.600"/><ellipse cx="5.900" cy="-7.300" rx="1.900" ry="1.300"/><path d="M1.900 -9.400C0.400 -9.200 0.200 -6.400 1.500 -5.800C2.700 -6.400 3 -8.800 1.900 -9.400Z"/><path class="d-cattail" d="M-3.800 -4C-6.600 -4.600 -7.400 -7.400 -6.400 -9" fill="none" stroke="#120a10" stroke-width="1.400" stroke-linecap="round"/></g></g>';
   s += '<g class="d-door"><path d="M59 116.500V94Q59 87.500 65 87.500Q71 87.500 71 94V116.500Z" fill="#7a4526" stroke="' + LEAD + '" stroke-width="1"/><path d="M62 90V116.500M65 87.500V116.500M68 90V116.500" stroke="rgba(30,15,8,.55)" stroke-width=".7"/><circle cx="68.800" cy="104" r="1" fill="#e8c36a"/></g>';
   s += '<path d="M57 116.500V93Q57 85.500 65 85.500Q73 85.500 73 93V116.500" fill="none" stroke="#3a2a3e" stroke-width="2.200" stroke-linejoin="round"/>';
   /* bal fal */
@@ -97,4 +97,4 @@ registerDecor({
   }
 });
 
-registerSet({ id: 'book-nook', name: 'Book nook: mini világ', desc: 'Könyvméretű, berendezett mini szoba fa dobozban: ívelt ablak holddal, könyvespolc, pattogó kandalló, fotel, alvó cica, lámpa. Rákattintva felnagyul a kis világ, és bele lehet nézni.', tip: 'Kattints a szobára: ráközelít a mini világra. A lámpával kapcsolod a fényt.', parts: [{ type: 'book-nook', at: 'start' }] });
+registerSet({ id: 'book-nook', name: 'Book nook: mini világ', desc: 'Könyvméretű, berendezett mini szoba fa dobozban: ívelt ablak holddal, könyvespolc, kandalló, fotel, a kandalló előtt alvó kutya, lámpa. Rákattintva felnagyul a kis világ, és bele lehet nézni.', tip: 'Kattints a szobára: ráközelít a mini világra. A lámpával kapcsolod a fényt.', parts: [{ type: 'book-nook', at: 'start' }] });

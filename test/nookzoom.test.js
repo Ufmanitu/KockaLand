@@ -15,7 +15,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await page.waitForTimeout(1500);
   const info = await page.evaluate(() => { const it = Array.from(L3.items.values()).find(i => i.d.type === 'book-nook'); let tri = 0; const parts = {}; it.grp.traverse(o => { if (o.isMesh && o.geometry) { const g = o.geometry; tri += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); it.parts.forEach(p => { const k = p.userData.part; parts[k] = (parts[k] || 0) + 1; }); return { tri: Math.round(tri), parts: parts, ar: it.w / it.h }; });
   ok(info.tri > 20000, 'polcon: valódi 3D szoba (' + info.tri + ' háromszög)');
-  ok(['sw', 'fire', 'window', 'cat', 'globe', 'plant', 'chair', 'clock', 'shelf'].every(k => info.parts[k] > 0), 'polcon: minden kattintható tárgy-rész megvan (' + Object.keys(info.parts).join(',') + ')');
+  ok(['sw', 'fire', 'window', 'dog', 'globe', 'plant', 'chair', 'clock', 'shelf'].every(k => info.parts[k] > 0), 'polcon: minden kattintható tárgy-rész megvan (' + Object.keys(info.parts).join(',') + ')');
   ok(info.ar > 0.95 && info.ar < 1.15, 'polcon: a szoba majdnem négyzetes (ar ' + info.ar.toFixed(2) + ')');
   const base = await page.evaluate(() => ({ cv: document.querySelectorAll('canvas').length, g: L3.r.info.memory.geometries }));
   // megnyitás (animáció nélkül: gyors), tartalom

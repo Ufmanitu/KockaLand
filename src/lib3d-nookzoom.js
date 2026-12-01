@@ -1,11 +1,12 @@
 /* ===== Book nook: ráközelítés – a kis világ felnagyul, és bele lehet nézni a szobába =====
    Kattintás a polcon álló szobára → átlátszó, saját WebGL-vászon nő ki a doboz helyéről (FLIP), a kamera betolódik a szobába (dolly-zoom).
-   Az egérrel körbe lehet nézni, a tárgyakra kattintva: lámpa (kapcsol, mentődik), kandalló (fellobban), ablak (hullócsillag, függöny), cica, földgömb, növény, fotel, óra.
+   Az egérrel körbe lehet nézni, a tárgyakra kattintva: lámpa (kapcsol, mentődik), kandalló (fellobban), ablak (hullócsillag, függöny), kutya (simogatás), földgömb, növény, fotel, óra (a mutatók körbefutnak).
+   v23: a reakciók szelídek – nincs szikra/csillám, a fény lassan és kicsit változik (fotószenzitív-biztos).
    Bezárás: ×, Esc, a vászonon kívüli kattintás. A vászon és minden hozzá tartozó GPU-erőforrás bezáráskor felszabadul. */
 'use strict';
 
 const NKZ = { o: null };
-const NK_BAR = [['sw', '💡', 'Lámpa'], ['fire', '🔥', 'Kandalló'], ['window', '🌙', 'Ablak'], ['cat', '🐱', 'Cica'], ['globe', '🌍', 'Földgömb'], ['plant', '🪴', 'Növény'], ['chair', '🛋️', 'Fotel'], ['clock', '🕰️', 'Óra']];
+const NK_BAR = [['sw', '💡', 'Lámpa'], ['fire', '🔥', 'Kandalló'], ['window', '🌙', 'Ablak'], ['dog', '🐶', 'Kutya'], ['globe', '🌍', 'Földgömb'], ['plant', '🪴', 'Növény'], ['chair', '🛋️', 'Fotel'], ['clock', '🕰️', 'Óra']];
 
 function nkEnv(r) {   // meleg softbox-ok egy kis stúdióban (mint a fő színtéren), a saját rendererhez
   const T = THREE, es = new T.Scene(); es.background = new T.Color(0x20140d);
@@ -78,13 +79,11 @@ function nkZoomOpen(it, A) {
       case 'sw': { const on = A.toggle(); ctl.lit(on); if (it.ctl && it.ctl.lit) it.ctl.lit(on); break; }
       case 'fire': ctl.blaze(); break;
       case 'window': ctl.shoot(); break;
-      case 'cat': ctl.wake(); break;
+      case 'dog': case 'rug': ctl.pet(); break;
       case 'globe': ctl.spin(); break;
       case 'plant': ctl.rustle(); break;
       case 'chair': ctl.fluff(); break;
       case 'clock': ctl.chime(); break;
-      case 'shelf': if (point) { const p = R.g.worldToLocal(point.clone()); for (let i = 0; i < 6; i++) setTimeout(() => drParticle(R.g, 'spark', p.clone(), { vx: (Math.random() - 0.5) * 18, vy: 6 + Math.random() * 14, vz: Math.random() * 10, life: 0.9 }), i * 50); } break;
-      case 'rug': if (point) { const p = R.g.worldToLocal(point.clone()); for (let i = 0; i < 3; i++) setTimeout(() => drParticle(R.g, 'smoke', p.clone().add(new T.Vector3((Math.random() - 0.5) * 6, 1, (Math.random() - 0.5) * 6)), { vy: 6, life: 1.2, big: 0.6 }), i * 120); } break;
     }
   };
   Z.act = act;

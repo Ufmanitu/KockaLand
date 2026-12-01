@@ -1,6 +1,7 @@
 /* ===== 3D dísz: BOOK NOOK – könyvméretű mini szoba (és ráközelítve: egy szobányi mini világ) =====
    Valódi 3D szoba nyitott fronttal: deszkapadló, csíkos tapéta, íves ablak (hold, csillagok, tetők), beépített könyvespolc sok kis könyvvel + földgömb,
-   kandalló (táncoló láng), fotel párnával, kis asztal lámpával, szőnyeg, alvó cica, növény, gerendák, fényfüzér, függőlámpa.
+   kandalló (lassan lélegző láng), fotel párnával, kis asztal lámpával, szőnyeg, a kandalló előtt alvó kutya, növény, gerendák, fényfüzér, függőlámpa.
+   v23 (fotószenzitív-biztos): semmi sem villog – a fény változása lassú (≤ ~0,5 Hz) és kicsi (≤ ±8%), a kattintás-reakciók szelídek (nincs szikra/csillám); az idő mindenhol valós idejű (nem képkockánként lépő).
    A polcon a doboz-diorámát látod (enyhe parallaxissal); rákattintva a kis világ „felnagyul”: a kamera belép a szobába (nkZoomOpen, lent), ott körül lehet nézni, és a tárgyakra kattintani.
    A lámpa kapcsol (mentődik: d.off). Egy szoba-építő (nkRoom) szolgál mindkét nézetet. */
 'use strict';
@@ -13,7 +14,7 @@ function dgChain(x, y, z, pts, k) {
 }
 
 const NK = { W: 104, H: 100, D: 84, WX: -9, WY0: 42, WR: 13, WY1: 73 };
-const NK_LABEL = { sw: 'Lámpa', fire: 'Kandalló', window: 'Ablak', cat: 'Cica', globe: 'Földgömb', plant: 'Növény', chair: 'Fotel', shelf: 'Könyvespolc', clock: 'Óra', rug: 'Szőnyeg' };
+const NK_LABEL = { sw: 'Lámpa', fire: 'Kandalló', window: 'Ablak', dog: 'Kutya', globe: 'Földgömb', plant: 'Növény', chair: 'Fotel', shelf: 'Könyvespolc', clock: 'Óra', rug: 'Szőnyeg' };
 
 /* ---------- textúrák ---------- */
 const nkRep = (t, x, y) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); return t; };
@@ -27,15 +28,14 @@ function nkTexPlanks() {
     }
   }, 'nkPlanks'), 1 / 40, 1 / 40);
 }
-function nkTexPaper() {
-  return nkRep(kTex(128, 128, (g, W, H) => {
-    g.fillStyle = '#3d1019'; g.fillRect(0, 0, W, H);
-    for (let x = 0; x < W; x += 32) { g.fillStyle = 'rgba(214,170,90,.09)'; g.fillRect(x, 0, 16, H); }
-    [[16, 20], [48, 52], [80, 20], [112, 52], [16, 84], [48, 116], [80, 84], [112, 116]].forEach(p => {
-      g.fillStyle = 'rgba(200,160,86,.45)'; for (let a = 0; a < 5; a++) { g.beginPath(); g.arc(p[0] + Math.cos(a * 1.2566) * 4.4, p[1] + Math.sin(a * 1.2566) * 4.4, 1.7, 0, 6.283); g.fill(); }
-      g.fillStyle = 'rgba(214,174,92,.85)'; g.beginPath(); g.arc(p[0], p[1], 2.3, 0, 6.283); g.fill();
-    });
-  }, 'nkPaper'), 1 / 32, 1 / 32);
+function nkTexPaper() {   // v23: tompított, tónus-a-tónusban damaszt – nagy, puha formák, lágy szélű csíkok (nincs éles, apró, nagy kontrasztú elem → mozgáskor sem csillog/villódzik)
+  const t = nkRep(kTex(256, 256, (g, W, H) => {
+    g.fillStyle = '#3a1219'; g.fillRect(0, 0, W, H);
+    for (let x = 0; x < W; x += 64) { const gr = g.createLinearGradient(x, 0, x + 64, 0); gr.addColorStop(0, 'rgba(210,160,110,0)'); gr.addColorStop(0.5, 'rgba(210,160,110,.065)'); gr.addColorStop(1, 'rgba(210,160,110,0)'); g.fillStyle = gr; g.fillRect(x, 0, 64, H); }
+    const med = (cx, cy) => { const rg = g.createRadialGradient(cx, cy, 0, cx, cy, 22); rg.addColorStop(0, 'rgba(200,150,90,.20)'); rg.addColorStop(0.6, 'rgba(200,150,90,.10)'); rg.addColorStop(1, 'rgba(200,150,90,0)'); g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, 22, 0, 6.283); g.fill(); g.strokeStyle = 'rgba(214,170,100,.09)'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, 11, 0, 6.283); g.stroke(); };
+    [[32, 32], [96, 96], [160, 32], [224, 96], [32, 160], [96, 224], [160, 160], [224, 224]].forEach(p => med(p[0], p[1]));
+  }, 'nkPaper2'), 1 / 32, 1 / 32);
+  t.anisotropy = 8; return t;
 }
 function nkTexRug() {
   return kTex(256, 256, (g, W, H) => {
@@ -66,7 +66,11 @@ function nkTexPic(n) {
     else { g.fillStyle = '#cdbf9e'; g.fillRect(0, 0, W, H); g.fillStyle = '#2f5a4a'; g.beginPath(); g.ellipse(32, 46, 14, 20, 0, 0, 6.283); g.fill(); g.fillStyle = '#e8a43c'; g.beginPath(); g.arc(32, 22, 7, 0, 6.283); g.fill(); g.strokeStyle = '#7a4a2a'; g.lineWidth = 2; g.beginPath(); g.moveTo(32, 66); g.lineTo(32, 76); g.stroke(); }
   }, 'nkPic' + n);
 }
-function nkTexClock() { return kTex(64, 64, (g, W, H) => { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(32, 32, 30, 0, 6.283); g.fill(); g.strokeStyle = '#6a3f25'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#3a2418'; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.fillRect(32 + Math.cos(a) * 24 - 1, 32 + Math.sin(a) * 24 - 1, 2.4, 2.4); } g.strokeStyle = '#3a2418'; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(32, 32); g.lineTo(32, 14); g.moveTo(32, 32); g.lineTo(44, 38); g.stroke(); }, 'nkClock'); }
+function nkTexClock() { return kTex(64, 64, (g, W, H) => { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(32, 32, 30, 0, 6.283); g.fill(); g.strokeStyle = '#6a3f25'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#3a2418'; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.fillRect(32 + Math.cos(a) * 24 - 1, 32 + Math.sin(a) * 24 - 1, 2.4, 2.4); } }, 'nkClock2'); }   // a mutatók külön hálók (kattintásra lassan előreteszik)
+
+/* v23: a láng/fény ingadozása 3 lassú szinuszból áll (0,37 / 0,59 / 0,81 Hz), összes kilengés ≤ ±9,5% – semmi sem villan (fotószenzitív-biztos); minden az idő (mp) függvénye, nem a képkockaszámé */
+const nkFl = t => 1 + 0.045 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 3.7 + 1) + 0.02 * Math.sin(t * 5.1 + 2.4);
+const nkNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };   // az óra a valós időt mutatja
 
 /* ---------- geometria-segédek ---------- */
 function nkMerge(list) {   // list: [{g (indexelt BufferGeometry), m (Matrix4), c ([r,g,b])}] → vertex-színes geometria
@@ -95,14 +99,39 @@ function nkChairF(x, y, z) {   // fotel (lokális: elöl +z), magasság ≈ 36
   d = smin(d, sdBox(Math.abs(x) - 12, y - 16.5, z, 3, 8.5, 11.5, 2.6), 2);           // karfák
   return d;
 }
-function nkCatF(x, y, z) {   // összegömbölyödött cica (lokális: fej -x, +z felé)
-  let d = sdEll(x - 1, y - 4.6, z, 9.6, 5, 7.6);
-  d = smin(d, sdEll(x - 6.4, y - 4.1, z - 3.6, 4.8, 4.2, 4.6), 3);
-  d = smin(d, sdEll(x + 5, y - 3.6, z - 1, 5, 4.1, 5), 3);
-  d = smin(d, dgChain(x, y, z, [[8.5, 2.6, 3.5, 1.9], [10.5, 2.2, 8, 1.7], [6.5, 1.9, 12, 1.5], [-0.5, 1.8, 11.5, 1.3], [-6, 2, 8, 1.1]], 2), 2);   // farok körbeölel
-  d = smin(d, sdEll(x + 9, y - 2.4, z - 6.5, 2.6, 1.8, 3), 2);                        // mancs
+/* kutya (lokális: orr +x felé, hát +y; fekvő „szfinx” testtartás: mellső lábak előre, hátsó lábak összehúzva). Három külön háló – test, fej (a nyak tövénél csuklik), farok –, hogy lélegezzen, felemelje a fejét és csóválja a farkát */
+const nkRz = (x, y, a) => { const c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; };
+function nkDogBodyF(x, y, z) {
+  const az = Math.abs(z);
+  let d = sdEll(x + 0.5, y - 6.4, z, 10.8, 5.7, 6.3);                                     // törzs
+  d = smin(d, sdEll(x - 5.8, y - 7.2, z, 6.3, 6.3, 5.5), 3.2);                            // mell
+  d = smin(d, sdEll(x + 8.4, y - 5.0, z, 5.0, 4.7, 5.3), 3);                              // far
+  d = smin(d, sdEll(x + 5.6, y - 4.3, az - 4.7, 5.4, 4.3, 3.0), 2.2);                     // összehúzott hátsó combok
+  d = smin(d, sdCone(x, y, az, 3.8, 5.2, 3.0, 12.4, 2.0, 3.1, 2.6, 1.9), 1.6);            // mellső lábak előre
+  d = smin(d, sdEll(x - 14.8, y - 1.8, az - 3.2, 3.0, 1.9, 2.3), 1.0);                    // mellső mancsok
+  d = smin(d, sdEll(x + 0.6, y - 1.6, az - 6.9, 3.6, 1.7, 1.9), 1.2);                     // hátsó mancsok
   return d;
 }
+function nkDogHeadF(x, y, z) {
+  const az = Math.abs(z);
+  let d = sdCone(x, y, z, 7.2, 8.4, 0, 11.6, 11.6, 0, 3.9, 3.3);                          // nyak
+  d = smin(d, sdEll(x - 13.6, y - 12.5, z, 4.3, 3.8, 3.5), 2);                            // koponya
+  d = smin(d, sdEll(x - 17.8, y - 11.3, z, 3.9, 2.3, 2.3), 1.6);                          // pofa
+  d = smin(d, sdEll(x - 17.0, y - 9.9, z, 3.4, 1.2, 1.8), 1.2);                           // alsó állkapocs
+  d = smin(d, sdSph(x - 21.2, y - 11.9, z, 1.25), 0.7);                                   // orr
+  const e = nkRz(x - 12.3, y - 11.2, 0.2); d = smin(d, sdEll(e[0], e[1], az - 3.9, 1.9, 3.7, 1.05), 0.7);   // lelógó fül
+  return d;
+}
+function nkDogTailF(x, y, z) { return dgChain(x, y, z, [[-12.4, 5.2, 0, 1.7], [-15.6, 6.2, 1.2, 1.55], [-18.4, 8.4, 2.2, 1.3], [-19.8, 11.2, 2.4, 0.75]], 1.5); }
+const nkDogCol = (x, y, z) => {   // arany szőr, krémszínű mell/mancs/pofa, sötétebb fül és orr
+  const az = Math.abs(z), tan = lc('#d9964a'), dk = lc('#b9772f'), cr = lc('#f3dcb4'), ear = lc('#9a5a28'), nose = lc('#22140f');
+  let c = dgMix(tan, dk, dgSm(8, 12.5, y) * 0.55);
+  c = dgMix(c, cr, Math.max(dgSm(5.2, 1.5, y) * dgSm(-2, 6, x) * 0.9, dgSm(11, 14, x) * dgSm(5, 2, y) * 0.9));
+  c = dgMix(c, cr, dgSm(16.4, 18.4, x) * dgSm(13.4, 11, y) * 0.9);
+  if (x > 8 && x < 15 && y < 11.8 && az > 3.5) c = dgMix(c, ear, dgSm(3.5, 4.1, az) * dgSm(11.8, 10.6, y));
+  if (x > 20.2 && y > 10.8) c = dgMix(c, nose, 0.95);
+  return c;
+};
 
 /* ---------- a szoba ---------- */
 function nkRoom(mode, it) {
@@ -112,13 +141,13 @@ function nkRoom(mode, it) {
   M.floor = mk({ color: '#ffffff', map: nkTexPlanks(), roughness: 0.62 }); M.paper = mk({ color: '#ffffff', map: nkTexPaper(), roughness: 0.92 });
   M.ceil = mk({ color: '#2e1c18', roughness: 0.95 }); M.beam = mk({ color: '#3a2014', roughness: 0.7, map: l3Wood(), bumpMap: l3Wood(), bumpScale: 0.8 });
   M.wood = mk({ color: '#4c2d1b', map: l3Wood(), bumpMap: l3Wood(), bumpScale: 1.0, roughness: 0.55 }); M.paint = mk({ color: '#34231e', roughness: 0.6 }); M.case = mk({ color: '#3d2619', roughness: 0.55 });
-  M.dark = mk({ color: '#2a1a12', roughness: 0.8 }); M.stone = mk({ color: '#a8957c', roughness: 0.95 }); M.stoneD = mk({ color: '#7a6856', roughness: 0.95 });
+  M.dark = mk({ color: '#2a1a12', roughness: 0.8 }); M.stone = mk({ color: '#85735e', roughness: 0.95 }); M.stoneD = mk({ color: '#645545', roughness: 0.95 });   // v23: sötétebb, melegebb kő (nem égett ki)
   M.brass = mk({ color: '#e0b04a', roughness: 0.3, metalness: 1 }); M.fabric = l3Skin({ color: '#6a1827', kind: 'grain', cell: 3, amt: 0.4, rough: 0.9, env: 0.3 }); M.fabric2 = mk({ color: '#bfa06a', roughness: 0.95 });
   M.curtain = mk({ color: '#4a0f1d', roughness: 0.9, side: T.DoubleSide }); M.rugM = mk({ color: '#ffffff', map: nkTexRug(), roughness: 0.98 });
   M.books = mk({ color: '#ffffff', vertexColors: true, roughness: 0.72 }); M.terra = mk({ color: '#5a3022', roughness: 0.8 }); M.leaf = mk({ color: '#3f8a52', roughness: 0.6, side: T.DoubleSide }); M.leaf2 = mk({ color: '#5fa860', roughness: 0.6, side: T.DoubleSide });
   M.shade = mk({ color: '#e0a04c', roughness: 0.7, emissive: '#ff9a3a', side: T.DoubleSide }); M.bulb2 = new T.MeshBasicMaterial({ color: 0xffd27a, toneMapped: false });
   M.win = new T.MeshBasicMaterial({ map: nkTexWin(), toneMapped: false }); M.fireIn = new T.MeshBasicMaterial({ color: l3Col('#1a0c08') }); M.ember = new T.MeshBasicMaterial({ color: 0xff7a22, toneMapped: false });
-  M.glass = mk({ color: '#1f4a6a', map: nkTexGlobe(), roughness: 0.35 }); M.cat = l3Skin({ color: '#ffffff', kind: 'fur', cell: 3.2, amt: 0.5, rough: 0.85, vcol: true, env: 0.3 }); M.catP = l3Skin({ color: '#d9782e', kind: 'fur', cell: 3.2, amt: 0.5, rough: 0.85, env: 0.3 });
+  M.glass = mk({ color: '#1f4a6a', map: nkTexGlobe(), roughness: 0.35 }); M.dog = l3Skin({ color: '#ffffff', kind: 'fur', cell: 5, amt: 0.2, rough: 0.9, vcol: true, env: 0.25 }); M.dogEye = new T.MeshBasicMaterial({ color: 0x2a1a10 }); M.hand = mk({ color: '#3a2418', roughness: 0.5 });
   const add = (o, part, parent) => { (parent || g).add(o); PT(o, part || 'room'); return o; };
   const box = (w, h, d, mat, x, y, z, part, parent) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return add(m, part, parent); };
 
@@ -187,16 +216,23 @@ function nkRoom(mode, it) {
   const fx = fxf;
   const clk = new T.Mesh(new T.CircleGeometry(4.6, 24), new T.MeshStandardMaterial({ map: nkTexClock(), roughness: 0.5 })); clk.rotation.y = -Math.PI / 2; clk.position.set(fxf - 0.2, 56, fz); add(clk, 'clock');
   const cfr = new T.Mesh(new T.TorusGeometry(4.7, 0.6, 8, 24), M.brass); cfr.rotation.y = Math.PI / 2; cfr.position.set(fxf - 0.2, 56, fz); add(cfr, 'clock');
+  const hands = new T.Group(); hands.position.set(fxf - 0.5, 56, fz); hands.rotation.y = -Math.PI / 2;
+  const mkHand = (len, w, z) => { const p = new T.Group(), m = new T.Mesh(new T.BoxGeometry(w, len, 0.25), M.hand); m.position.y = len / 2 - 0.3; p.add(m); p.position.z = z; hands.add(p); return p; };
+  const hHour = mkHand(2.7, 0.6, 0.3), hMin = mkHand(3.9, 0.4, 0.55), hub = new T.Mesh(new T.SphereGeometry(0.55, 10, 8), M.brass); hub.position.z = 0.7; hands.add(hub); add(hands, 'clock');
   [-9, 10].forEach((dz, i) => { const hh = i ? 5 : 7, cd = new T.Mesh(new T.CylinderGeometry(0.9, 0.9, hh, 10), M.fabric2); cd.position.set(fxf - 5, 36.1 + hh / 2, fz + dz); add(cd, 'fire'); const fs = kGlowSprite(0xffc060, 4.6, 0.8, true); fs.position.set(fxf - 5, 36.1 + hh + 1.2, fz + dz); g.add(fs); flick.push(fs); fs.userData.base = 4.6; fs.userData.bo = 0.8; });
 
-  /* szőnyeg + cica */
-  const rug = new T.Mesh(new T.CircleGeometry(25, 40), M.rugM); rug.rotation.x = -Math.PI / 2; rug.position.set(-4, 0.25, -44); add(rug, 'rug'); rug.castShadow = false;
-  const catG = new T.Group(); catG.position.set(-5, 0.3, -46); catG.rotation.y = 1.15; catG.scale.setScalar(1.15); add(catG, 'cat');
-  const cgeo = drGeoOnce('nkCat', () => sdfGeo(nkCatF, [-14, 0, -10], [20, 14, 18], 0.9, (x, y, z) => { const s = 0.5 + 0.5 * Math.sin(x * 1.3 + z * 0.5 + y * 0.8); return y < 2.2 && x < 0 ? lc('#fff2e0') : dgMix(lc('#ea9440'), lc('#b85a22'), dgSm(0.55, 0.95, s) * 0.8); }));
-  const cbody = new T.Mesh(cgeo, M.cat); cbody.castShadow = true; catG.add(cbody); PT(catG, 'cat');
-  [-1, 1].forEach(sx => { const e = new T.Mesh(new T.ConeGeometry(1.7, 3.2, 4), M.catP); e.position.set(-6.2, 9.1, -3.6 + sx * 2.5); e.rotation.x = sx * 0.28; e.rotation.z = 0.12; catG.add(e); e.userData.part = 'cat'; parts.push(e); });
-  [-1, 1].forEach(sx => { const ln = new T.Mesh(new T.BoxGeometry(0.3, 0.32, 1.7), new T.MeshBasicMaterial({ color: 0x2a1a10 })); ln.position.set(-10.5, 5.4, -3.6 + sx * 2.3); catG.add(ln); });
-  const zz = l3Sprite(kZTex(), 0xffffff, 6, 0); zz.position.set(-6, 13, -42); g.add(zz);
+  /* szőnyeg + kutya a kandalló előtt */
+  const rug = new T.Mesh(new T.CircleGeometry(25, 40), M.rugM); rug.rotation.x = -Math.PI / 2; rug.position.set(12, 0.25, -42); add(rug, 'rug'); rug.castShadow = false;
+  const dogG = new T.Group(); dogG.position.set(17, 0.3, -37); dogG.rotation.y = Math.PI + 0.5; dogG.scale.setScalar(0.82); add(dogG, 'dog');
+  const dgeo = (k, f, b0, b1, cl) => drGeoOnce(k, () => sdfGeo(f, b0, b1, cl, nkDogCol));
+  const dbody = new T.Mesh(dgeo('nkDogBody2', nkDogBodyF, [-14, 0, -9], [19, 14, 9], 0.85), M.dog); dbody.castShadow = true; dogG.add(dbody);
+  const headG = new T.Group(); headG.position.set(8.6, 8.4, 0); dogG.add(headG);
+  const dhead = new T.Mesh(dgeo('nkDogHead2', nkDogHeadF, [5, 5, -6], [24, 17, 6], 0.7), M.dog); dhead.castShadow = true; dhead.position.set(-8.6, -8.4, 0); headG.add(dhead);
+  const eyes = []; [-1, 1].forEach(sz => { const ey = new T.Mesh(new T.BoxGeometry(1.7, 0.3, 0.3), M.dogEye); ey.position.set(17.2 - 8.6, 12.9 - 8.4, sz * 2.45); ey.rotation.z = -0.12; ey.rotation.x = sz * 0.2; headG.add(ey); eyes.push(ey); });   // lehunyt szemek (ébredéskor kinyílnak)
+  const tailG = new T.Group(); tailG.position.set(-12.2, 5.2, 0); dogG.add(tailG);
+  const dtail = new T.Mesh(dgeo('nkDogTail2', nkDogTailF, [-23, 2, -2], [-10, 15, 6], 0.55), M.dog); dtail.castShadow = true; dtail.position.set(12.2, -5.2, 0); tailG.add(dtail);
+  PT(dogG, 'dog');
+  const zz = l3Sprite(kZTex(), 0xffffff, 6, 0); zz.position.set(16, 20, 0); dogG.add(zz);
 
   /* fotel + párna + kis asztal + lámpa */
   const chG = new T.Group(); chG.position.set(13, 0, -62); chG.rotation.y = -0.62; add(chG, 'chair');
@@ -236,38 +272,46 @@ function nkRoom(mode, it) {
   /* shooting star */
   const star = kGlowSprite(0xfff2c0, 5, 0, true); star.position.set(NK.WX + 8, 80, -D - 1); g.add(star);
 
-  /* állapot + animáció */
+  /* állapot + animáció (v23: minden idő-alapú és lassú; nincs képkockánkénti léptetés, nincs szikra) */
   const off0 = it && it.d && it.d.off;
-  const S = kState({ lit: off0 ? 0 : 1, fl: 0, flare: 0, sway: 0, tw: 0, spin: 0, wake: 0, shoot: 0 }, S => {
-    const lit = S.lit, f = 1 + 0.16 * Math.sin(S.fl * 13) + 0.1 * Math.sin(S.fl * 23 + 1), fb = f + S.flare * 0.7;
-    M.shade.emissiveIntensity = 0.03 + 0.42 * lit; M.shade.color.setScalar(0.35 + 0.65 * lit); M.bulb.color.setRGB(0.12 + 0.88 * lit, 0.1 + 0.8 * lit, 0.06 + 0.5 * lit);
-    bulbs.forEach((b, i) => { b.material.opacity = 0.7 * lit * (0.75 + 0.25 * Math.sin(S.tw * 6.283 * 2 + i * 1.3)); b.visible = lit > 0.02; });
-    if (L.lamp) { L.lamp.intensity = 1.3 * lit; L.pend.intensity = 0.9 * lit; L.fire.intensity = 1.5 * fb; }
-    flick.forEach((s, i) => { const k = (i % 2 ? f : fb + 0.05 * i) * (S.flare ? 1 + S.flare * 0.5 : 1); s.scale.set(s.userData.base * k, s.userData.base * k * (1.0 + 0.2 * Math.sin(S.fl * 17 + i)), 1); s.material.opacity = Math.min(1, s.userData.bo * (0.85 + 0.2 * f)); });
-    curt.forEach((c, i) => { c.rotation.y = Math.sin(S.sway * 6.283 * 2 + i * 1.7) * 0.05 * Math.sin(S.sway * Math.PI); });
-    gax.rotation.y = S.spin * Math.PI * 6; const k = Math.max(0, S.wake);
-    catG.scale.set(1.15 * (1 + 0.04 * Math.sin(S.fl * 1.7)), 1.15 * (1 + 0.05 * Math.sin(S.fl * 1.7) + k * 0.28), 1.15 * (1 + k * 0.04)); catG.rotation.z = -k * 0.08; cbody.rotation.y = k * 0.0;
-    zz.material.opacity = S.zz || 0; zz.position.y = 13 + (S.zz || 0) * 2;
-    star.material.opacity = Math.sin(Math.min(1, S.shoot) * Math.PI) * 0.95; star.position.set(NK.WX + 10 - S.shoot * 22, 82 - S.shoot * 22, -D - 1);
+  const S = kState({ lit: off0 ? 0 : 1, fl: 0, flare: 0, sway: 0, tw: 0, spin: 0, wake: 0, wag: 0, wp: 0, ck: 0, shoot: 0, zz: 0 }, S => {
+    const lit = S.lit, f = nkFl(S.fl);
+    M.shade.emissiveIntensity = 0.03 + 0.24 * lit; M.shade.color.setScalar(0.35 + 0.65 * lit); M.bulb.color.setRGB(0.12 + 0.88 * lit, 0.1 + 0.8 * lit, 0.06 + 0.5 * lit);
+    bulbs.forEach((b, i) => { b.material.opacity = 0.7 * lit * (0.92 + 0.08 * Math.sin(S.tw * 6.283 + i * 1.3)); b.visible = lit > 0.02; });   // ±8%, 0,25 Hz, bulbánként eltolva
+    if (L.lamp) { L.lamp.intensity = 1.3 * lit; L.pend.intensity = 0.9 * lit; L.fire.intensity = 1.5 * (1 + 0.6 * (f - 1) + 0.25 * S.flare); }
+    /* a láng inkább magasabb lesz, mint fényesebb */
+    flick.forEach((sp, i) => { const fi = nkFl(S.fl + i * 1.9), big = i < 5, k = 1 + (fi - 1) * (big ? 1 : 0.5) + (big ? S.flare * 0.1 : 0); sp.scale.set(sp.userData.base * k, sp.userData.base * k * (1 + 0.05 * Math.sin(S.fl * 1.9 + i * 2.1) + (big ? S.flare * 0.25 : 0)), 1); sp.material.opacity = Math.min(1, sp.userData.bo * (0.96 + 0.5 * (fi - 1))); });
+    curt.forEach((c, i) => { c.rotation.y = Math.sin(S.sway * 6.283 + i * 1.7) * 0.05 * Math.sin(S.sway * Math.PI); });
+    gax.rotation.y = S.spin * Math.PI * 3;
+    const k = Math.max(0, S.wake), br = Math.sin(S.fl * 1.5);   // kutya: lassú légzés; simogatásra felemeli a fejét, kinyitja a szemét, csóvál
+    dbody.scale.set(1, 1 + 0.02 * br * (1 - k), 1 + 0.012 * br * (1 - k));
+    headG.rotation.z = 0.05 * br * (1 - k) + k * 0.42; headG.rotation.y = k * 0.22 * Math.sin(S.wp * 0.5);
+    tailG.rotation.y = Math.sin(S.wp) * 0.5 * S.wag; tailG.rotation.z = 0.14 * k;
+    eyes.forEach(e => e.scale.set(1 - 0.45 * k, 1 + 4 * k, 1 + 0.6 * k));
+    zz.material.opacity = S.zz; zz.position.y = 19 + S.zz * 3;
+    const nm = nkNow(); hMin.rotation.z = -((nm % 60) / 60 + S.ck) * 6.283; hHour.rotation.z = -((nm / 60) % 12 / 12) * 6.283;
+    star.material.opacity = Math.sin(Math.min(1, S.shoot) * Math.PI) * 0.8; star.position.set(NK.WX + 10 - S.shoot * 22, 82 - S.shoot * 22, -D - 1);
   });
-  const dimM = Object.keys(M).filter(k => M[k] && M[k].isMeshStandardMaterial && !M[k].emissiveIntensity).map(k => M[k]); dimM.push(M.cat, M.catP, M.fabric); dimM.forEach(m => { m.userData.c0 = m.color.clone(); });
+  const dimM = Object.keys(M).filter(k => M[k] && M[k].isMeshStandardMaterial && !M[k].emissiveIntensity).map(k => M[k]); dimM.push(M.dog, M.fabric); dimM.forEach(m => { m.userData.c0 = m.color.clone(); });
   const S0 = S.__apply; S.__apply = () => { S0(); const k = 0.3 + 0.7 * S.lit; dimM.forEach(m => m.color.copy(m.userData.c0).multiplyScalar(k)); };
   S.__apply();
   const ctl = {
-    S: S, L: L, room: g,
-    lit(on) { ctl.stop(); ctl.seq = l3Seq().to(S, { lit: on ? 1 : 0 }, on ? 0.6 : 0.45, 'io').play(); },
-    blaze() { ctl.stop(); l3Anim(1.6, u => { S.flare = Math.sin(Math.min(1, u * 1.3) * Math.PI); S.fl += 0.2; S.__apply(); }, () => { S.flare = 0; S.__apply(); });
-      for (let i = 0; i < 7; i++) setTimeout(() => { if (L3.on || zoom) drParticle(g, 'spark', new T.Vector3(fx - 6, 7 + Math.random() * 4, fz + (Math.random() - 0.5) * 8), { vx: -8 - Math.random() * 8, vy: 14 + Math.random() * 12, vz: (Math.random() - 0.5) * 8, life: 1.1 }); }, i * 80); },
-    shoot() { l3Anim(1.3, u => { S.shoot = u; S.sway = u; S.__apply(); }, () => { S.shoot = 0; S.sway = 0; S.__apply(); }); },
-    wake() { l3Seq().to(S, { wake: 1 }, 0.5, 'out').call(() => { for (let i = 0; i < 3; i++) setTimeout(() => drParticle(g, 'heart', new T.Vector3(-8 + i * 3, 14 + i, -44), { vx: (i - 1) * 3, vy: 12, life: 1.7, big: 0.9 }), i * 220); }).wait(1.1).to(S, { wake: 0 }, 0.7, 'io').play(); },
-    rustle() { l3Anim(1.5, u => { pl.rotation.z = Math.sin(u * 6.283 * 3) * 0.05 * (1 - u); pl.rotation.x = Math.cos(u * 6.283 * 2.4) * 0.04 * (1 - u); }, () => { pl.rotation.set(0, 0, 0); }); },
-    fluff() { l3Anim(0.9, u => { const k = Math.sin(u * Math.PI); pil.scale.set(6.4 * (1 + 0.14 * k), 6 * (1 - 0.2 * k), 2.2 * (1 + 0.5 * k)); }, () => { pil.scale.set(6.4, 6, 2.2); }); },
-    chime() { l3Anim(1.1, u => { const k = Math.sin(u * Math.PI * 5) * (1 - u) * 0.12 + 1; clk.scale.set(k, k, k); cfr.scale.set(k, k, k); }, () => { clk.scale.set(1, 1, 1); cfr.scale.set(1, 1, 1); });
-      for (let i = 0; i < 5; i++) setTimeout(() => drParticle(g, 'spark', new T.Vector3(fx - 1, 56 + Math.random() * 3, fz + (Math.random() - 0.5) * 10), { vx: -6 - Math.random() * 8, vy: 6 + Math.random() * 10, vz: (Math.random() - 0.5) * 8, life: 1 }), i * 70); },
-    spin() { l3Anim(2.2, u => { S.spin = 1 - Math.pow(1 - u, 3); S.__apply(); }, () => { S.spin = 0; S.__apply(); }); },
-    sleepZ() { l3Anim(2.6, u => { S.zz = Math.sin(u * Math.PI) * 0.9; S.__apply(); }, () => { S.zz = 0; S.__apply(); }); },
+    S: S, L: L, room: g, hands: { hour: hHour, min: hMin },
+    lit(on) { ctl.stop(); ctl.seq = l3Seq().to(S, { lit: on ? 1 : 0 }, on ? 0.9 : 0.7, 'io').play(); },   // egyetlen, sima átmenet
+    blaze() { ctl.stop(); l3Anim(3, u => { S.flare = Math.pow(Math.sin(u * Math.PI), 2); S.__apply(); }, () => { S.flare = 0; S.__apply(); }); },   // a láng szelíden megnő, majd visszahúzódik (nincs szikra)
+    shoot() { l3Anim(1.8, u => { S.shoot = u; S.sway = u; S.__apply(); }, () => { S.shoot = 0; S.sway = 0; S.__apply(); }); },
+    pet() {   // kutya: felemeli a fejét, kinyitja a szemét, csóvál, pár szív
+      const hp = new T.Vector3(); headG.getWorldPosition(hp); g.worldToLocal(hp);
+      l3Seq().to(S, { wake: 1 }, 0.9, 'io').call(() => { for (let i = 0; i < 2; i++) setTimeout(() => drParticle(g, 'heart', new T.Vector3(hp.x + (i ? 3 : -2), hp.y + 7 + i * 2, hp.z + (i ? -2 : 2)), { vx: (i ? 1 : -1) * 2, vy: 9, life: 2, big: 0.8 }), i * 350); }).wait(1.8).to(S, { wake: 0 }, 1.3, 'io').play();
+      l3Anim(4, (u, dt) => { S.wp += dt * 6; S.wag = Math.min(1, u * 4) * Math.min(1, (1 - u) * 3); S.__apply(); }, () => { S.wag = 0; S.__apply(); });
+    },
+    rustle() { l3Anim(2.4, u => { pl.rotation.z = Math.sin(u * 6.283 * 1.5) * 0.04 * (1 - u); pl.rotation.x = Math.cos(u * 6.283 * 1.2) * 0.03 * (1 - u); }, () => { pl.rotation.set(0, 0, 0); }); },
+    fluff() { l3Anim(1.3, u => { const k = Math.sin(u * Math.PI); pil.scale.set(6.4 * (1 + 0.12 * k), 6 * (1 - 0.16 * k), 2.2 * (1 + 0.4 * k)); }, () => { pil.scale.set(6.4, 6, 2.2); }); },
+    chime() { l3Anim(2.6, u => { S.ck = u * u * (3 - 2 * u); S.__apply(); }, () => { S.ck = 0; S.__apply(); }); },   // a percmutató szépen körbefut egyet (ugyanoda ér vissza); se szikra, se pulzálás
+    spin() { l3Anim(3.2, u => { S.spin = 1 - Math.pow(1 - u, 3); S.__apply(); }, () => { S.spin = 0; S.__apply(); }); },
+    sleepZ() { l3Anim(3, u => { S.zz = Math.sin(u * Math.PI) * 0.85; S.__apply(); }, () => { S.zz = 0; S.__apply(); }); },
     tick(t) { S.fl = t; S.tw = t * 0.25; S.__apply(); },
-    idle() { if (zoom) return; const r = Math.random(); if (r < 0.34) l3Anim(1.4, u => { S.fl += 0.35; S.__apply(); }); else if (r < 0.62) l3Anim(2.2, u => { S.tw = u; S.__apply(); }, () => { S.tw = 0; S.__apply(); }); else if (r < 0.82) ctl.sleepZ(); else l3Anim(2, u => { S.sway = u; S.__apply(); }, () => { S.sway = 0; S.__apply(); }); },
+    idle() { if (zoom) return; const r = Math.random(); if (r < 0.45) l3Anim(3.2, (u, dt) => { S.fl += dt; S.tw += dt * 0.25; S.__apply(); }, null, true); else if (r < 0.75) ctl.sleepZ(); else l3Anim(2.4, u => { S.sway = u; S.__apply(); }, () => { S.sway = 0; S.__apply(); }); },
     stop() { if (ctl.seq) ctl.seq.stop(); }
   };
   return { g: g, parts: parts, M: M, S: S, ctl: ctl, L: L };

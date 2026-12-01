@@ -62,6 +62,11 @@ Tesztek (Playwright, Chromium; a 3D-sek szoftveres GL-en lassúak, sorban futtas
 - Díszek levétele: Díszek ablak lista (`.dc-out`, `removeDecor(id, after)`).
 - Tesztkeret-tanulság: minden húzás-teszt `__L3_LOWQ`-val fut → az őr sosem látszott; az őr-viselkedést közvetlen `l3Perf(t)` hívásokkal kell tesztelni (`L3.lowq = false` után).
 
+## Nyugodt szoba (v23)
+- Fotószenzitív-biztos szabály a book nook szobájára: a fény/láng csak az idő (mp) függvénye (`nkFl`, `nkNow`), kis amplitúdó (≤ ±9,5%), lassú (< 1 Hz); kattintás-reakció egyszeri, sima (`l3Anim`), szikra/füst nincs. Új animációnál futtasd a `test/nookcalm.test.js`-t.
+- Kutya: `nkDogBodyF/HeadF/TailF` (SDF) + `nkDogCol`; csoport `dogG` (fej/farok pivot: `headG`, `tailG`), `ctl.pet()`; zoom-gomb 'dog'. Óra mutatók: `ctl.hands` (`hour`, `min`).
+- A teszt `nkRoom('zoom', …)`-ot épít és a `L3.anims`-t kézzel léptet (nincs valós renderelés, gyors és determinisztikus).
+
 ## Dőlő (támasztott) könyvek (v17; v18-tól egy dísz sem használja, a gépezet él)
 - `DECOR[típus].lean = {n, ang}` (v17-ben a repülő sárkány használta: n=4, ang=atan 0,3; v18-ban nincs ilyen dísz, de új dísznek elég megadni): a dísz után álló legfeljebb n *valódi* könyv megdől. 3D: `l3Layout` (lib3d.js) csoportot számol (a könyv a bal alsó sarkán fordul, a teteje a dísz felé; lépcső `(w+1)/cos a`; `it.ox/oy` a könyv aljának közepe, `it.lean`/`it.ln`, animált `tln`), `l3Fit`/`l3Sync`/`l3Pose`/`l3Preview`. 2D: `leanMap(ids)` + `slotEl(b,picked,lh,lean)` (library.js), `.lb-slot.lean` (shelf.css, `--ln`, `--sw`).
 - Teszt: `test/lean.test.js` (2D + 3D; futásidőben `DECOR['macska'].lean`-t állít be). Képsor dőlő könyvekkel: `DFIRST=1 BOOKS=5 node test/lib3d-gallery.js <png> <típus>`.
