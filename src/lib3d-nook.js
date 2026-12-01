@@ -139,7 +139,9 @@ function nkRoom(mode, it) {
   const PT = (o, part) => { o.traverse(m => { if (m.isMesh) { if (part) m.userData.part = part; parts.push(m); m.castShadow = !m.userData.noShadow && !m.userData.shell; m.receiveShadow = true; } }); return o; };
   const mk = o => l3Mat(Object.assign({ roughness: 0.8 }, o));
   M.floor = mk({ color: '#ffffff', map: nkTexPlanks(), roughness: 0.62 }); M.paper = mk({ color: '#ffffff', map: nkTexPaper(), roughness: 0.92 });
-  M.ceil = mk({ color: '#2e1c18', roughness: 0.95 }); M.beam = mk({ color: '#3a2014', roughness: 0.7, map: l3Wood(), bumpMap: l3Wood(), bumpScale: 0.8 });
+  M.ceil = mk({ color: '#2e1c18', roughness: 0.95 });
+  /* v23b: a keret (nkAssemble) belső lapjai pontosan a fallal/padlóval/mennyezettel egy síkban voltak → z-fighting (a fa és a tapéta váltakozva villódzott kamera-mozgásnál). A héj mindig nyer: */
+  [M.paper, M.floor, M.ceil].forEach(m => { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }); M.beam = mk({ color: '#3a2014', roughness: 0.7, map: l3Wood(), bumpMap: l3Wood(), bumpScale: 0.8 });
   M.wood = mk({ color: '#4c2d1b', map: l3Wood(), bumpMap: l3Wood(), bumpScale: 1.0, roughness: 0.55 }); M.paint = mk({ color: '#34231e', roughness: 0.6 }); M.case = mk({ color: '#3d2619', roughness: 0.55 });
   M.dark = mk({ color: '#2a1a12', roughness: 0.8 }); M.stone = mk({ color: '#85735e', roughness: 0.95 }); M.stoneD = mk({ color: '#645545', roughness: 0.95 });   // v23: sötétebb, melegebb kő (nem égett ki)
   M.brass = mk({ color: '#e0b04a', roughness: 0.3, metalness: 1 }); M.fabric = l3Skin({ color: '#6a1827', kind: 'grain', cell: 3, amt: 0.4, rough: 0.9, env: 0.3 }); M.fabric2 = mk({ color: '#bfa06a', roughness: 0.95 });
@@ -324,7 +326,7 @@ function nkAssemble(root, it, mode) {
   R.M.frame = fm;
   const room = R.g; room.position.set(0, 6, 0); root.add(room);
   const fz = -D / 2 + 3, fd = D + 6;
-  [kBox(W + 12, 6, fd, fm, root, 0, 109, fz, 'box'), kBox(W + 12, 6, fd, fm, root, 0, 3, fz, 'box'), kBox(6, H + 6, fd, fm, root, -(W / 2 + 3), 56, fz, 'box'), kBox(6, H + 6, fd, fm, root, W / 2 + 3, 56, fz, 'box'), kBox(W + 12, H + 12, 2, fm, root, 0, 56, -D - 1.2, 'box')].forEach(m => parts.push(m));
+  [kBox(W + 12, 6, fd, fm, root, 0, 109.2, fz, 'box'), kBox(W + 12, 6, fd, fm, root, 0, 2.8, fz, 'box'), kBox(6, H + 6, fd, fm, root, -(W / 2 + 3.2), 56, fz, 'box'), kBox(6, H + 6, fd, fm, root, W / 2 + 3.2, 56, fz, 'box'), kBox(W + 12, H + 12, 2, fm, root, 0, 56, -D - 1.2, 'box')].forEach(m => parts.push(m));
   kBox(W + 14, 2.4, 3, fm, root, 0, 108.8, 3.4, 'box'); parts.push(kBox(W + 14, 2.4, 3, fm, root, 0, 3.2, 3.4, 'box'));
   parts.push(kHit(room, 14, 39.4, 38, -73.6, 'sw'));
   return { R: R, parts: parts, room: room };

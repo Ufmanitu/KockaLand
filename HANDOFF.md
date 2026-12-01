@@ -65,6 +65,7 @@ Tesztek (Playwright, Chromium; a 3D-sek szoftveres GL-en lassúak, sorban futtas
 ## Nyugodt szoba (v23)
 - Fotószenzitív-biztos szabály a book nook szobájára: a fény/láng csak az idő (mp) függvénye (`nkFl`, `nkNow`), kis amplitúdó (≤ ±9,5%), lassú (< 1 Hz); kattintás-reakció egyszeri, sima (`l3Anim`), szikra/füst nincs. Új animációnál futtasd a `test/nookcalm.test.js`-t.
 - Kutya: `nkDogBodyF/HeadF/TailF` (SDF) + `nkDogCol`; csoport `dogG` (fej/farok pivot: `headG`, `tailG`), `ctl.pet()`; zoom-gomb 'dog'. Óra mutatók: `ctl.hands` (`hour`, `min`).
+- **Z-fighting (v23b)**: a keret (`nkAssemble`) belső lapjai nem eshetnek egy síkba a szoba héjával (fal/padló/mennyezet); új dobozt/lapot a falra/padlóra legalább 0,05-tel arrébb tegyél, és futtasd a `test/nookcalm.test.js` `zfPairs` érzékelőjét. Hibakeresés: `NKZ.o.scene/cam` + minden hálóra egyedi `MeshBasicMaterial` szín (azonosító-festés), kamera-lépésenkénti képkocka-különbség.
 - A teszt `nkRoom('zoom', …)`-ot épít és a `L3.anims`-t kézzel léptet (nincs valós renderelés, gyors és determinisztikus).
 
 ## Dőlő (támasztott) könyvek (v17; v18-tól egy dísz sem használja, a gépezet él)

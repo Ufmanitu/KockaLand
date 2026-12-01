@@ -1,6 +1,34 @@
 // node test/nookcalm.test.js — v23: a 3D mini szoba fotószenzitív-biztos: semmi sem villog (fény/láng/fényfüzér ≤ ±~10% / 0,33 mp), a kattintás-reakciók szelídek (nincs szikra/csillám), az idő-alapú animáció képkockasebességtől független,
 // a tapéta puha (nincs éles, kis, nagy kontrasztú minta), a macska helyett kutya van, az óra valós időt mutat és kattintásra körbefut (ugyanoda ér vissza)
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
+
+// z-fighting kereső: egy síkban fekvő, azonos irányba néző, a szoba belseje felé néző (tehát látható), átfedő lapok különböző anyaggal (v23b: a keret belső lapjai egy síkban voltak a fallal/padlóval/mennyezettel → a fa és a tapéta váltakozva villódzott)
+function zfPairs(root, center) {
+  const T = THREE, faces = [], V = (x, y, z) => new T.Vector3(x, y, z); root.updateMatrixWorld(true);
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry || o.userData.hit || (o.material && o.material.visible === false)) return;
+    const g = o.geometry, ty = g.type, m = o.matrixWorld, mat = o.material, two = mat && mat.side === T.DoubleSide;
+    if (ty === 'BoxGeometry') {
+      const p = g.parameters, h = [p.width / 2, p.height / 2, p.depth / 2], sc = V().setFromMatrixScale(m);
+      [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].forEach(n => {
+        const c = V(n[0] * h[0], n[1] * h[1], n[2] * h[2]).applyMatrix4(m), nw = V(n[0], n[1], n[2]).transformDirection(m), ax = [0, 1, 2].find(i => Math.abs(Math.abs(nw.getComponent(i)) - 1) < 1e-3); if (ax === undefined) return;
+        const R = new T.Matrix4().extractRotation(m), e = [0, 1, 2].map(i => { const v = V(0, 0, 0); v.setComponent(i, h[i] * [sc.x, sc.y, sc.z][i]); return v.applyMatrix4(R); }), half = [0, 1, 2].map(k => Math.abs(e[0].getComponent(k)) + Math.abs(e[1].getComponent(k)) + Math.abs(e[2].getComponent(k)));
+        faces.push({ o: o, mat: mat, ax: ax, sg: Math.sign(nw.getComponent(ax)), pl: c.getComponent(ax), c: c, lo: [0, 1, 2].map(k => c.getComponent(k) - half[k]), hi: [0, 1, 2].map(k => c.getComponent(k) + half[k]) });
+      });
+    } else if (ty === 'ShapeGeometry' || ty === 'PlaneGeometry' || ty === 'CircleGeometry') {
+      g.computeBoundingBox(); const bb = g.boundingBox.clone().applyMatrix4(m), nw = V(0, 0, 1).transformDirection(m), ax = [0, 1, 2].find(i => Math.abs(Math.abs(nw.getComponent(i)) - 1) < 1e-3); if (ax === undefined) return;
+      [1, -1].forEach(s => { if (s < 0 && !two) return; faces.push({ o: o, mat: mat, ax: ax, sg: s * Math.sign(nw.getComponent(ax)), pl: (bb.min.getComponent(ax) + bb.max.getComponent(ax)) / 2, c: bb.getCenter(V(0, 0, 0)), lo: bb.min.toArray(), hi: bb.max.toArray() }); });
+    }
+  });
+  const out = [];
+  for (let i = 0; i < faces.length; i++) for (let j = i + 1; j < faces.length; j++) {
+    const a = faces[i], b = faces[j]; if (a.o === b.o || a.ax !== b.ax || a.sg !== b.sg || Math.abs(a.pl - b.pl) > 0.03 || a.mat === b.mat) continue;
+    if ((center.getComponent(a.ax) - a.pl) * a.sg <= 0) continue;   // a szoba belsejétől elfelé néz → sosem látszik
+    let area = 1; [0, 1, 2].forEach(k => { if (k !== a.ax) area *= Math.max(0, Math.min(a.hi[k], b.hi[k]) - Math.max(a.lo[k], b.lo[k])); });
+    if (area > 1) out.push('xyz'[a.ax] + (a.sg > 0 ? '+' : '-') + '@' + a.pl.toFixed(1) + ' ' + a.o.geometry.type + '/' + b.o.geometry.type + ' ' + (a.o.userData.part || '') + '/' + (b.o.userData.part || '') + ' terület ' + area.toFixed(0));
+  }
+  return out;
+}
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'HIBA ') + m); if (!c) fails++; };
@@ -57,6 +85,14 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   ok(R.lit.secs >= 0.6 && R.lit.mono && R.lit.end === 0, 'a lámpa egyetlen sima átmenettel kapcsol (' + R.lit.secs.toFixed(2) + ' mp, monoton)');
   ok(R.paper.range <= 0.34 && R.paper.step2 <= 0.07, 'tapéta: puha minta (tartomány ' + (R.paper.range * 100).toFixed(0) + '%, 2 képpontos ugrás ' + (R.paper.step2 * 100).toFixed(1) + '%)');
   ok(R.clock === 1 && R.clockAng.d < 0.02, 'óra: a percmutató körbefut és ugyanoda ér vissza (' + R.clockAng.d.toFixed(4) + ')');
+
+  // z-fighting: a szoba+keret szerelvényben (polc és zoom) nincs egy síkban fekvő, látható, különböző anyagú lap-pár; az érzékelő a szándékosan egy síkba tett párt megtalálja
+  const ZF = await page.evaluate(src => { const f = new Function('return ' + src)(), c = new THREE.Vector3(0, 56, -42), out = {}; ['zoom', 'shelf'].forEach(m => { const root = new THREE.Group(); nkAssemble(root, { d: {} }, m); out[m] = f(root, c); }); const t = new THREE.Group(), a = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial()), b = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial()); a.position.set(-30, 56, -42); b.position.copy(a.position); t.add(a, b); out.syn = f(t, c); return out; }, zfPairs.toString());
+  ok(ZF.zoom.length === 0, 'z-fighting nincs (zoom szerelvény)' + (ZF.zoom.length ? ': ' + ZF.zoom.join(' | ') : ''));
+  ok(ZF.shelf.length === 0, 'z-fighting nincs (polcon álló szerelvény)' + (ZF.shelf.length ? ': ' + ZF.shelf.join(' | ') : ''));
+  ok(ZF.syn.length >= 1, 'az érzékelő megtalálja a szándékosan egy síkba tett lapokat (' + ZF.syn.length + ')');
+  const PO = await page.evaluate(() => { const r = nkRoom('zoom', { d: {} }); return ['paper', 'floor', 'ceil'].map(k => r.M[k].polygonOffset && r.M[k].polygonOffsetFactor < 0); });
+  ok(PO.every(Boolean), 'a fal/padló/mennyezet anyaga polygonOffsettel a keret elé kerül (biztonsági háló)');
   ok(errs.length === 0, 'nincs konzolhiba' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close(); console.log(fails ? fails + ' HIBA' : 'minden OK'); process.exit(fails ? 1 : 0);
 })();

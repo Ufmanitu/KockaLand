@@ -43,7 +43,7 @@ function nkZoomOpen(it, A) {
   const hint = document.createElement('div'); hint.className = 'nkz-hint'; hint.textContent = 'Mozgasd az egeret (vagy húzd az ujjad): körbenézhetsz · kattints a tárgyakra · Esc: vissza a polcra';
   el.appendChild(bg); el.appendChild(stage); el.appendChild(bar); el.appendChild(hint); el.appendChild(x); document.body.appendChild(el); document.documentElement.classList.add('nkz-open');
 
-  const Z = { ctl: ctl, r: r, el: el, p: 0, pt: 1, t: 0, lx: 0, ly: 0, tx: 0, ty: 0, closing: false, loop: null }; NKZ.o = Z;
+  const Z = { ctl: ctl, r: r, scene: scene, cam: cam, el: el, p: 0, pt: 1, t: 0, lx: 0, ly: 0, tx: 0, ty: 0, closing: false, loop: null }; NKZ.o = Z;
   const size = () => {
     const mw = innerWidth - 24, mh = innerHeight - (innerWidth < 640 ? 150 : 120), w = Math.max(240, Math.min(mw, mh * 1.3)), h = Math.round(w / 1.3);
     stage.style.width = w + 'px'; stage.style.height = h + 'px'; r.setPixelRatio(L3.lowq ? 1 : Math.min(devicePixelRatio || 1, 1.5)); r.setSize(w, h, false); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); Z.w = w; Z.h = h;
