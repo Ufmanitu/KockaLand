@@ -18,26 +18,38 @@ function bkWin(G, x0, x1, y0, y1, ox, oy) {
   return g;
 }
 
+/* csak a doboz téglalapja találat (a kilógó pofa/farok csak látvány): a sík metszéspontját a holder helyi (modell-egység) koordinátáiban vizsgáljuk;
+   noHit: a mesh sosem találat (a farokcsúcs-sík – az teljesen a dobozon kívül van) */
+function bkRay(mesh, holder, G, noHit) {
+  const base = THREE.Mesh.prototype.raycast, tmp = [], v = new THREE.Vector3(), x0 = -G.bw / 2, x1 = G.bw / 2, y1 = G.BH - G.bt;
+  mesh.raycast = function (rc, out) {
+    if (noHit) return;
+    tmp.length = 0; base.call(this, rc, tmp); if (!tmp.length) return;
+    holder.updateWorldMatrix(true, false);
+    for (let i = 0; i < tmp.length; i++) { v.copy(tmp[i].point); holder.worldToLocal(v); if (v.x >= x0 && v.x <= x1 && v.y >= 0 && v.y <= y1) out.push(tmp[i]); }
+  };
+}
+
 function bkBuild3(it, kind) {
-  const T = THREE, G = bkGeom(kind), A = G.A, K = kRoot(it, G.BH), root = K.r, parts = [], top = G.BH - G.H;
+  const T = THREE, G = bkGeom(kind), A = G.A, K = kRoot(it, G.BH), root = K.r, parts = [];
   let S = null;
   const M = { img: new T.MeshBasicMaterial({ color: 0x111116, transparent: true, depthWrite: false, toneMapped: false }) };
   bkTex(kind, t => { M.img.map = t; M.img.color.set(0xffffff); M.img.needsUpdate = true; if (S) S.__apply(); l3Inv(); });
   const part = (m, nm) => { m.userData.part = nm; parts.push(m); return m; };
-  const X0 = -G.W / 2, Y0 = G.BH;   // a kép bal-felső sarka a csoport koordinátáiban
+  const X0 = -G.bxc, Y0 = G.BH, ZI = 1.5;   // a kép bal-felső sarka a csoport koordinátáiban (a doboz közepe x=0, alja y=0); a sík a szomszédok/oldalfal elé lóg (ZI)
   const holder = new T.Group(); root.add(holder);   // a doboz alján álló pivot (előre dőlés)
   let tip = null;
   if (kind === 'fej') {
-    const p = new T.Mesh(bkWin(G, 0, 1, 0, 1, 0, 0), M.img); p.position.set(X0, Y0, -1); holder.add(part(p, 'head'));
+    const p = new T.Mesh(bkWin(G, 0, 1, 0, 1, 0, 0), M.img); p.position.set(X0, Y0, ZI); bkRay(p, holder, G); holder.add(part(p, 'head'));
   } else {
     const tx = A.tip[0], ty = A.tip[1], e = 3 / G.W;
-    const base = new T.Mesh(bkWin(G, 0, tx + e, 0, 1, 0, 0), M.img); base.position.set(X0, Y0, -1); holder.add(part(base, 'tail'));
+    const base = new T.Mesh(bkWin(G, 0, tx + e, 0, 1, 0, 0), M.img); base.position.set(X0, Y0, ZI); bkRay(base, holder, G); holder.add(part(base, 'tail'));
     const hx = A.hinge[0] * G.W, hy = A.hinge[1] * G.H;   // zsanér (a kép bal-felső sarkához képest)
-    tip = new T.Group(); tip.position.set(X0 + hx, Y0 - hy, -0.4); holder.add(tip);
-    const tm = new T.Mesh(bkWin(G, tx - e, 1, ty, 1, hx, hy), M.img); tip.add(part(tm, 'tail'));
+    tip = new T.Group(); tip.position.set(X0 + hx, Y0 - hy, ZI + 0.6); holder.add(tip);
+    const tm = new T.Mesh(bkWin(G, tx - e, 1, ty, 1, hx, hy), M.img); bkRay(tm, holder, G, true); tip.add(part(tm, 'tail'));
   }
   // vetett árnyék a polcon (a doboz alatt) – a kép nem vet árnyékot
-  const bx = ((A.box[0] + A.box[2]) / 2 - 0.5) * G.W, bw = (A.box[2] - A.box[0]) * G.W;
+  const bx = 0, bw = G.bw;
   const sh = new T.Mesh(new T.PlaneGeometry(bw * 1.3, 46), new T.MeshBasicMaterial({ map: l3Glow(), color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(bx, 0.5, -16); root.add(sh); M.sh = sh.material;
   // a fej szeme (additív fényfolt) + a szájából szálló füst
   let eye = null;
@@ -49,7 +61,7 @@ function bkBuild3(it, kind) {
     if (tip) tip.rotation.z = S.wag * 0.07;   // pozitív = a farokcsúcs felfelé (óramutatóval ellentétesen)
   });
   S.__apply();
-  const mouth = () => new T.Vector3(X0 + (A.mouth ? A.mouth[0] : 0.2) * G.W, Y0 - (A.mouth ? A.mouth[1] : 0.8) * G.H, 2);
+  const mouth = () => new T.Vector3(X0 + (A.mouth ? A.mouth[0] : 0.2) * G.W, Y0 - (A.mouth ? A.mouth[1] : 0.8) * G.H, 3);
   const puff = (n, big) => { for (let i = 0; i < n; i++) setTimeout(() => { if (L3.on) drParticle(root, 'smoke', mouth(), { vx: -8 - Math.random() * 12, vy: 38 + Math.random() * 22, vz: 4, life: 1.8, big: 5 * big }); }, 120 + i * 260); };
   const ctl = {
     S: S, root: root,

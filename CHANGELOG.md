@@ -1,5 +1,15 @@
 # Változásnapló
 
+## v25 — Sárkány könyvtámasz: csak a doboz számít, a kilógó pofa/farok csak látvány (2026-12-02)
+Kérés: a kilógó farok/állkapocs miatt nagyobb volt a „hitbox”, mint a tényleges doboz; a kilógó résznek csak egy kicsit ki kell takarnia a szomszédos könyvet, egyébként nem lehet hatása.
+- **Hely a polcon = a doboz**: `bkGeom` → `ar = doboz-szélesség / doboz-magasság` (nem a teljes kivágásé); a kilógó pofa/karmok/farok nem foglalnak helyet, a szomszéd könyv a doboz mellett áll.
+- **Találat = a doboz-téglalap** (kattintás, hover-kurzor, húzás): 3D-ben a képsíkok `raycast`-ja a doboz-téglalapon kívüli találatokat eldobja (`bkRay`), a farokcsúcs-sík soha nem találat – a kilógó részen át a mögötte álló könyv kapja az eseményt; 2D-ben a `viewBox` csak a doboz, a `.d-hit` is csak a doboz, a képek `pointer-events: none`.
+- **Rajzolási sorrend**: a kilógó rész a szomszéd könyv FÖLÉ rajzolódik (3D: a képsík a doboz elé, z=+1,5 modell-egység, így az oldalfa elé is; 2D: `z-index: 2`; a kiemelt/felvett könyv fölötte marad).
+- **2D hiba javítva**: a kép függőlegesen el volt tolva (`top = BH − H`), a farok-doboz „lebegett” a polc fölött; most a kép y=0-tól rajzolódik, a doboz alja a polcon áll. A CSS-forgatás origója (`transform-box: fill-box`, %) független a viewBox eltolásától (ellenőrizve: a zsanér/doboz-alj mozgás közben helyben marad).
+- **Díszek ablak**: új `prevAr` (a dísz előnézetének saját aránya) – a sárkány előnézete a teljes képet mutatja, hogy a kilógó farok ne lógjon ki a csempéből.
+- Teszt: `test/tamasz.test.js` bővítve (ar/szélesség = doboz; 3D-találat: szem/felső rész = sárkány, kilógó pofa/farokcsúcs = nem, a karmoknál a szomszéd könyv; 2D: hely, függőleges igazítás, `elementFromPoint` a dobozon/kilógó részen, z-index; előnézet belefér).
+- Őszinte korlát: ha a farok a polc legvégén áll, a kilógó rész a szekrény oldalfájára/mellé lóg (a fotón is így nyúlik ki); ha ez zavaró, a sorrend megcserélhető vagy a kilógó rész levágható.
+
 ## v24 — Sárkány könyvtámasz: a fotóról kivágott fej- és farok-doboz (2026-12-01)
 Kérés: a lámpákhoz hasonló módszerrel („képből kivágva, hogy élethű legyen”) készüljön el a régi képen látott dísz: két doboz, amik közé könyvek állnak; az egyikből a sárkány feje, a másikból a farka nyúlik ki.
 - **Új dísz-pár** (`tamasz-fej`, `tamasz-farok`; készlet: `tamasz-par`, „Sárkány könyvtámasz (fej + farok)”): a Díszek ablakból egyben kerül ki – a fej a kiválasztott polc ELEJÉRE, a farok a VÉGÉRE; a könyvek közéjük állnak (húzással/Átrendezéssel szabadon mozgathatók, a két darab külön is).

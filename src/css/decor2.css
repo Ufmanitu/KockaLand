@@ -337,7 +337,10 @@
 
 /* ===== Sárkány könyvtámasz (2D tartalék): a kép a fotó másolata, csak kis, lassú reakciók (nincs villogás) ===== */
 .bk-svg { overflow: visible; }
-.bk-svg .bk-all, .bk-svg .bk-tip { transform-box: view-box; }
+.bk-svg .bk-all, .bk-svg .bk-tip { transform-box: fill-box; }   /* a forgáspont %-ban, a kép tégla-keretéhez képest (független a viewBox eltolásától) */
+.bk-svg image { pointer-events: none; }
+/* a doboz a szomszédok fölé rajzolja a kilógó pofát/farkat (hely és találat nélkül); a megemelt/felvett könyv (z-index 4) még fölötte */
+.lb-sp.dc-tamasz-fej, .lb-sp.dc-tamasz-farok { z-index: 2; }
 .bk-svg .bk-eye { opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
 .bk-svg .bk-puff { opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
 .bk-svg .d-hit { cursor: pointer; }

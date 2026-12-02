@@ -1000,7 +1000,10 @@ input[type=checkbox], input[type=radio] { accent-color: var(--tc); width: 18px; 
 
 /* ===== Sárkány könyvtámasz (2D tartalék): a kép a fotó másolata, csak kis, lassú reakciók (nincs villogás) ===== */
 .bk-svg { overflow: visible; }
-.bk-svg .bk-all, .bk-svg .bk-tip { transform-box: view-box; }
+.bk-svg .bk-all, .bk-svg .bk-tip { transform-box: fill-box; }   /* a forgáspont %-ban, a kép tégla-keretéhez képest (független a viewBox eltolásától) */
+.bk-svg image { pointer-events: none; }
+/* a doboz a szomszédok fölé rajzolja a kilógó pofát/farkat (hely és találat nélkül); a megemelt/felvett könyv (z-index 4) még fölötte */
+.lb-sp.dc-tamasz-fej, .lb-sp.dc-tamasz-farok { z-index: 2; }
 .bk-svg .bk-eye { opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
 .bk-svg .bk-puff { opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
 .bk-svg .d-hit { cursor: pointer; }
@@ -4881,7 +4884,8 @@ function removeDecor(id, after) {   // after: a Díszek ablak listájának friss
 /* ---------- ablakok ---------- */
 function decorPreviewEl(set) {
   const box = h('div', { class: 'dc-prev' });
-  set.parts.forEach(p => { const T = DECOR[p.type]; const w = h('span', { class: 'dc-prev-i', style: { '--ar': String(T.ar) } }); w.innerHTML = T.svg('p' + (++decorSeq)); box.appendChild(w); });
+  // prevAr: a dísz előnézete más arányú is lehet (pl. a sárkánynál a kilógó részekkel együtt, hogy ne lógjon ki a csempéből); a svg 'p…' azonosítóból tudja, hogy előnézet
+  set.parts.forEach(p => { const T = DECOR[p.type]; const w = h('span', { class: 'dc-prev-i', style: { '--ar': String(T.prevAr || T.ar) } }); w.innerHTML = T.svg('p' + (++decorSeq)); box.appendChild(w); });
   return box;
 }
 function decorModal() {
@@ -5180,40 +5184,42 @@ const DR_ART = {"fej": {"w": 425, "h": 464, "iw": 638, "ih": 696, "box": [0.1647
    farok: a farokcsúcs megrándul (a fej ilyenkor oldalra kapja a tekintetét). A képméret a polc magasságához igazodik: a doboz alja = a polc. */
 'use strict';
 
-const BK_STAGE = 6;   // a doboz alatt hagyott sáv a vetett árnyéknak (nem része a képnek)
+/* A díszként csak a DOBOZ számít (hely a polcon, ar, kattintási/húzási terület): a kép doboz-téglalapja = [box]. Ami kilóg belőle (pofa, karmok, farok)
+   csak látvány: a szomszédos könyv fölé rajzolódik, de nem foglal helyet és nem kap kattintást/hover-t. A modell-egység a kivágás px-e; y=0 a kép teteje. */
 function bkGeom(kind) {
-  const A = DR_ART[kind], BH = A.box[3] * A.h;   // BH: a doboz alja (a kép tetejétől); ami alatta van (a farokcsúcs), a polc előlapjára lóg
-  return { A: A, W: A.w, H: A.h, BH: BH, ar: A.w / BH };
+  const A = DR_ART[kind], BH = A.box[3] * A.h, bx0 = A.box[0] * A.w, bw = (A.box[2] - A.box[0]) * A.w;   // BH: a doboz alja (a kép tetejétől); ami alatta van (a farokcsúcs), a polc előlapjára lóg
+  return { A: A, W: A.w, H: A.h, BH: BH, bx0: bx0, bw: bw, bxc: bx0 + bw / 2, bt: A.box[1] * A.h, ar: bw / BH };
 }
 const bkAr = kind => bkGeom(kind).ar;
+const bkPrevAr = kind => { const A = DR_ART[kind]; return A.w / A.h; };
 
 function bkSvg(u, kind) {
-  const g = bkGeom(kind), A = g.A, W = g.W, H = g.H, BH = g.BH, top = BH - H;   // a kép y-ja: top .. BH
-  const bx = (A.box[0] + A.box[2]) / 2 * W, bw = (A.box[2] - A.box[0]) * W, f = n => n.toFixed(1);
-  let s = '<svg class="dc-svg bk-svg bk-' + kind + '" viewBox="0 0 ' + f(W) + ' ' + f(BH) + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>' +
+  const g = bkGeom(kind), A = g.A, W = g.W, H = g.H, BH = g.BH, f = n => n.toFixed(1), pc = n => (n * 100).toFixed(2) + '%';
+  // viewBox = csak a doboz (ezt a területet tölti ki a gomb); a kép teljes méretben, y=0-tól rajzolódik, a kilógó rész az overflow:visible miatt látszik
+  const pv = u.charAt(0) === 'p', vb = pv ? '0 0 ' + f(W) + ' ' + f(H) : f(g.bx0) + ' 0 ' + f(g.bw) + ' ' + f(BH);   // előnézet (Díszek ablak): a teljes kép látszik, hogy ne lógjon ki a csempéből
+  let s = '<svg class="dc-svg bk-svg bk-' + kind + '" viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>' +
     '<radialGradient id="be' + u + '"><stop offset="0" stop-color="#fff4c0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb62e" stop-opacity=".65"/><stop offset="1" stop-color="#ff8a10" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="bs' + u + '"><stop offset="0" stop-color="#c9ccd6" stop-opacity=".7"/><stop offset="1" stop-color="#9aa0b0" stop-opacity="0"/></radialGradient>';
   if (kind === 'farok') {   // a farokcsúcs külön mozog: két ablak ugyanabból a képből (3 px átfedés a varratnál)
-    const ty = A.tip[1] * H + top, tx = A.tip[0] * W;
-    s += '<clipPath id="bb' + u + '"><rect x="0" y="' + f(top) + '" width="' + f(tx + 3) + '" height="' + f(H) + '"/></clipPath><clipPath id="bt' + u + '"><rect x="' + f(tx - 3) + '" y="' + f(ty) + '" width="' + f(W - tx + 3) + '" height="' + f(top + H - ty) + '"/></clipPath>';
+    const ty = A.tip[1] * H, tx = A.tip[0] * W;
+    s += '<clipPath id="bb' + u + '"><rect x="0" y="0" width="' + f(tx + 3) + '" height="' + f(H) + '"/></clipPath><clipPath id="bt' + u + '"><rect x="' + f(tx - 3) + '" y="' + f(ty) + '" width="' + f(W - tx + 3) + '" height="' + f(H - ty) + '"/></clipPath>';
   }
-  s += '</defs><ellipse cx="' + f(bx) + '" cy="' + f(BH + 1) + '" rx="' + f(bw * 0.62) + '" ry="5" fill="rgba(0,0,0,.42)"/>';
+  s += '</defs><ellipse cx="' + f(g.bxc) + '" cy="' + f(BH + 1) + '" rx="' + f(g.bw * 0.62) + '" ry="5" fill="rgba(0,0,0,.42)"/>';
   if (kind === 'fej') {
-    const ex = A.eye[0] * W, ey = A.eye[1] * H + top, mx = A.mouth[0] * W, my = A.mouth[1] * H + top;
-    s += '<g class="bk-all" style="transform-origin:' + f(bx) + 'px ' + f(BH) + 'px"><image href="' + A.src + '" x="0" y="' + f(top) + '" width="' + f(W) + '" height="' + f(H) + '" preserveAspectRatio="none"/>' +
+    const ex = A.eye[0] * W, ey = A.eye[1] * H, mx = A.mouth[0] * W, my = A.mouth[1] * H;
+    s += '<g class="bk-all" style="transform-origin:' + pc(g.bxc / W) + ' ' + pc(BH / H) + '"><image href="' + A.src + '" x="0" y="0" width="' + f(W) + '" height="' + f(H) + '" preserveAspectRatio="none"/>' +
       '<circle class="bk-eye" cx="' + f(ex) + '" cy="' + f(ey) + '" r="26" fill="url(#be' + u + ')"/>';
     for (let i = 0; i < 4; i++) s += '<circle class="bk-puff" cx="' + f(mx + (i - 1.5) * 6) + '" cy="' + f(my - 4) + '" r="' + (9 + (i % 2) * 3) + '" fill="url(#bs' + u + ')" style="--dl:' + (i * 0.28).toFixed(2) + 's;--dx:' + (-10 - i * 7) + 'px"/>';
     s += '</g>';
   } else {
-    const hx = A.hinge[0] * W, hy = A.hinge[1] * H + top;
-    s += '<g class="bk-all"><image href="' + A.src + '" x="0" y="' + f(top) + '" width="' + f(W) + '" height="' + f(H) + '" preserveAspectRatio="none" clip-path="url(#bb' + u + ')"/>' +
-      '<g class="bk-tip" style="transform-origin:' + f(hx) + 'px ' + f(hy) + 'px"><image href="' + A.src + '" x="0" y="' + f(top) + '" width="' + f(W) + '" height="' + f(H) + '" preserveAspectRatio="none" clip-path="url(#bt' + u + ')"/></g></g>';
+    s += '<g class="bk-all"><image href="' + A.src + '" x="0" y="0" width="' + f(W) + '" height="' + f(H) + '" preserveAspectRatio="none" clip-path="url(#bb' + u + ')"/>' +
+      '<g class="bk-tip" style="transform-origin:' + pc(A.hinge[0]) + ' ' + pc(A.hinge[1]) + '"><image href="' + A.src + '" x="0" y="0" width="' + f(W) + '" height="' + f(H) + '" preserveAspectRatio="none" clip-path="url(#bt' + u + ')"/></g></g>';
   }
-  return s + '<rect class="d-hit" x="0" y="0" width="' + f(W) + '" height="' + f(BH) + '" fill="transparent"/></svg>';
+  return s + '<rect class="d-hit" x="' + f(g.bx0) + '" y="' + f(g.bt) + '" width="' + f(g.bw) + '" height="' + f(BH - g.bt) + '" fill="transparent"/></svg>';
 }
 
 registerDecor({
-  id: 'tamasz-fej', name: 'Sárkány könyvtámasz – fej', hint: 'A polc elején tartja a könyveket. Kattints rá: felvillan a szeme, füst száll fel. Három gyors kattintásra dühös lesz.', ar: bkAr('fej'), k: 0.8,
+  id: 'tamasz-fej', name: 'Sárkány könyvtámasz – fej', hint: 'A polc elején tartja a könyveket. Kattints rá: felvillan a szeme, füst száll fel. Három gyors kattintásra dühös lesz.', ar: bkAr('fej'), prevAr: bkPrevAr('fej'), k: 0.8,
   svg: u => bkSvg(u, 'fej'),
   onClick(el, ev, A) {
     const st = A.st, now = Date.now(); st.n = now - st.last < 9000 ? st.n + 1 : 1; st.last = now;
@@ -5223,7 +5229,7 @@ registerDecor({
   idle(el) { dcPlay(el, 'is-gleam', 1700); }
 });
 registerDecor({
-  id: 'tamasz-farok', name: 'Sárkány könyvtámasz – farok', hint: 'A sor végén tartja a könyveket. Kattints rá: a farokcsúcs megrándul, a fej oldalra kapja a tekintetét.', ar: bkAr('farok'), k: 0.8,
+  id: 'tamasz-farok', name: 'Sárkány könyvtámasz – farok', hint: 'A sor végén tartja a könyveket. Kattints rá: a farokcsúcs megrándul, a fej oldalra kapja a tekintetét.', ar: bkAr('farok'), prevAr: bkPrevAr('farok'), k: 0.8,
   svg: u => bkSvg(u, 'farok'),
   onClick(el, ev, A) { A.play(el, 'is-wag', 1800); A.linked(el).forEach(x => A.at(() => dcPlay(x, 'is-gleam', 1700), 250)); },
   idle(el) { dcPlay(el, 'is-wag', 1800); }
@@ -6646,26 +6652,38 @@ function bkWin(G, x0, x1, y0, y1, ox, oy) {
   return g;
 }
 
+/* csak a doboz téglalapja találat (a kilógó pofa/farok csak látvány): a sík metszéspontját a holder helyi (modell-egység) koordinátáiban vizsgáljuk;
+   noHit: a mesh sosem találat (a farokcsúcs-sík – az teljesen a dobozon kívül van) */
+function bkRay(mesh, holder, G, noHit) {
+  const base = THREE.Mesh.prototype.raycast, tmp = [], v = new THREE.Vector3(), x0 = -G.bw / 2, x1 = G.bw / 2, y1 = G.BH - G.bt;
+  mesh.raycast = function (rc, out) {
+    if (noHit) return;
+    tmp.length = 0; base.call(this, rc, tmp); if (!tmp.length) return;
+    holder.updateWorldMatrix(true, false);
+    for (let i = 0; i < tmp.length; i++) { v.copy(tmp[i].point); holder.worldToLocal(v); if (v.x >= x0 && v.x <= x1 && v.y >= 0 && v.y <= y1) out.push(tmp[i]); }
+  };
+}
+
 function bkBuild3(it, kind) {
-  const T = THREE, G = bkGeom(kind), A = G.A, K = kRoot(it, G.BH), root = K.r, parts = [], top = G.BH - G.H;
+  const T = THREE, G = bkGeom(kind), A = G.A, K = kRoot(it, G.BH), root = K.r, parts = [];
   let S = null;
   const M = { img: new T.MeshBasicMaterial({ color: 0x111116, transparent: true, depthWrite: false, toneMapped: false }) };
   bkTex(kind, t => { M.img.map = t; M.img.color.set(0xffffff); M.img.needsUpdate = true; if (S) S.__apply(); l3Inv(); });
   const part = (m, nm) => { m.userData.part = nm; parts.push(m); return m; };
-  const X0 = -G.W / 2, Y0 = G.BH;   // a kép bal-felső sarka a csoport koordinátáiban
+  const X0 = -G.bxc, Y0 = G.BH, ZI = 1.5;   // a kép bal-felső sarka a csoport koordinátáiban (a doboz közepe x=0, alja y=0); a sík a szomszédok/oldalfal elé lóg (ZI)
   const holder = new T.Group(); root.add(holder);   // a doboz alján álló pivot (előre dőlés)
   let tip = null;
   if (kind === 'fej') {
-    const p = new T.Mesh(bkWin(G, 0, 1, 0, 1, 0, 0), M.img); p.position.set(X0, Y0, -1); holder.add(part(p, 'head'));
+    const p = new T.Mesh(bkWin(G, 0, 1, 0, 1, 0, 0), M.img); p.position.set(X0, Y0, ZI); bkRay(p, holder, G); holder.add(part(p, 'head'));
   } else {
     const tx = A.tip[0], ty = A.tip[1], e = 3 / G.W;
-    const base = new T.Mesh(bkWin(G, 0, tx + e, 0, 1, 0, 0), M.img); base.position.set(X0, Y0, -1); holder.add(part(base, 'tail'));
+    const base = new T.Mesh(bkWin(G, 0, tx + e, 0, 1, 0, 0), M.img); base.position.set(X0, Y0, ZI); bkRay(base, holder, G); holder.add(part(base, 'tail'));
     const hx = A.hinge[0] * G.W, hy = A.hinge[1] * G.H;   // zsanér (a kép bal-felső sarkához képest)
-    tip = new T.Group(); tip.position.set(X0 + hx, Y0 - hy, -0.4); holder.add(tip);
-    const tm = new T.Mesh(bkWin(G, tx - e, 1, ty, 1, hx, hy), M.img); tip.add(part(tm, 'tail'));
+    tip = new T.Group(); tip.position.set(X0 + hx, Y0 - hy, ZI + 0.6); holder.add(tip);
+    const tm = new T.Mesh(bkWin(G, tx - e, 1, ty, 1, hx, hy), M.img); bkRay(tm, holder, G, true); tip.add(part(tm, 'tail'));
   }
   // vetett árnyék a polcon (a doboz alatt) – a kép nem vet árnyékot
-  const bx = ((A.box[0] + A.box[2]) / 2 - 0.5) * G.W, bw = (A.box[2] - A.box[0]) * G.W;
+  const bx = 0, bw = G.bw;
   const sh = new T.Mesh(new T.PlaneGeometry(bw * 1.3, 46), new T.MeshBasicMaterial({ map: l3Glow(), color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(bx, 0.5, -16); root.add(sh); M.sh = sh.material;
   // a fej szeme (additív fényfolt) + a szájából szálló füst
   let eye = null;
@@ -6677,7 +6695,7 @@ function bkBuild3(it, kind) {
     if (tip) tip.rotation.z = S.wag * 0.07;   // pozitív = a farokcsúcs felfelé (óramutatóval ellentétesen)
   });
   S.__apply();
-  const mouth = () => new T.Vector3(X0 + (A.mouth ? A.mouth[0] : 0.2) * G.W, Y0 - (A.mouth ? A.mouth[1] : 0.8) * G.H, 2);
+  const mouth = () => new T.Vector3(X0 + (A.mouth ? A.mouth[0] : 0.2) * G.W, Y0 - (A.mouth ? A.mouth[1] : 0.8) * G.H, 3);
   const puff = (n, big) => { for (let i = 0; i < n; i++) setTimeout(() => { if (L3.on) drParticle(root, 'smoke', mouth(), { vx: -8 - Math.random() * 12, vy: 38 + Math.random() * 22, vz: 4, life: 1.8, big: 5 * big }); }, 120 + i * 260); };
   const ctl = {
     S: S, root: root,

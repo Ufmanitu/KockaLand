@@ -106,7 +106,8 @@ function removeDecor(id, after) {   // after: a Díszek ablak listájának friss
 /* ---------- ablakok ---------- */
 function decorPreviewEl(set) {
   const box = h('div', { class: 'dc-prev' });
-  set.parts.forEach(p => { const T = DECOR[p.type]; const w = h('span', { class: 'dc-prev-i', style: { '--ar': String(T.ar) } }); w.innerHTML = T.svg('p' + (++decorSeq)); box.appendChild(w); });
+  // prevAr: a dísz előnézete más arányú is lehet (pl. a sárkánynál a kilógó részekkel együtt, hogy ne lógjon ki a csempéből); a svg 'p…' azonosítóból tudja, hogy előnézet
+  set.parts.forEach(p => { const T = DECOR[p.type]; const w = h('span', { class: 'dc-prev-i', style: { '--ar': String(T.prevAr || T.ar) } }); w.innerHTML = T.svg('p' + (++decorSeq)); box.appendChild(w); });
   return box;
 }
 function decorModal() {
