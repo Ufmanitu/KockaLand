@@ -147,6 +147,26 @@ const Engine = (() => {
   const chaosOf = ctx => ctx.chaos == null ? 0.35 : ctx.chaos;
   const sw = ctx => 0.5 + 1.8 * chaosOf(ctx);
 
+  /* ---------- ismétlés-védelem ----------
+     A naplóból (legfrissebb elöl) szorzókat számol: a nemrég kihúzott opció ritkábban jön (a legutóbbi 3 dobás ×0,3, a következő 5 ×0,55, a következő 7 ×0,8),
+     a „megcsináltuk” jelölésű dobás opciói tartósan ×0,12. Nincs kizárás, csak súly (min. 0,06): kevés opciónál is mindig marad választék.
+     Kulcs: kocka-azonosító + az opció szövege (a szöveg a szerkesztésnél sem változik meg magától); a könyvekhez (a polc-kockának nincs opciója) csak a szöveg. */
+  function avoidMap(history) {
+    const md = new Map(), mt = new Map(); let k = 0;
+    (history || []).forEach(e => {
+      const done = !!e.done, f = done ? 0.12 : k < 3 ? 0.3 : k < 8 ? 0.55 : k < 15 ? 0.8 : 1;
+      if (!done) k++;
+      if (f >= 1) return;
+      (e.items || []).forEach(x => {
+        if (!x || !x.t) return;
+        const kd = (x.d || '') + '\u0001' + x.t;
+        md.set(kd, Math.max(0.06, (md.get(kd) || 1) * f)); mt.set(x.t, Math.max(0.06, (mt.get(x.t) || 1) * f));
+      });
+    });
+    return { size: mt.size, get: (d, t) => md.get((d || '') + '\u0001' + t) || 1, text: t => mt.get(t) || 1 };
+  }
+  const avoidOf = (ctx, die, o) => ctx.avoid ? ctx.avoid.get(die.id, o.t) : 1;
+
   /* ---------- súlyozás ---------- */
   function prefWeight(o, die, others, dice, prov, ctx) {
     const have = new Set(), want = new Set(), unmet = new Set();
@@ -157,7 +177,7 @@ const Engine = (() => {
       po.w.forEach(t => want.add(t));
       unmetGroups(po, id, others, dice, prov).forEach(g => g.forEach(t => unmet.add(t)));
     }
-    let w = ((ctx.surreal && o.s) ? sw(ctx) : 1) * pw(o);
+    let w = ((ctx.surreal && o.s) ? sw(ctx) : 1) * pw(o) * avoidOf(ctx, die, o);
     if (hasAny(o.g, want)) w *= 3;
     if (hasAny(o.w, have)) w *= 3;
     if (hasAny(o.g, unmet)) w *= 4;
@@ -216,7 +236,8 @@ const Engine = (() => {
     }
     if (!pool.length) pool = books;
     if (excludeId && pool.length > 1) pool = pool.filter(b => b.id !== excludeId);
-    const b = pool[Math.floor(R() * pool.length)];
+    const bw = ctx.avoid && ctx.avoid.size ? pool.map(b => ctx.avoid.text(b.title + (b.author ? ' – ' + b.author : ''))) : null;
+    const b = bw && bw.some(x => x < 1) ? wchoose(pool, bw, R) : pool[Math.floor(R() * pool.length)];
     return { opt: bookOpt(b), relaxed: drops };
   }
 
@@ -440,5 +461,5 @@ const Engine = (() => {
     return dead;
   }
 
-  return { slug, tag, tagLabel, tagNames, setTagNames, uid, uniq, parseLine, parseLines, fmtLine, splitList, rollAll, rollOne, violations, providers, annotate, allowed, bookOpt, noBookOpt, pickBook, fits, conflict, deadOptions };
+  return { slug, tag, tagLabel, tagNames, setTagNames, avoidMap, uid, uniq, parseLine, parseLines, fmtLine, splitList, rollAll, rollOne, violations, providers, annotate, allowed, bookOpt, noBookOpt, pickBook, fits, conflict, deadOptions };
 })();

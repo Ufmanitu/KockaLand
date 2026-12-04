@@ -479,7 +479,7 @@ function recordHistory(t, force) {
     e = { id: Engine.uid(), ts: now, tid: t.id, tn: t.name, te: t.emoji, items: items, p: p, fav: false };
     S.history.unshift(e);
     const keep = []; let n = 0;
-    S.history.forEach(x => { if (x.fav) keep.push(x); else if (n++ < 80) keep.push(x); });
+    S.history.forEach(x => { if (x.fav || x.done) keep.push(x); else if (n++ < 80) keep.push(x); });   // a kedvencek és a „megcsináltuk” jelölésűek megmaradnak
     S.history = keep;
   }
   P.entry = e; persist(); updateFavBtn();

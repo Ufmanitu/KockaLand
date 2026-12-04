@@ -1,4 +1,4 @@
-<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#eee4d6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f0a0c" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kockázzunk"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><script>window.__PWA=1</script></head><body>
 <title>Kockázzunk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1062,6 +1062,10 @@ html.nkz-open, html.nkz-open body { overflow: hidden; }
 .li-n { color: var(--fg3); font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .li-t { font-weight: 600; overflow-wrap: anywhere; }
 .li-t .flag { margin-left: 6px; vertical-align: 1px; }
+.lc-done { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; padding: 2px 9px 2px 7px; border-radius: 999px; font-size: .74rem; font-weight: 700; color: #2f7a52; background: rgba(63, 160, 110, .14); border: 1px solid rgba(63, 160, 110, .35); }
+.log-card.done { border-top-color: #3fa06e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lc-done { color: #8fd9b0; background: rgba(63, 160, 110, .18); } }
+:root[data-theme="dark"] .lc-done { color: #8fd9b0; background: rgba(63, 160, 110, .18); }
 .lc-foot { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
 .log-card .ibtn.on .ic svg { fill: currentColor; }
 
@@ -1271,6 +1275,26 @@ const Engine = (() => {
   const chaosOf = ctx => ctx.chaos == null ? 0.35 : ctx.chaos;
   const sw = ctx => 0.5 + 1.8 * chaosOf(ctx);
 
+  /* ---------- ismétlés-védelem ----------
+     A naplóból (legfrissebb elöl) szorzókat számol: a nemrég kihúzott opció ritkábban jön (a legutóbbi 3 dobás ×0,3, a következő 5 ×0,55, a következő 7 ×0,8),
+     a „megcsináltuk” jelölésű dobás opciói tartósan ×0,12. Nincs kizárás, csak súly (min. 0,06): kevés opciónál is mindig marad választék.
+     Kulcs: kocka-azonosító + az opció szövege (a szöveg a szerkesztésnél sem változik meg magától); a könyvekhez (a polc-kockának nincs opciója) csak a szöveg. */
+  function avoidMap(history) {
+    const md = new Map(), mt = new Map(); let k = 0;
+    (history || []).forEach(e => {
+      const done = !!e.done, f = done ? 0.12 : k < 3 ? 0.3 : k < 8 ? 0.55 : k < 15 ? 0.8 : 1;
+      if (!done) k++;
+      if (f >= 1) return;
+      (e.items || []).forEach(x => {
+        if (!x || !x.t) return;
+        const kd = (x.d || '') + '\u0001' + x.t;
+        md.set(kd, Math.max(0.06, (md.get(kd) || 1) * f)); mt.set(x.t, Math.max(0.06, (mt.get(x.t) || 1) * f));
+      });
+    });
+    return { size: mt.size, get: (d, t) => md.get((d || '') + '\u0001' + t) || 1, text: t => mt.get(t) || 1 };
+  }
+  const avoidOf = (ctx, die, o) => ctx.avoid ? ctx.avoid.get(die.id, o.t) : 1;
+
   /* ---------- súlyozás ---------- */
   function prefWeight(o, die, others, dice, prov, ctx) {
     const have = new Set(), want = new Set(), unmet = new Set();
@@ -1281,7 +1305,7 @@ const Engine = (() => {
       po.w.forEach(t => want.add(t));
       unmetGroups(po, id, others, dice, prov).forEach(g => g.forEach(t => unmet.add(t)));
     }
-    let w = ((ctx.surreal && o.s) ? sw(ctx) : 1) * pw(o);
+    let w = ((ctx.surreal && o.s) ? sw(ctx) : 1) * pw(o) * avoidOf(ctx, die, o);
     if (hasAny(o.g, want)) w *= 3;
     if (hasAny(o.w, have)) w *= 3;
     if (hasAny(o.g, unmet)) w *= 4;
@@ -1340,7 +1364,8 @@ const Engine = (() => {
     }
     if (!pool.length) pool = books;
     if (excludeId && pool.length > 1) pool = pool.filter(b => b.id !== excludeId);
-    const b = pool[Math.floor(R() * pool.length)];
+    const bw = ctx.avoid && ctx.avoid.size ? pool.map(b => ctx.avoid.text(b.title + (b.author ? ' – ' + b.author : ''))) : null;
+    const b = bw && bw.some(x => x < 1) ? wchoose(pool, bw, R) : pool[Math.floor(R() * pool.length)];
     return { opt: bookOpt(b), relaxed: drops };
   }
 
@@ -1564,7 +1589,7 @@ const Engine = (() => {
     return dead;
   }
 
-  return { slug, tag, tagLabel, tagNames, setTagNames, uid, uniq, parseLine, parseLines, fmtLine, splitList, rollAll, rollOne, violations, providers, annotate, allowed, bookOpt, noBookOpt, pickBook, fits, conflict, deadOptions };
+  return { slug, tag, tagLabel, tagNames, setTagNames, avoidMap, uid, uniq, parseLine, parseLines, fmtLine, splitList, rollAll, rollOne, violations, providers, annotate, allowed, bookOpt, noBookOpt, pickBook, fits, conflict, deadOptions };
 })();
 
 
@@ -2816,7 +2841,7 @@ const themeById = id => S.themes.find(t => t.id === id);
 const curTheme = () => themeById(S.ui.themeId) || S.themes[0];
 const activeDice = t => t.dice.filter(d => d.enabled !== false && (d.kind === 'shelf' || d.options.length));
 const rtOf = id => RT[id] || (RT[id] = { picks: {}, locks: {} });
-const engineCtx = () => ({ surreal: !!S.settings.surreal, chaos: S.settings.chaos, books: S.books, onlyUnread: !!S.settings.onlyUnread });
+const engineCtx = () => ({ surreal: !!S.settings.surreal, chaos: S.settings.chaos, books: S.books, onlyUnread: !!S.settings.onlyUnread, avoid: S.settings.avoidRepeat === false ? null : Engine.avoidMap(S.history) });   // avoid: ismétlés-védelem (a naplóból; Beállítások › Dobás)
 
 /* mentett tárolt dobás visszaállítása azonosítók alapján */
 function restoreRolls(t) {
@@ -2848,10 +2873,32 @@ function applyAppearance() {
   const a = S.settings.appearance;
   const root = document.documentElement;
   if (a === 'light' || a === 'dark') root.setAttribute('data-theme', a); else root.removeAttribute('data-theme');
+  try { document.querySelectorAll('meta[name="theme-color"]').forEach(m => { const dk = /dark/.test(m.media || ''); m.setAttribute('content', a === 'dark' ? '#0f0a0c' : a === 'light' ? '#eee4d6' : dk ? '#0f0a0c' : '#eee4d6'); }); } catch (e) { }   // állapotsor-szín (PWA)
 }
 
 const fmtTime = ts => { try { return new Date(ts).toLocaleString('hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+
+/* ===== PWA (csak az önálló, GitHub Pages-es oldalon: a build a fejlécbe teszi a window.__PWA jelzőt; az Artifactban nincs) =====
+   A service worker (pwa/sw.js → sw.js) offline használatot ad; a telepítés (kezdőképernyőre) a böngésző promptjával vagy kézzel megy. */
+'use strict';
+const PWA = { on: !!window.__PWA, dp: null, ready: false, installed: false };
+PWA.standalone = () => { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+PWA.ios = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+PWA.install = async () => {
+  if (!PWA.dp) return false;
+  try { PWA.dp.prompt(); const r = await PWA.dp.userChoice; PWA.dp = null; return r.outcome === 'accepted'; } catch (e) { PWA.dp = null; return false; }
+};
+if (PWA.on) {
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA.dp = e; });
+  window.addEventListener('appinstalled', () => { PWA.dp = null; PWA.installed = true; });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    const reg = () => navigator.serviceWorker.register('sw.js').catch(() => { });
+    navigator.serviceWorker.ready.then(() => { PWA.ready = true; }).catch(() => { });
+    if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
+  }
+}
 
 
 /* ===== Dobás nézet: tábla, 3D fa kockák, zárolás, kézi választás, eredménylista ===== */
@@ -3335,7 +3382,7 @@ function recordHistory(t, force) {
     e = { id: Engine.uid(), ts: now, tid: t.id, tn: t.name, te: t.emoji, items: items, p: p, fav: false };
     S.history.unshift(e);
     const keep = []; let n = 0;
-    S.history.forEach(x => { if (x.fav) keep.push(x); else if (n++ < 80) keep.push(x); });
+    S.history.forEach(x => { if (x.fav || x.done) keep.push(x); else if (n++ < 80) keep.push(x); });   // a kedvencek és a „megcsináltuk” jelölésűek megmaradnak
     S.history = keep;
   }
   P.entry = e; persist(); updateFavBtn();
@@ -5733,10 +5780,15 @@ function l3Load(cb) {
   if (cb) L3.cbs.push(cb);
   if (L3.st === 'loading') return;
   L3.st = 'loading';
-  const s = document.createElement('script'); s.src = THREE_URL; s.async = true;
-  s.onload = () => { L3.st = window.THREE ? 'ready' : 'failed'; const c = L3.cbs.splice(0); if (L3.st === 'ready') c.forEach(f => f()); };
-  s.onerror = () => { L3.st = 'failed'; L3.cbs.length = 0; };
-  document.head.appendChild(s);
+  const srcs = window.__PWA ? ['vendor/three.min.js', THREE_URL] : [THREE_URL];   // az önálló (PWA) oldalon a saját másolat az első (offline is megy), a CDN a tartalék
+  const next = i => {
+    if (i >= srcs.length) { L3.st = 'failed'; L3.cbs.length = 0; return; }
+    const s = document.createElement('script'); s.src = srcs[i]; s.async = true;
+    s.onload = () => { if (!window.THREE) { s.remove(); next(i + 1); return; } L3.st = 'ready'; L3.cbs.splice(0).forEach(f => f()); };
+    s.onerror = () => { s.remove(); next(i + 1); };
+    document.head.appendChild(s);
+  };
+  next(0);
 }
 const l3Col = (hex, k) => { const c = new THREE.Color(hex).convertSRGBToLinear(); if (k != null) c.multiplyScalar(k); return c; };
 /* l3Inv('v') = csak a nézet változott (görgetés, parallax): az árnyék-térkép nem rajzolódik újra; minden más hívás újrarajzoltatja (L3.sd) */
@@ -7719,18 +7771,18 @@ registerDecor3({
 const LG = { tab: 'fav' };
 function renderLog() {
   const root = h('section', { class: 'log view-in' });
-  root.appendChild(h('div', { class: 'page-title' }, h('h1', null, 'Napló'), h('p', null, 'A kedvenc sorsolásaid és az utolsó dobásaid. Bármelyiket visszatöltheted a táblára.')));
-  const favs = S.history.filter(e => e.fav).length;
+  root.appendChild(h('div', { class: 'page-title' }, h('h1', null, 'Napló'), h('p', null, 'A kedvenc és a már megcsinált sorsolásaitok, meg az utolsó dobásaid. Bármelyiket visszatöltheted a táblára. Amit megcsináltatok, az ritkábban jön elő újra.')));
+  const favs = S.history.filter(e => e.fav).length, dones = S.history.filter(e => e.done).length;
   root.appendChild(h('div', { class: 'row wrap log-tabs', role: 'tablist' },
-    [['fav', 'Kedvencek (' + favs + ')'], ['all', 'Előzmények (' + S.history.length + ')']].map(x => h('button', { type: 'button', role: 'tab', class: 'chip' + (LG.tab === x[0] ? ' on' : ''), 'aria-selected': LG.tab === x[0], onclick: () => { LG.tab = x[0]; renderLog(); } }, x[1])),
+    [['fav', 'Kedvencek (' + favs + ')'], ['done', 'Megcsináltuk (' + dones + ')'], ['all', 'Előzmények (' + S.history.length + ')']].map(x => h('button', { type: 'button', role: 'tab', class: 'chip' + (LG.tab === x[0] ? ' on' : ''), 'aria-selected': LG.tab === x[0], onclick: () => { LG.tab = x[0]; renderLog(); } }, x[1])),
     h('span', { class: 'spacer' }),
-    LG.tab === 'all' && S.history.some(e => !e.fav) ? btn('Nem kedvencek törlése', { icon: 'trash', kind: 'danger sm', onclick: clearHistory }) : null));
+    LG.tab === 'all' && S.history.some(e => !e.fav && !e.done) ? btn('Előzmények törlése', { icon: 'trash', kind: 'danger sm', title: 'A kedvencek és a megcsinált ötletek megmaradnak', onclick: clearHistory }) : null));
   const list = h('div', { class: 'log-list' });
-  const arr = S.history.filter(e => LG.tab === 'all' || e.fav);
+  const arr = S.history.filter(e => LG.tab === 'all' || (LG.tab === 'done' ? e.done : e.fav));
   if (!arr.length) {
-    list.appendChild(h('div', { class: 'panel empty-shelf' }, h('div', { class: 'big' }, LG.tab === 'fav' ? '💞' : '🕰️'),
-      h('h2', null, LG.tab === 'fav' ? 'Még nincs kedvenc' : 'Még nem dobtál'),
-      h('p', { class: 'muted' }, LG.tab === 'fav' ? 'A Dobás nézetben a „Kedvenc” gombbal mentheted el, ami tetszik.' : 'Az első dobás után itt látod az utolsó 80-at.'),
+    list.appendChild(h('div', { class: 'panel empty-shelf' }, h('div', { class: 'big' }, LG.tab === 'fav' ? '💞' : LG.tab === 'done' ? '✅' : '🕰️'),
+      h('h2', null, LG.tab === 'fav' ? 'Még nincs kedvenc' : LG.tab === 'done' ? 'Még nem csináltatok meg semmit' : 'Még nem dobtál'),
+      h('p', { class: 'muted' }, LG.tab === 'fav' ? 'A Dobás nézetben a „Kedvenc” gombbal mentheted el, ami tetszik.' : LG.tab === 'done' ? 'Az Előzmények között a „Megcsináltuk” gombbal jelölheted, amit már megvalósítottatok – ezek az ötletek ritkábban jönnek elő újra.' : 'Az első dobás után itt látod az utolsó 80-at.'),
       btn('Irány a Dobás', { icon: 'dice', kind: 'primary', onclick: () => go('dobas') })));
   }
   arr.forEach((e, i) => list.appendChild(logCard(e, i)));
@@ -7740,19 +7792,24 @@ function renderLog() {
 function logCard(e, i) {
   const th = themeById(e.tid);
   const canRestore = !!th && e.p && Object.keys(e.p).length > 0;
-  return h('article', { class: 'log-card', style: { '--tc': th ? th.color : 'var(--heart)', '--i': Math.min(i, 12) } },
-    h('div', { class: 'lc-head' }, h('span', { class: 'lc-e' }, e.te), h('div', { class: 'grow' }, h('b', null, e.tn), h('div', { class: 'muted small' }, fmtTime(e.ts))),
+  return h('article', { class: 'log-card' + (e.done ? ' done' : ''), style: { '--tc': th ? th.color : 'var(--heart)', '--i': Math.min(i, 12) } },
+    h('div', { class: 'lc-head' }, h('span', { class: 'lc-e' }, e.te), h('div', { class: 'grow' }, h('b', null, e.tn), h('div', { class: 'muted small' }, fmtTime(e.ts)), e.done ? h('div', { class: 'lc-done' }, ic('check', 13), 'Megcsináltuk · ' + fmtTime(e.done)) : null),
       h('button', { type: 'button', class: 'ibtn' + (e.fav ? ' on' : ''), 'aria-pressed': !!e.fav, title: e.fav ? 'Kivétel a kedvencekből' : 'Kedvenc', onclick: () => { e.fav = !e.fav; persist(); renderLog(); } }, ic('heart', 20))),
     h('ul', { class: 'lc-items' }, e.items.map(x => h('li', null, h('span', { class: 'li-i', 'aria-hidden': 'true' }, x.i), h('span', { class: 'li-n' }, x.n), h('span', { class: 'li-t' }, x.t, x.f === 's' ? h('span', { class: 'flag s' }, ic('swirl', 11), 'szürreális') : null)))),
     h('div', { class: 'lc-foot' },
+      btn(e.done ? 'Mégsem csináltuk' : 'Megcsináltuk', { icon: 'check', kind: e.done ? 'ghost sm' : 'sm', title: e.done ? 'Visszavonja a jelölést' : 'Jelöld meg, ha megvalósítottátok: a jövőben ritkábban jön elő', onclick: () => toggleDone(e) }),
       btn('Visszatöltés', { icon: 'undo', kind: 'sm', disabled: !canRestore, title: canRestore ? 'Visszateszi a táblára' : th ? 'Ezt a dobást már nem lehet visszatölteni' : 'A téma már nincs meg', onclick: () => restoreEntry(e) }),
       btn('Másolás', { icon: 'copy', kind: 'ghost sm', onclick: () => copyText(e.te + ' ' + e.tn + '\n' + e.items.map(x => x.n + ': ' + x.t).join('\n')) }),
       h('span', { class: 'spacer' }),
       iconBtn('trash', 'Törlés', () => { const idx = S.history.indexOf(e); S.history.splice(idx, 1); persist(); renderLog(); toastAction('Törölve a naplóból', 'Visszavonás', () => { S.history.splice(idx, 0, e); persist(); renderLog(); }); }, 'sm danger')));
 }
+function toggleDone(e) {
+  if (e.done) { delete e.done; persist(); renderLog(); toast('Visszavonva'); return; }
+  e.done = Date.now(); persist(); renderLog(); toast('Megjelölve: ezek az ötletek ritkábban jönnek majd');
+}
 function clearHistory() {
-  const old = S.history.slice(); S.history = S.history.filter(e => e.fav); persist(); renderLog();
-  toastAction('Az előzmények törölve (a kedvencek maradtak)', 'Visszavonás', () => { S.history = old; persist(); renderLog(); });
+  const old = S.history.slice(); S.history = S.history.filter(e => e.fav || e.done); persist(); renderLog();
+  toastAction('Az előzmények törölve (a kedvencek és a megcsinált ötletek maradtak)', 'Visszavonás', () => { S.history = old; persist(); renderLog(); });
 }
 function restoreEntry(e) {
   const t = themeById(e.tid); if (!t) { toast('A téma már nincs meg.'); return; }
@@ -7780,7 +7837,8 @@ function renderHelp() {
           h('li', null, h('b', null, 'Válassz témát'), ' a Dobás nézet tetején: Randi, Utazás, Kajasorsoló, Otthoni főzés és sütés, Mozi, Kézműves, Könyv vagy Meghitt idő.'),
           h('li', null, h('b', null, 'Nyomd meg a Dobás! gombot'), ' (vagy a ', kbd('Szóköz'), ' billentyűt). Minden kocka kipörög egy-egy lehetőséget.'),
           h('li', null, h('b', null, 'Ami tetszik, zárold'), ' a kocka sarkában lévő lakattal, a többit pörgesd újra, amíg össze nem áll az este.'),
-          h('li', null, h('b', null, 'Mentsd el'), ' a ', h('em', null, 'Kedvenc'), ' gombbal, vagy másold ki a szöveget egy üzenetbe.'))),
+          h('li', null, h('b', null, 'Mentsd el'), ' a ', h('em', null, 'Kedvenc'), ' gombbal, vagy másold ki a szöveget egy üzenetbe.'),
+          h('li', null, h('b', null, 'Ne ismétlődjön'), ': ami nemrég kijött, az ritkábban jön újra. A Napló › Előzmények között a ', h('em', null, 'Megcsináltuk'), ' gombbal jelölheted, amit már megvalósítottatok – az ezután még ritkábban jön elő. Kikapcsolni a Beállítások › Dobás › Ismétlés-védelem alatt lehet.'))),
       sec('Kockák, zárolás, kézi választás', 'lock', false,
         h('p', null, 'Egy kocka egy szempont (például Mikor, Hol, Mit csinálunk). Hogy mit akarsz újradobni, azt te döntöd el:'),
         h('ul', null,
@@ -7823,6 +7881,7 @@ function renderHelp() {
       sec('Mentés, átvitel, megosztás', 'export', false,
         h('p', null, 'Minden az ', h('b', null, 'adott böngészőben'), ' mentődik. Ha a linket valaki más nyitja meg, ő a saját, alap állapotával indul, a te módosításaidat nem látja.'),
         h('ul', null,
+          PWA.on ? h('li', null, h('b', null, 'Telepítés és offline'), ': a lap telepíthető a telefon vagy a gép kezdőképernyőjére (Beállítások › Telepítés és offline), és ha egyszer betöltött, internet nélkül is megnyílik – a 3D könyvtárral együtt. Új kiadás a következő online megnyitáskor jön le.') : null,
           h('li', null, h('b', null, 'Egy téma megosztása'), ': Szerkesztő › Kód (megosztás), a másik oldalon Új téma › Kód.'),
           h('li', null, h('b', null, 'Teljes mentés'), ': Beállítások › Mentés kódja. Új eszközön a „Betöltés kódból” visszahozza a témákat, könyveket, kedvenceket és a beállításokat.'),
           h('li', null, 'Privát böngészőablakban, vagy ha törlöd a böngésző adatait, a mentés elveszik. Érdemes időnként kimásolni a mentés kódját.'))),
@@ -7876,6 +7935,20 @@ function showTour(first) {
 }
 
 /* ---------- Beállítások ---------- */
+/* Beállítások › Telepítés és offline (csak az önálló oldalon, PWA.on) */
+function pwaSection() {
+  if (!PWA.on) return null;
+  const st = h('p', { class: 'muted small', role: 'status' });
+  const hint = PWA.ios() ? 'iPhone/iPad: Safariban a Megosztás gomb ▸ „Kezdőképernyőhöz adás”.' : 'Telefonon a böngésző menüjében (⋮) a „Telepítés” vagy „Hozzáadás a kezdőképernyőhöz”; számítógépen a címsor végén a telepítés ikon.';
+  const paint = () => {
+    clear(st);
+    st.appendChild(document.createTextNode(PWA.standalone() || PWA.installed ? 'Telepítve: ez a kezdőképernyőről futó alkalmazás. ' : PWA.dp ? 'A böngésző felkínálja a telepítést. ' : hint + ' '));
+    st.appendChild(document.createTextNode(PWA.ready ? 'Offline használatra kész: a lap és a 3D könyvtár internet nélkül is megnyílik.' : 'Az offline használat előkészítése folyamatban (ha nem lesz kész, nyisd meg HTTPS címen).'));
+  };
+  paint(); setTimeout(paint, 1500);
+  return h('div', { class: 'set-sec' }, h('h3', null, 'Telepítés és offline'),
+    h('div', { class: 'row wrap' }, btn('Telepítés a kezdőképernyőre', { icon: 'import', kind: 'primary sm', disabled: !PWA.dp, title: PWA.dp ? 'Telepíti az alkalmazást' : 'A böngésző most nem kínálja fel; lásd a leírást', onclick: async () => { const okk = await PWA.install(); toast(okk ? 'Telepítve – keresd a kezdőképernyőn' : 'A telepítés elmaradt'); paint(); } })), st);
+}
 function settingsModal() {
   const st = S.settings;
   const app = h('div', { class: 'row wrap', role: 'radiogroup', 'aria-label': 'Megjelenés' },
@@ -7892,6 +7965,9 @@ function settingsModal() {
     title: 'Beállítások', wide: true,
     body: [
       h('div', { class: 'set-sec' }, h('h3', null, 'Megjelenés'), app),
+      h('div', { class: 'set-sec' }, h('h3', null, 'Dobás'),
+        h('div', { class: 'set-row' }, h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: st.avoidRepeat !== false, onchange: e => { if (e.target.checked) delete st.avoidRepeat; else st.avoidRepeat = false; persist(); } }), h('span', { class: 'tr' }), h('span', null, 'Ismétlés-védelem')),
+          h('span', { class: 'hint' }, 'A nemrég kihúzott és a Naplóban „Megcsináltuk”-ra jelölt ötletek ritkábban jönnek elő. Csak súly, nem tiltás: kevés opciónál is marad választék.'))),
       h('div', { class: 'set-sec' }, h('h3', null, 'Hang és mozgás'),
         sw('Hang', 'sound', 'Kocka-kopogás és csilingelés. Csak egy koppintás után szólalhat meg.', on => { if (on) { Sound.init(); Sound.tick(); } }),
         sw('Mozgás és animációk', 'motion', 'Kikapcsolva a kockák egyből a helyükre ugranak. A rendszer „csökkentett mozgás” beállítását mindig tiszteletben tartja.', () => applyMotionClasses()),
@@ -7907,6 +7983,7 @@ function settingsModal() {
       h('div', { class: 'set-sec' }, h('h3', null, 'Szürreális mód'),
         sw('Szürreális mód bekapcsolva', 'surreal', 'Váratlan, vicces opciók és szabályszegő párosítások is kijöhetnek.'),
         h('div', { class: 'field' }, h('label', null, 'Káosz mértéke'), chaos)),
+      pwaSection(),
       h('div', { class: 'set-sec' }, h('h3', null, 'Mentés és átvitel'),
         h('p', { class: 'muted small' }, 'Az adataid ebben a böngészőben vannak. A mentés kódjával átviheted őket másik eszközre, vagy biztonsági másolatot készíthetsz.'),
         h('div', { class: 'row wrap' },

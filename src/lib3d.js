@@ -16,10 +16,15 @@ function l3Load(cb) {
   if (cb) L3.cbs.push(cb);
   if (L3.st === 'loading') return;
   L3.st = 'loading';
-  const s = document.createElement('script'); s.src = THREE_URL; s.async = true;
-  s.onload = () => { L3.st = window.THREE ? 'ready' : 'failed'; const c = L3.cbs.splice(0); if (L3.st === 'ready') c.forEach(f => f()); };
-  s.onerror = () => { L3.st = 'failed'; L3.cbs.length = 0; };
-  document.head.appendChild(s);
+  const srcs = window.__PWA ? ['vendor/three.min.js', THREE_URL] : [THREE_URL];   // az önálló (PWA) oldalon a saját másolat az első (offline is megy), a CDN a tartalék
+  const next = i => {
+    if (i >= srcs.length) { L3.st = 'failed'; L3.cbs.length = 0; return; }
+    const s = document.createElement('script'); s.src = srcs[i]; s.async = true;
+    s.onload = () => { if (!window.THREE) { s.remove(); next(i + 1); return; } L3.st = 'ready'; L3.cbs.splice(0).forEach(f => f()); };
+    s.onerror = () => { s.remove(); next(i + 1); };
+    document.head.appendChild(s);
+  };
+  next(0);
 }
 const l3Col = (hex, k) => { const c = new THREE.Color(hex).convertSRGBToLinear(); if (k != null) c.multiplyScalar(k); return c; };
 /* l3Inv('v') = csak a nézet változott (görgetés, parallax): az árnyék-térkép nem rajzolódik újra; minden más hívás újrarajzoltatja (L3.sd) */

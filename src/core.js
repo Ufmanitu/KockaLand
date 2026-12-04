@@ -367,7 +367,7 @@ const themeById = id => S.themes.find(t => t.id === id);
 const curTheme = () => themeById(S.ui.themeId) || S.themes[0];
 const activeDice = t => t.dice.filter(d => d.enabled !== false && (d.kind === 'shelf' || d.options.length));
 const rtOf = id => RT[id] || (RT[id] = { picks: {}, locks: {} });
-const engineCtx = () => ({ surreal: !!S.settings.surreal, chaos: S.settings.chaos, books: S.books, onlyUnread: !!S.settings.onlyUnread });
+const engineCtx = () => ({ surreal: !!S.settings.surreal, chaos: S.settings.chaos, books: S.books, onlyUnread: !!S.settings.onlyUnread, avoid: S.settings.avoidRepeat === false ? null : Engine.avoidMap(S.history) });   // avoid: ismétlés-védelem (a naplóból; Beállítások › Dobás)
 
 /* mentett tárolt dobás visszaállítása azonosítók alapján */
 function restoreRolls(t) {
@@ -399,6 +399,7 @@ function applyAppearance() {
   const a = S.settings.appearance;
   const root = document.documentElement;
   if (a === 'light' || a === 'dark') root.setAttribute('data-theme', a); else root.removeAttribute('data-theme');
+  try { document.querySelectorAll('meta[name="theme-color"]').forEach(m => { const dk = /dark/.test(m.media || ''); m.setAttribute('content', a === 'dark' ? '#0f0a0c' : a === 'light' ? '#eee4d6' : dk ? '#0f0a0c' : '#eee4d6'); }); } catch (e) { }   // állapotsor-szín (PWA)
 }
 
 const fmtTime = ts => { try { return new Date(ts).toLocaleString('hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };

@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Kockázzunk – randikocka és könyvtár",
+  "short_name": "Kockázzunk",
+  "description": "Randi-, utazás-, film- és kajasorsoló fa kockákkal, meg egy 3D könyvtár.",
+  "lang": "hu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eee4d6",
+  "theme_color": "#eee4d6",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Dobás", "short_name": "Dobás", "url": "./#dobas", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Könyvtár", "short_name": "Könyvtár", "url": "./#polc", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

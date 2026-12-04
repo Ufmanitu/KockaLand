@@ -10,6 +10,10 @@
 .li-n { color: var(--fg3); font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .li-t { font-weight: 600; overflow-wrap: anywhere; }
 .li-t .flag { margin-left: 6px; vertical-align: 1px; }
+.lc-done { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; padding: 2px 9px 2px 7px; border-radius: 999px; font-size: .74rem; font-weight: 700; color: #2f7a52; background: rgba(63, 160, 110, .14); border: 1px solid rgba(63, 160, 110, .35); }
+.log-card.done { border-top-color: #3fa06e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lc-done { color: #8fd9b0; background: rgba(63, 160, 110, .18); } }
+:root[data-theme="dark"] .lc-done { color: #8fd9b0; background: rgba(63, 160, 110, .18); }
 .lc-foot { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
 .log-card .ibtn.on .ic svg { fill: currentColor; }
 
